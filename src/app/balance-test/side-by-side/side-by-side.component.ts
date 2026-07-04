@@ -1,4 +1,4 @@
-import { Component, OnDestroy, signal, computed, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonButton, IonProgressBar } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { footsteps } from 'ionicons/icons';
@@ -7,7 +7,6 @@ import { footsteps } from 'ionicons/icons';
   selector: 'app-side-by-side',
   templateUrl: './side-by-side.component.html',
   styleUrls: ['./side-by-side.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonCard,
     IonCardHeader,

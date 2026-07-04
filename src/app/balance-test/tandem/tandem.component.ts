@@ -1,4 +1,4 @@
-import { Component, OnDestroy, signal, computed, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
 import {
   IonCard,
   IonCardContent,
@@ -15,7 +15,6 @@ import { footsteps } from 'ionicons/icons';
   selector: 'app-tandem',
   templateUrl: './tandem.component.html',
   styleUrls: ['./tandem.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonButton, IonProgressBar]
 })
 export class TandemComponent implements OnDestroy {

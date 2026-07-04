@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
@@ -16,8 +16,6 @@ import { ThemeService } from '../theme.service';
   selector: 'app-balance-test',
   templateUrl: './balance-test.page.html',
   styleUrls: ['./balance-test.page.scss'],
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
@@ -27,14 +25,11 @@ import { ThemeService } from '../theme.service';
 })
 export class BalanceTestPage {
 
-  currentStep = 'side-by-side';
-  sideBySideScore: number | null = null;
-  semiTandemScore: number | null = null;
-  tandemScore: number | null = null;
-
-  get sectionScore(): number {
-    return (this.sideBySideScore ?? 0) + (this.semiTandemScore ?? 0) + (this.tandemScore ?? 0);
-  }
+  currentStep = signal<'side-by-side' | 'semi-tandem' | 'tandem' | ''>('side-by-side');
+  sideBySideScore = signal<number | null>(null);
+  semiTandemScore = signal<number | null>(null);
+  tandemScore = signal<number | null>(null);
+  sectionScore = computed(() => (this.sideBySideScore() ?? 0) + (this.semiTandemScore() ?? 0) + (this.tandemScore() ?? 0));
 
   constructor(
     private router: Router,
@@ -51,39 +46,39 @@ export class BalanceTestPage {
   }
 
   goToSemiTandem(score: number) {
-    this.sideBySideScore = score;
-    this.currentStep = 'semi-tandem';
+    this.sideBySideScore.set(score);
+    this.currentStep.set('semi-tandem');
   }
 
   goToTandem(score: number) {
-    this.semiTandemScore = score;
-    this.currentStep = 'tandem';
+    this.semiTandemScore.set(score);
+    this.currentStep.set('tandem');
   }
 
   saveTandemResult(score: number) {
-    this.tandemScore = score;
+    this.tandemScore.set(score);
     this.goToSpeedTest();
   }
 
   goToSpeedTest() {
     this.router.navigate(['/speed-test'], {
       queryParams: {
-        sideBySideScore: this.sideBySideScore ?? 0,
-        semiTandemScore: this.semiTandemScore ?? 0,
-        tandemScore: this.tandemScore ?? 0,
-        balanceScore: this.sectionScore
+        sideBySideScore: this.sideBySideScore() ?? 0,
+        semiTandemScore: this.semiTandemScore() ?? 0,
+        tandemScore: this.tandemScore() ?? 0,
+        balanceScore: this.sectionScore()
       }
     });
   }
 
   restart() {
-    this.currentStep = '';
-    this.sideBySideScore = null;
-    this.semiTandemScore = null;
-    this.tandemScore = null;
+    this.currentStep.set('');
+    this.sideBySideScore.set(null);
+    this.semiTandemScore.set(null);
+    this.tandemScore.set(null);
 
     setTimeout(() => {
-      this.currentStep = 'side-by-side';
+      this.currentStep.set('side-by-side');
     }, 0);
   }
 }

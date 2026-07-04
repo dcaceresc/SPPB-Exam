@@ -1,4 +1,4 @@
-import { Component, OnDestroy, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
@@ -13,8 +13,6 @@ import { ThemeService } from '../theme.service';
   selector: 'app-speed-test',
   templateUrl: './speed-test.page.html',
   styleUrls: ['./speed-test.page.scss'],
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,

@@ -1,4 +1,4 @@
-import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader,
@@ -24,8 +24,6 @@ import { ThemeService } from '../theme.service';
   selector: 'app-final-results',
   templateUrl: './final-results.page.html',
   styleUrls: ['./final-results.page.scss'],
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader,
     IonToolbar,

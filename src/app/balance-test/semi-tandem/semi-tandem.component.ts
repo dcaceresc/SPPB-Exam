@@ -1,4 +1,4 @@
-import { Component, OnDestroy, signal, computed, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
 import {
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
   IonIcon, IonButton, IonProgressBar
@@ -10,7 +10,6 @@ import { footsteps } from 'ionicons/icons';
   selector: 'app-semi-tandem',
   templateUrl: './semi-tandem.component.html',
   styleUrls: ['./semi-tandem.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonButton, IonProgressBar]
 })
 export class SemiTandemComponent implements OnDestroy {
