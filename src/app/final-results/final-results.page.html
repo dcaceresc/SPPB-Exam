@@ -1,11 +1,12 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start"></ion-buttons>
-    <ion-title>Final Results</ion-title>
+    <ion-title>{{ language.strings().finalResults.title }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="theme.toggle()">
         <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
       </ion-button>
+      <app-language-selector></app-language-selector>
       <ion-button (click)="reset()">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
@@ -16,53 +17,53 @@
 <ion-content [fullscreen]="true" class="results-content">
   <ion-card>
     <ion-card-header>
-      <ion-card-title>SPPB Summary</ion-card-title>
+      <ion-card-title>{{ language.strings().finalResults.summaryTitle }}</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <ion-list lines="full">
         <ion-item>
-          <ion-label><strong>Balance</strong></ion-label>
+          <ion-label><strong>{{ language.strings().common.balance }}</strong></ion-label>
           <span slot="end"><strong>{{ balanceSectionScore() }} / 4</strong></span>
         </ion-item>
         <ion-item>
-          <ion-label>1. Side-by-Side</ion-label>
+          <ion-label>1. {{ language.strings().balanceTest.sideBySide }}</ion-label>
           <span slot="end">{{ sideBySideScore() }} / 1</span>
         </ion-item>
         <ion-item>
-          <ion-label>2. Semi-Tandem</ion-label>
+          <ion-label>2. {{ language.strings().balanceTest.semiTandem }}</ion-label>
           <span slot="end">{{ semiTandemScore() }} / 1</span>
         </ion-item>
         <ion-item>
-          <ion-label>3. Tandem</ion-label>
+          <ion-label>3. {{ language.strings().balanceTest.tandem }}</ion-label>
           <span slot="end">{{ tandemScore() }} / 2</span>
         </ion-item>
 
         <ion-item>
-          <ion-label><strong>Speed</strong></ion-label>
+          <ion-label><strong>{{ language.strings().common.speed }}</strong></ion-label>
           <span slot="end"><strong>{{ speedSectionScore() }} / 4</strong></span>
         </ion-item>
         <ion-item>
-          <ion-label>1. Trail 1</ion-label>
+          <ion-label>1. {{ language.strings().speedTest.trail1 }}</ion-label>
           <span slot="end">{{ trail1Score() }} / 4</span>
         </ion-item>
         <ion-item>
-          <ion-label>2. Trail 2</ion-label>
+          <ion-label>2. {{ language.strings().speedTest.trail2 }}</ion-label>
           <span slot="end">{{ trail2Score() }} / 4</span>
         </ion-item>
         @if (bestMetersPerSecond()) {
           <ion-item>
-            <ion-label>Best Speed</ion-label>
+            <ion-label>{{ language.strings().finalResults.bestSpeed }}</ion-label>
             <span slot="end">{{ bestMetersPerSecond() }} m/s</span>
           </ion-item>
         }
 
         <ion-item>
-          <ion-label><strong>Chair Stand (5 repetitions)</strong></ion-label>
+          <ion-label><strong>{{ language.strings().chairStandTest.summaryTitle }}</strong></ion-label>
           <span slot="end"><strong>{{ chairStandScore() }} / 4</strong></span>
         </ion-item>
 
         <ion-item>
-          <ion-label><strong>Total Final SPPB</strong></ion-label>
+          <ion-label><strong>{{ language.strings().finalResults.totalFinal }}</strong></ion-label>
           <span slot="end"><strong>{{ finalTotalScore() }} / 12</strong></span>
         </ion-item>
       </ion-list>
@@ -71,7 +72,7 @@
 
   <ion-card>
     <ion-card-content>
-      <ion-button expand="full" color="primary" (click)="reset()">Reset Tests</ion-button>
+      <ion-button expand="full" color="primary" (click)="reset()">{{ language.strings().finalResults.resetTests }}</ion-button>
     </ion-card-content>
   </ion-card>
 </ion-content>

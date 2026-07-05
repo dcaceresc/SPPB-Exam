@@ -1,15 +1,18 @@
 <ion-card>
   <ion-card-header>
-    <ion-card-title>Side-by-Side</ion-card-title>
+    <ion-card-title>{{ language.strings().balanceTest.sideBySide }}</ion-card-title>
   </ion-card-header>
 
   <ion-card-content class="timer-card-content">
     <div class="timer-top">
-      <ion-icon name="footsteps" class="big-icon"></ion-icon>
+      <img
+        class="balance-stance-image"
+        src="assets/balance/side-by-side.png"
+        alt="Side-by-side balance stance"
+      />
 
       <div class="timer-display">
         <p class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayMilliseconds() }}</span></p>
-        <p class="timer-label">seconds</p>
       </div>
     </div>
 

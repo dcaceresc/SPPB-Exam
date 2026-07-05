@@ -7,6 +7,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { walk, refresh, moon, sunny } from 'ionicons/icons';
+import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { LanguageService } from '../language.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -16,7 +18,8 @@ import { ThemeService } from '../theme.service';
   imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-    IonList, IonItem, IonLabel
+    IonList, IonItem, IonLabel,
+    LanguageSelectorComponent
   ]
 })
 export class SpeedTestPage implements OnDestroy {
@@ -51,7 +54,8 @@ export class SpeedTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    public theme: ThemeService
+    public theme: ThemeService,
+    public language: LanguageService
   ) {
     addIcons({ walk, refresh, moon, sunny });
 

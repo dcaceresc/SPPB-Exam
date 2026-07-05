@@ -2,11 +2,12 @@
   <ion-toolbar>
     <ion-buttons slot="start">
     </ion-buttons>
-    <ion-title>Speed Test</ion-title>
+    <ion-title>{{ language.strings().speedTest.title }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="theme.toggle()">
         <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
       </ion-button>
+      <app-language-selector></app-language-selector>
       <ion-button (click)="reset()" [disabled]="running()">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
@@ -18,24 +19,24 @@
 
   <ion-card class="summary-card">
     <ion-card-header>
-      <ion-card-title>Speed</ion-card-title>
+      <ion-card-title>{{ language.strings().speedTest.summaryTitle }}</ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <ion-list lines="full">
         <ion-item [color]="currentTrail() === 1 ? 'primary' : ''">
-          <ion-label>1. Trail 1</ion-label>
+          <ion-label>1. {{ language.strings().speedTest.trail1 }}</ion-label>
           <span slot="end">{{ trail1Score() ?? '—' }} / 4</span>
         </ion-item>
         <ion-item [color]="currentTrail() === 2 ? 'primary' : ''">
-          <ion-label>2. Trail 2</ion-label>
+          <ion-label>2. {{ language.strings().speedTest.trail2 }}</ion-label>
           <span slot="end">{{ trail2Score() ?? '—' }} / 4</span>
         </ion-item>
         <ion-item>
-          <ion-label><strong>Section Score</strong></ion-label>
+          <ion-label><strong>{{ language.strings().common.sectionScore }}</strong></ion-label>
           <span slot="end"><strong>{{ speedSectionScore() }} / 4</strong></span>
         </ion-item>
         <ion-item>
-          <ion-label><strong>Total Score</strong></ion-label>
+          <ion-label><strong>{{ language.strings().common.totalScore }}</strong></ion-label>
           <span slot="end"><strong>{{ totalScore() }} / 8</strong></span>
         </ion-item>
       </ion-list>
@@ -44,14 +45,14 @@
 
   <ion-card class="timer-card">
     <ion-card-header>
-      <ion-card-title>4-Meter Walk · Trail {{ currentTrail() }}</ion-card-title>
+      <ion-card-title>{{ language.strings().speedTest.timerTitlePrefix }} {{ currentTrail() }}</ion-card-title>
     </ion-card-header>
     <ion-card-content class="timer-card-content">
       <ion-icon name="walk" class="big-icon"></ion-icon>
 
       <div class="timer-display">
         <p class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayMilliseconds() }}</span></p>
-        <p class="timer-label">seconds</p>
+        <p class="timer-label">{{ language.strings().common.seconds }}</p>
       </div>
     </ion-card-content>
   </ion-card>
@@ -59,19 +60,19 @@
   <ion-card>
     <ion-card-content>
       @if (!running() && !secondTrailCompleted()) {
-        <ion-button expand="full" color="success" (click)="start()">Start</ion-button>
+        <ion-button expand="full" color="success" (click)="start()">{{ language.strings().common.start }}</ion-button>
         <ion-button expand="full" fill="outline" color="medium" (click)="markUnableToPerform()">
-          Unable to perform
+          {{ language.strings().common.unableToPerform }}
         </ion-button>
       }
       @if (running()) {
-        <ion-button expand="full" color="danger" (click)="stop()">Stop</ion-button>
+        <ion-button expand="full" color="danger" (click)="stop()">{{ language.strings().common.stop }}</ion-button>
         <ion-button expand="full" fill="outline" color="medium" (click)="markUnableToPerform()">
-          Unable to perform
+          {{ language.strings().common.unableToPerform }}
         </ion-button>
       }
       @if (!running() && secondTrailCompleted()) {
-        <ion-button expand="full" color="primary" (click)="goToChairStandTest()">Next</ion-button>
+        <ion-button expand="full" color="primary" (click)="goToChairStandTest()">{{ language.strings().common.next }}</ion-button>
       }
     </ion-card-content>
   </ion-card>

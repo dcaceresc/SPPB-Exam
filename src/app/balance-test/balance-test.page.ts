@@ -7,6 +7,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, moon, sunny } from 'ionicons/icons';
+import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { LanguageService } from '../language.service';
 import { SideBySideComponent } from './side-by-side/side-by-side.component';
 import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
 import { TandemComponent } from './tandem/tandem.component';
@@ -20,10 +22,19 @@ import { ThemeService } from '../theme.service';
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
+    LanguageSelectorComponent,
     SideBySideComponent, SemiTandemComponent, TandemComponent
   ]
 })
 export class BalanceTestPage {
+
+  private readonly stanceImageSources = [
+    'assets/balance/side-by-side.png',
+    'assets/balance/semi-tandem.png',
+    'assets/balance/tandem.png'
+  ];
+
+  private preloadedStanceImages: HTMLImageElement[] = [];
 
   currentStep = signal<'side-by-side' | 'semi-tandem' | 'tandem' | ''>('side-by-side');
   sideBySideScore = signal<number | null>(null);
@@ -34,9 +45,11 @@ export class BalanceTestPage {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    public theme: ThemeService
+    public theme: ThemeService,
+    public language: LanguageService
   ) {
     addIcons({ refresh, moon, sunny });
+    this.preloadStanceImages();
 
     this.route.queryParamMap.subscribe(params => {
       if (params.get('restart') === '1') {
@@ -80,5 +93,13 @@ export class BalanceTestPage {
     setTimeout(() => {
       this.currentStep.set('side-by-side');
     }, 0);
+  }
+
+  private preloadStanceImages() {
+    this.preloadedStanceImages = this.stanceImageSources.map((source) => {
+      const image = new Image();
+      image.src = source;
+      return image;
+    });
   }
 }

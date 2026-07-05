@@ -18,6 +18,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, moon, sunny } from 'ionicons/icons';
+import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { LanguageService } from '../language.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -38,7 +40,8 @@ import { ThemeService } from '../theme.service';
     IonCardContent,
     IonList,
     IonItem,
-    IonLabel
+    IonLabel,
+    LanguageSelectorComponent
   ]
 })
 export class FinalResultsPage {
@@ -54,7 +57,8 @@ export class FinalResultsPage {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    public theme: ThemeService
+    public theme: ThemeService,
+    public language: LanguageService
   ) {
     addIcons({ refresh, moon, sunny });
 

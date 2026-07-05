@@ -1,7 +1,6 @@
 import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
-import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonButton, IonProgressBar } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { footsteps } from 'ionicons/icons';
+import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonButton, IonProgressBar } from '@ionic/angular/standalone';
+import { LanguageService } from '../../language.service';
 
 @Component({
   selector: 'app-side-by-side',
@@ -12,7 +11,6 @@ import { footsteps } from 'ionicons/icons';
     IonCardHeader,
     IonCardTitle,
     IonCardContent,
-    IonIcon,
     IonButton,
     IonProgressBar
   ]
@@ -28,9 +26,7 @@ export class SideBySideComponent implements OnDestroy {
 
   private intervalId: any;
 
-  constructor() {
-    addIcons({ footsteps });
-  }
+  constructor(public language: LanguageService) {}
 
   // ⏱️ derivados
   seconds = computed(() => Math.floor(this.time() / 1000));
@@ -39,7 +35,7 @@ export class SideBySideComponent implements OnDestroy {
   displayMilliseconds = computed(() => Math.floor(this.milliseconds() / 100));
   progress = computed(() => this.time() / 10000);
 
-  buttonText = computed(() => this.running() ? 'Stop' : 'Start');
+  buttonText = computed(() => this.running() ? this.language.strings().common.stop : this.language.strings().common.start);
   buttonColor = computed(() => this.running() ? 'danger' : 'success');
 
   toggleTimer() {

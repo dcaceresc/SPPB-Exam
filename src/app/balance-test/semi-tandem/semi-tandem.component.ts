@@ -1,16 +1,15 @@
 import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
 import {
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonIcon, IonButton, IonProgressBar
+  IonButton, IonProgressBar
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { footsteps } from 'ionicons/icons';
+import { LanguageService } from '../../language.service';
 
 @Component({
   selector: 'app-semi-tandem',
   templateUrl: './semi-tandem.component.html',
   styleUrls: ['./semi-tandem.component.scss'],
-  imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonIcon, IonButton, IonProgressBar]
+  imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonButton, IonProgressBar]
 })
 export class SemiTandemComponent implements OnDestroy {
 
@@ -22,15 +21,13 @@ export class SemiTandemComponent implements OnDestroy {
 
   private intervalId: any;
 
-  constructor() {
-    addIcons({ footsteps });
-  }
+  constructor(public language: LanguageService) {}
 
   seconds = computed(() => Math.floor(this.time() / 1000));
   milliseconds = computed(() => this.time() % 1000);
   displayMilliseconds = computed(() => Math.floor(this.milliseconds() / 100));
   progress = computed(() => this.time() / 10000);
-  buttonText = computed(() => this.running() ? 'Stop' : 'Start');
+  buttonText = computed(() => this.running() ? this.language.strings().common.stop : this.language.strings().common.start);
   buttonColor = computed(() => this.running() ? 'danger' : 'success');
 
   toggleTimer() {

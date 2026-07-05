@@ -19,6 +19,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, body, moon, sunny } from 'ionicons/icons';
+import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { LanguageService } from '../language.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -40,7 +42,8 @@ import { ThemeService } from '../theme.service';
     IonBadge,
     IonList,
     IonItem,
-    IonLabel
+    IonLabel,
+    LanguageSelectorComponent
   ]
 })
 export class ChairStandTestPage implements OnDestroy {
@@ -66,7 +69,8 @@ export class ChairStandTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    public theme: ThemeService
+    public theme: ThemeService,
+    public language: LanguageService
   ) {
     addIcons({ refresh, body, moon, sunny });
 
@@ -127,11 +131,11 @@ export class ChairStandTestPage implements OnDestroy {
   scoreLabel = computed(() => {
     const score = this.chairStandScore();
     if (score === null) return '';
-    if (score === 4) return '< 11.19 s';
-    if (score === 3) return '11.20 - 13.69 s';
-    if (score === 2) return '13.70 - 16.69 s';
-    if (score === 1) return '16.70 - 59.99 s';
-    return '> 60 s o no puede';
+    if (score === 4) return this.language.strings().chairStandTest.scoreRanges.excellent;
+    if (score === 3) return this.language.strings().chairStandTest.scoreRanges.good;
+    if (score === 2) return this.language.strings().chairStandTest.scoreRanges.fair;
+    if (score === 1) return this.language.strings().chairStandTest.scoreRanges.poor;
+    return this.language.strings().chairStandTest.scoreRanges.unable;
   });
 
   scoreColor = computed(() => {

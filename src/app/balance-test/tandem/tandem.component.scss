@@ -9,7 +9,14 @@ ion-card-title {
 	flex-direction: column;
 	align-items: center;
 	padding: 12px 12px 10px !important;
-	gap: 10px;
+	gap: 12px;
+}
+
+.balance-stance-image {
+	width: min(36vw, 110px);
+	max-width: 110px;
+	height: auto;
+	display: block;
 }
 
 .timer-top {
@@ -17,14 +24,7 @@ ion-card-title {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	gap: 10px;
-}
-
-.big-icon {
-	font-size: 52px !important;
-	width: 52px;
-	height: 52px;
-	color: var(--ion-color-primary);
+	gap: 14px;
 }
 
 .timer-display {
@@ -46,14 +46,6 @@ ion-card-title {
 	font-size: 40px;
 }
 
-.timer-label {
-	font-size: 11px;
-	color: var(--ion-color-medium);
-	text-transform: uppercase;
-	letter-spacing: 2px;
-	margin: 4px 0 0;
-}
-
 .next-button {
 	margin-top: 6px;
 }
@@ -65,6 +57,10 @@ ion-progress-bar {
 }
 
 @media (max-width: 360px) {
+	.balance-stance-image {
+		width: min(34vw, 92px);
+	}
+
 	.timer-number {
 		font-size: 48px;
 	}
