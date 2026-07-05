@@ -15,6 +15,7 @@ export class SemiTandemComponent implements OnDestroy {
 
   time = signal(0);
   running = signal(false);
+  completed = signal(false);
 
   @Output() nextStep = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
@@ -33,10 +34,7 @@ export class SemiTandemComponent implements OnDestroy {
   toggleTimer() {
     if (this.running()) {
       this.stopTimer();
-      if (this.time() < 10000) {
-        this.nextStep.emit(0);
-        this.skipToSpeedTest.emit();
-      }
+      this.completed.set(true);
     } else {
       this.startTimer();
     }
@@ -45,15 +43,24 @@ export class SemiTandemComponent implements OnDestroy {
   cannotPerform() {
     this.stopTimer();
     this.time.set(0);
-    this.nextStep.emit(0);
-    this.skipToSpeedTest.emit();
+    this.completed.set(true);
   }
 
   goNext() {
     this.nextStep.emit(this.time() >= 10000 ? 1 : 0);
+    if (this.time() < 10000) {
+      this.skipToSpeedTest.emit();
+    }
+  }
+
+  resetCurrentAttempt() {
+    this.stopTimer();
+    this.time.set(0);
+    this.completed.set(false);
   }
 
   startTimer() {
+    this.completed.set(false);
     this.running.set(true);
     const start = Date.now() - this.time();
     this.intervalId = setInterval(() => {
@@ -61,7 +68,7 @@ export class SemiTandemComponent implements OnDestroy {
       if (current >= 10000) {
         this.time.set(10000);
         this.stopTimer();
-        this.goNext();
+        this.completed.set(true);
         return;
       }
       this.time.set(current);

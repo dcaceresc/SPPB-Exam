@@ -165,7 +165,6 @@ export class ChairStandTestPage implements OnDestroy {
     this.running.set(false);
     this.finished.set(true);
     this.unableToPerform.set(false);
-    this.goToFinalResults(this.getScoreForTime(this.time()));
   }
 
   markUnableToPerform() {
@@ -174,7 +173,14 @@ export class ChairStandTestPage implements OnDestroy {
     this.time.set(0);
     this.finished.set(true);
     this.unableToPerform.set(true);
-    this.goToFinalResults(0);
+  }
+
+  continueToFinalResults() {
+    this.goToFinalResults(this.chairStandScore() ?? 0);
+  }
+
+  resetCurrentSection() {
+    this.resetInternalState();
   }
 
   goToFinalResults(chairStandScore: number) {

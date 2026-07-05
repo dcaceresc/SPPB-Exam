@@ -29,9 +29,9 @@ import { ThemeService } from '../theme.service';
 export class BalanceTestPage {
 
   private readonly stanceImageSources = [
-    'assets/balance/side-by-side.png',
-    'assets/balance/semi-tandem.png',
-    'assets/balance/tandem.png'
+    'assets/balance/side-by-side.svg',
+    'assets/balance/semi-tandem.svg',
+    'assets/balance/tandem.svg'
   ];
 
   private preloadedStanceImages: HTMLImageElement[] = [];

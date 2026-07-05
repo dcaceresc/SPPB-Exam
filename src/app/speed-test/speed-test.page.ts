@@ -78,6 +78,9 @@ export class SpeedTestPage implements OnDestroy {
 
   seconds = computed(() => Math.floor(this.time() / 1000));
   displayMilliseconds = computed(() => Math.floor((this.time() % 1000) / 100));
+  currentTrailCompleted = computed(() => {
+    return this.currentTrail() === 1 ? this.trail1Score() !== null : this.trail2Score() !== null;
+  });
 
   speedSectionScore = computed(() => {
     return Math.max(this.trail1Score() ?? 0, this.trail2Score() ?? 0);
@@ -89,7 +92,7 @@ export class SpeedTestPage implements OnDestroy {
 
 
   start() {
-    if (this.secondTrailCompleted()) {
+    if (this.secondTrailCompleted() || this.currentTrailCompleted()) {
       return;
     }
 
@@ -112,8 +115,6 @@ export class SpeedTestPage implements OnDestroy {
     if (this.currentTrail() === 1) {
       this.trail1Score.set(currentScore);
       this.trail1TimeMs.set(this.time());
-      this.currentTrail.set(2);
-      this.time.set(0);
       return;
     }
 
@@ -130,12 +131,40 @@ export class SpeedTestPage implements OnDestroy {
 
     if (this.currentTrail() === 1) {
       this.trail1Score.set(0);
-      this.trail2Score.set(0);
+      this.trail1TimeMs.set(0);
     } else {
       this.trail2Score.set(0);
+      this.trail2TimeMs.set(0);
+      this.secondTrailCompleted.set(true);
+    }
+  }
+
+  goToNextStage() {
+    if (this.currentTrail() === 1) {
+      this.time.set(0);
+      this.unableToPerform.set(false);
+      this.currentTrail.set(2);
+      return;
     }
 
     this.goToChairStandTest();
+  }
+
+  resetCurrentTrail() {
+    clearInterval(this.intervalId);
+    this.time.set(0);
+    this.running.set(false);
+    this.unableToPerform.set(false);
+
+    if (this.currentTrail() === 1) {
+      this.trail1Score.set(null);
+      this.trail1TimeMs.set(null);
+      return;
+    }
+
+    this.trail2Score.set(null);
+    this.trail2TimeMs.set(null);
+    this.secondTrailCompleted.set(false);
   }
 
   goToChairStandTest() {

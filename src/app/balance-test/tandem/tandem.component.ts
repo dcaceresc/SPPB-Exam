@@ -19,6 +19,7 @@ export class TandemComponent implements OnDestroy {
 
   time = signal(0);
   running = signal(false);
+  completed = signal(false);
 
   @Output() result = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
@@ -37,10 +38,7 @@ export class TandemComponent implements OnDestroy {
   toggleTimer() {
     if (this.running()) {
       this.stopTimer();
-      this.submitResult();
-      if (this.time() < 10000) {
-        this.skipToSpeedTest.emit();
-      }
+      this.completed.set(true);
     } else {
       this.startTimer();
     }
@@ -49,27 +47,35 @@ export class TandemComponent implements OnDestroy {
   cannotPerform() {
     this.stopTimer();
     this.time.set(0);
-    this.result.emit(0);
-    this.skipToSpeedTest.emit();
+    this.completed.set(true);
   }
 
   submitResult() {
     const elapsed = this.time();
 
     if (elapsed >= 10000) {
-      this.result.emit(2);
-      return;
+      return 2;
     }
 
     if (elapsed >= 3000) {
-      this.result.emit(1);
-      return;
+      return 1;
     }
 
-    this.result.emit(0);
+    return 0;
+  }
+
+  goNext() {
+    this.result.emit(this.submitResult());
+  }
+
+  resetCurrentAttempt() {
+    this.stopTimer();
+    this.time.set(0);
+    this.completed.set(false);
   }
 
   startTimer() {
+    this.completed.set(false);
     this.running.set(true);
     const start = Date.now() - this.time();
     this.intervalId = setInterval(() => {
@@ -77,7 +83,7 @@ export class TandemComponent implements OnDestroy {
       if (current >= 10000) {
         this.time.set(10000);
         this.stopTimer();
-        this.submitResult();
+        this.completed.set(true);
         return;
       }
       this.time.set(current);

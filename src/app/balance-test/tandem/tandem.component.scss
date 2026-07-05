@@ -15,8 +15,18 @@ ion-card-title {
 .balance-stance-image {
 	width: min(36vw, 110px);
 	max-width: 110px;
-	height: auto;
+	aspect-ratio: 387 / 334;
 	display: block;
+	flex-shrink: 0;
+	background-color: var(--ion-color-primary);
+	-webkit-mask-image: var(--balance-stance-mask);
+	mask-image: var(--balance-stance-mask);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
 }
 
 .timer-top {

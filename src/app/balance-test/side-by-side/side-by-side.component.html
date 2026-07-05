@@ -5,11 +5,12 @@
 
   <ion-card-content class="timer-card-content">
     <div class="timer-top">
-      <img
+      <div
         class="balance-stance-image"
-        src="assets/balance/side-by-side.png"
-        alt="Side-by-side balance stance"
-      />
+        role="img"
+        aria-label="Side-by-side balance stance"
+        style="--balance-stance-mask: url('assets/balance/side-by-side.svg')"
+      ></div>
 
       <div class="timer-display">
         <p class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayMilliseconds() }}</span></p>
@@ -22,8 +23,19 @@
 
 <ion-card>
   <ion-card-content>
-    <ion-button expand="full" [color]="buttonColor()" (click)="toggleTimer()">
-      {{ buttonText() }}
-    </ion-button>
+    @if (!completed()) {
+      <ion-button expand="full" [color]="buttonColor()" (click)="toggleTimer()">
+        {{ buttonText() }}
+      </ion-button>
+    }
+
+    @if (completed()) {
+      <ion-button expand="full" color="primary" (click)="goNext()">
+        {{ language.strings().common.next }}
+      </ion-button>
+      <ion-button expand="full" fill="outline" color="medium" (click)="resetCurrentAttempt()">
+        {{ language.strings().common.reset }}
+      </ion-button>
+    }
   </ion-card-content>
 </ion-card>

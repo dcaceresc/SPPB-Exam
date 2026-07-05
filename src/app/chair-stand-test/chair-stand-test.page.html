@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start"></ion-buttons>
-    <ion-title>{{ language.strings().chairStandTest.title }}</ion-title>
+    <ion-title>SPPB Exam</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="theme.toggle()">
         <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
@@ -71,7 +71,12 @@
         </ion-button>
       }
       @if (finished()) {
-        <ion-button expand="full" color="medium" (click)="reset()">{{ language.strings().common.reset }}</ion-button>
+        <ion-button expand="full" color="primary" (click)="continueToFinalResults()">
+          {{ language.strings().common.next }}
+        </ion-button>
+        <ion-button expand="full" fill="outline" color="medium" (click)="resetCurrentSection()">
+          {{ language.strings().common.reset }}
+        </ion-button>
       }
     </ion-card-content>
   </ion-card>

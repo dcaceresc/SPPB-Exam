@@ -20,6 +20,7 @@ export class SideBySideComponent implements OnDestroy {
   // 🔥 estado
   time = signal(0); // ms
   running = signal(false);
+  completed = signal(false);
 
   @Output() nextStep = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
@@ -41,10 +42,7 @@ export class SideBySideComponent implements OnDestroy {
   toggleTimer() {
     if (this.running()) {
       this.stopTimer();
-      if (this.time() < 10000) {
-        this.nextStep.emit(0);
-        this.skipToSpeedTest.emit();
-      }
+      this.completed.set(true);
     } else {
       this.startTimer();
     }
@@ -52,9 +50,19 @@ export class SideBySideComponent implements OnDestroy {
 
   goNext() {
     this.nextStep.emit(this.time() >= 10000 ? 1 : 0);
+    if (this.time() < 10000) {
+      this.skipToSpeedTest.emit();
+    }
+  }
+
+  resetCurrentAttempt() {
+    this.stopTimer();
+    this.time.set(0);
+    this.completed.set(false);
   }
 
   startTimer() {
+    this.completed.set(false);
     this.running.set(true);
 
     const start = Date.now() - this.time();
@@ -66,7 +74,7 @@ export class SideBySideComponent implements OnDestroy {
       if (current >= 10000) {
         this.time.set(10000);
         this.stopTimer();
-        this.goNext();
+        this.completed.set(true);
         return;
       }
 
