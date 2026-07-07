@@ -1,4 +1,4 @@
-package io.ionic.starter;
+package com.dccstudio.sppbexam;
 
 import com.getcapacitor.BridgeActivity;
 
