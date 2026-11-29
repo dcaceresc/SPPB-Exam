@@ -18,63 +18,16 @@
  * sólo su plantilla: las etiquetas son atributos del elemento real y las pulsaciones son
  * eventos reales. Por eso esta suite no necesita los componentes de Ionic, sólo que el
  * módulo exista.
- *
- * Los stubs son clases simples y se crean con `vi.hoisted` a propósito: el runner comparte
- * el registro de módulos entre archivos de prueba (`isolate: false`), así que esta factoría
- * puede ejecutarse mientras otro archivo todavía se está evaluando, y un `import` o un
- * `Component` de este archivo sería un binding que puede no estar inicializado («Cannot
- * access before initialization»).
  */
-const ionicStubs = vi.hoisted(() => {
-  const stub = () => class {};
-
-  return {
-    IonApp: stub(),
-    IonRouterOutlet: stub(),
-    IonHeader: stub(),
-    IonToolbar: stub(),
-    IonTitle: stub(),
-    IonContent: stub(),
-    IonButtons: stub(),
-    IonButton: stub(),
-    IonIcon: stub(),
-    IonCard: stub(),
-    IonCardContent: stub(),
-    IonCardHeader: stub(),
-    IonCardTitle: stub(),
-    IonList: stub(),
-    IonItem: stub(),
-    IonLabel: stub(),
-    IonPopover: stub(),
-    IonProgressBar: stub()
-  };
-});
-
-vi.mock('@ionic/angular/standalone', () => ionicStubs);
-
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubLocalStorage } from '../testing/local-storage.stub';
+
 import { AppHeaderComponent } from './app-header.component';
 import { LanguageService } from './language.service';
 import { ThemeService } from './theme.service';
-
-/** `localStorage` no existe en este entorno y los dos servicios lo usan al construirse. */
-function stubLocalStorage(): void {
-  const values = new Map<string, string>();
-
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index: number) => Array.from(values.keys())[index] ?? null,
-    get length() {
-      return values.size;
-    }
-  });
-}
 
 describe('AppHeaderComponent', () => {
   let fixture: ComponentFixture<AppHeaderComponent>;

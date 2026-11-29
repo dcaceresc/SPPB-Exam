@@ -13,60 +13,19 @@
  * aquí se fija la estructura que esa regla necesita: la cifra entera y las centésimas
  * cuelgan del mismo elemento `.timer-number`, que es el que declara las cifras estables.
  */
-const ionicStubs = vi.hoisted(() => {
-  const stub = () => class {};
-
-  return {
-    IonApp: stub(),
-    IonRouterOutlet: stub(),
-    IonHeader: stub(),
-    IonToolbar: stub(),
-    IonTitle: stub(),
-    IonContent: stub(),
-    IonButtons: stub(),
-    IonButton: stub(),
-    IonIcon: stub(),
-    IonBadge: stub(),
-    IonCard: stub(),
-    IonCardContent: stub(),
-    IonCardHeader: stub(),
-    IonCardTitle: stub(),
-    IonList: stub(),
-    IonItem: stub(),
-    IonLabel: stub(),
-    IonPopover: stub(),
-    IonProgressBar: stub()
-  };
-});
-
-vi.mock('@ionic/angular/standalone', () => ionicStubs);
-
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubLocalStorage } from '../../testing/local-storage.stub';
+
 import { AppHeaderComponent } from '../app-header.component';
+import { FinalResultsPage } from '../final-results/final-results.page';
 import { LanguageService } from '../language.service';
 import { ResultsService } from '../results.service';
 import { ChairStandTestPage } from './chair-stand-test.page';
-
-/** `localStorage` no está disponible en el entorno de pruebas y los servicios lo usan. */
-function stubLocalStorage(): void {
-  const values = new Map<string, string>();
-
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index: number) => Array.from(values.keys())[index] ?? null,
-    get length() {
-      return values.size;
-    }
-  });
-}
 
 describe('ChairStandTestPage guía paso a paso', () => {
   let fixture: ComponentFixture<ChairStandTestPage>;
@@ -106,6 +65,10 @@ describe('ChairStandTestPage guía paso a paso', () => {
       set: { imports: [AppHeaderComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
     });
 
+    TestBed.overrideComponent(FinalResultsPage, {
+      set: { imports: [AppHeaderComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+    });
+
     fixture = TestBed.createComponent(ChairStandTestPage);
     fixture.detectChanges();
 
@@ -116,6 +79,7 @@ describe('ChairStandTestPage guía paso a paso', () => {
 
   afterEach(() => {
     fixture.destroy();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -173,6 +137,72 @@ describe('ChairStandTestPage guía paso a paso', () => {
     expect(text('.context-line')).toBe('Speed: 4 / 4');
   });
 
+  it.each([
+    { balance: [1, 1, 1], trials: [2, 4], expectedSpeed: 4, expectedTotal: 7 },
+    { balance: [0, 0, 0], trials: [0, 0], expectedSpeed: 0, expectedTotal: 0 }
+  ])('usa la sesión, no los puntajes de la URL, para anticipar $expectedTotal / 12', ({
+    balance: [sideBySide, semiTandem, tandem], trials: [trail1Score, trail2Score],
+    expectedSpeed, expectedTotal
+  }) => {
+    const results = TestBed.inject(ResultsService);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    results.setBalance({ sideBySide, semiTandem, tandem });
+    results.setSpeed({
+      bestMetersPerSecond: 0, trail1TimeMs: 0, trail2TimeMs: 0, trail1Score, trail2Score
+    });
+    queryParamMap.next(convertToParamMap({ balanceScore: '4', speedScore: '3', totalScore: '8' }));
+    fixture.detectChanges();
+
+    expect.soft(text('.context-line')).toBe(`Speed: ${expectedSpeed} / 4`);
+    expect(find('.total-line')).toBeNull();
+    find('.secondary-action')?.click();
+    fixture.detectChanges();
+    expect(text('.score-badge')).toBe('0 / 4');
+    expect(text('.total-line')).toBe(`Final Total ${expectedTotal} / 12`);
+    expect(results.totalScore()).toBeNull();
+
+    find('.primary-action')?.click();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/final-results'], expect.anything());
+
+    const final = TestBed.createComponent(FinalResultsPage);
+    final.detectChanges();
+    const summary = final.nativeElement as HTMLElement;
+    expect(summary.querySelector('.total-score')?.textContent?.trim()).toBe(`${expectedTotal} / 12`);
+    expect(summary.querySelector('.summary > div:nth-child(2) dd')?.textContent?.trim()).toBe(
+      `${expectedSpeed} / 4`
+    );
+    expect(results.totalScore()).toBe(expectedTotal);
+  });
+
+  it.each([
+    {
+      route: { sideBySideScore: '1', semiTandemScore: '1', tandemScore: '2', trail1Score: '4', trail2Score: '2' },
+      context: 'Speed: 4 / 4', total: '8'
+    },
+    {
+      route: { balanceScore: '1', speedScore: '3', totalScore: '0' },
+      context: 'Speed: 3 / 4', total: '0'
+    },
+    {
+      route: { balanceScore: '', speedScore: 'invalid', totalScore: 'invalid',
+        sideBySideScore: '0', semiTandemScore: '0', tandemScore: '0', trail1Score: '0', trail2Score: '0' },
+      context: 'Speed: 0 / 4', total: '0'
+    },
+    { route: { balanceScore: '0' }, context: null, total: '—' }
+  ])('conserva el contexto y total disponible con sesión incompleta: $route', ({ route, context, total }) => {
+    const results = TestBed.inject(ResultsService);
+    queryParamMap.next(convertToParamMap(route));
+    fixture.detectChanges();
+    expect.soft(text('.context-line')).toBe(context);
+
+    find('.secondary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.total-line')).toBe(`Final Total ${total} / 12`);
+    expect(results.hasData()).toBe(false);
+    expect(results.totalScore()).toBeNull();
+  });
+
   it('muestra una sola acción primaria y como máximo un escape secundario en cada estado', () => {
     const strings = language.strings();
 
@@ -202,6 +232,24 @@ describe('ChairStandTestPage guía paso a paso', () => {
     expect(text('.timer-number')).toBe('0.00');
     expect(text('.primary-action')).toBe(strings.common.start);
     expect(text('.secondary-action')).toBe(strings.common.unableToPerform);
+  });
+
+  it.each([
+    [0, '0.00', '4 / 4'],
+    [11190, '11.19', '3 / 4']
+  ])('muestra %s ms medidos con su puntaje, incluso sin una primera marca del reloj', (elapsedMs, displayedTime, score) => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    expect(find('.score-badge')).toBeNull();
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(elapsedMs);
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe(displayedTime);
+    expect(text('.score-badge')).toBe(score);
+    expect(text('.primary-action')).toBe(language.strings().common.next);
   });
 
   it('conserva el camino de «no puede realizarlo» con su puntaje y su acción siguiente', () => {

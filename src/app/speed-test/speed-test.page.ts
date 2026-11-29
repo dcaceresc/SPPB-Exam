@@ -6,6 +6,7 @@ import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
+import { SppbScoring } from '../sppb-scoring';
 
 @Component({
   selector: 'app-speed-test',
@@ -46,7 +47,7 @@ export class SpeedTestPage implements OnDestroy {
   tandemScore = signal(0);
   balanceScore = signal(0);
 
-  private intervalId: any;
+  private intervalId: ReturnType<typeof setInterval> | undefined;
   private startTime = 0;
 
   constructor(
@@ -67,7 +68,9 @@ export class SpeedTestPage implements OnDestroy {
       this.semiTandemScore.set(Number.isFinite(semiTandem) ? semiTandem : 0);
       this.tandemScore.set(Number.isFinite(tandem) ? tandem : 0);
 
-      const computedBalance = this.sideBySideScore() + this.semiTandemScore() + this.tandemScore();
+      const computedBalance = SppbScoring.balanceSectionScore(
+        this.sideBySideScore(), this.semiTandemScore(), this.tandemScore()
+      );
       this.balanceScore.set(Number.isFinite(balance) ? balance : computedBalance);
     });
   }
@@ -93,9 +96,9 @@ export class SpeedTestPage implements OnDestroy {
     return strings.readyHint;
   });
 
-  speedSectionScore = computed(() => {
-    return Math.max(this.trail1Score() ?? 0, this.trail2Score() ?? 0);
-  });
+  speedSectionScore = computed(() =>
+    SppbScoring.speedSectionScore(this.trail1Score() ?? 0, this.trail2Score() ?? 0)
+  );
 
   /**
    * Lo ya medido, en una sola línea: el resultado del recorrido anterior. En el primer
@@ -114,9 +117,7 @@ export class SpeedTestPage implements OnDestroy {
     });
   });
 
-  totalScore = computed(() => {
-    return this.balanceScore() + this.speedSectionScore();
-  });
+  totalScore = computed(() => SppbScoring.totalScore(this.balanceScore(), this.speedSectionScore()));
 
 
   start() {
@@ -138,7 +139,7 @@ export class SpeedTestPage implements OnDestroy {
     this.running.set(false);
     this.unableToPerform.set(false);
 
-    const currentScore = this.getScoreForTime(this.time());
+    const currentScore = SppbScoring.speedScore(this.time());
 
     if (this.currentTrail() === 1) {
       this.trail1Score.set(currentScore);
@@ -247,13 +248,6 @@ export class SpeedTestPage implements OnDestroy {
     this.router.navigate(['/'], {
       queryParams: { restart: 1 }
     });
-  }
-
-  private getScoreForTime(timeMs: number): number {
-    if (timeMs < 4820) return 4;
-    if (timeMs <= 6200) return 3;
-    if (timeMs <= 8700) return 2;
-    return 1;
   }
 
   private resetSpeedState() {

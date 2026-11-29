@@ -1,5 +1,6 @@
 import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
 import { BalanceMeasurementComponent } from '../balance-measurement.component';
+import { SppbScoring } from '../../sppb-scoring';
 
 @Component({
   selector: 'app-tandem',
@@ -19,7 +20,7 @@ export class TandemComponent implements OnDestroy {
   @Output() result = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
 
-  private intervalId: any;
+  private intervalId: ReturnType<typeof setInterval> | undefined;
 
   toggleTimer() {
     if (this.running()) {
@@ -38,17 +39,7 @@ export class TandemComponent implements OnDestroy {
   }
 
   submitResult() {
-    const elapsed = this.time();
-
-    if (elapsed >= 10000) {
-      return 2;
-    }
-
-    if (elapsed >= 3000) {
-      return 1;
-    }
-
-    return 0;
+    return SppbScoring.tandemScore(this.time());
   }
 
   goNext() {

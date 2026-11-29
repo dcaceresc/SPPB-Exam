@@ -1,47 +1,9 @@
-/**
- * El setup global (`src/test-setup.ts`) sólo sustituye `IonApp` e `IonRouterOutlet`, pero
- * la página y sus componentes hijos importan más piezas de Ionic. Este mock, local a esta
- * suite, completa el módulo con componentes vacíos para que el grafo de la página se pueda
- * cargar sin Ionic real: las plantillas se montan con `CUSTOM_ELEMENTS_SCHEMA` y sin
- * importaciones, así que los stubs nunca se renderizan.
- *
- * Son clases simples y se crean con `vi.hoisted` a propósito: el runner comparte el
- * registro de módulos entre archivos de prueba (`isolate: false`), así que esta factoría
- * puede ejecutarse mientras otro archivo todavía se está evaluando, y un `import` o un
- * `Component` de este archivo sería un binding que puede no estar inicializado («Cannot
- * access before initialization»).
- */
-const ionicStubs = vi.hoisted(() => {
-  const stub = () => class {};
-
-  return {
-    IonApp: stub(),
-    IonRouterOutlet: stub(),
-    IonHeader: stub(),
-    IonToolbar: stub(),
-    IonTitle: stub(),
-    IonContent: stub(),
-    IonButtons: stub(),
-    IonButton: stub(),
-    IonIcon: stub(),
-    IonCard: stub(),
-    IonCardContent: stub(),
-    IonCardHeader: stub(),
-    IonCardTitle: stub(),
-    IonList: stub(),
-    IonItem: stub(),
-    IonLabel: stub(),
-    IonPopover: stub(),
-    IonProgressBar: stub()
-  };
-});
-
-vi.mock('@ionic/angular/standalone', () => ionicStubs);
-
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { stubLocalStorage } from '../../testing/local-storage.stub';
 
 import { BalanceTestPage } from './balance-test.page';
 import { BalanceMeasurementComponent } from './balance-measurement.component';
@@ -72,28 +34,8 @@ const BUILD_DATE = '2026-03-04';
 const EXPECTED_STAMP = `${BUILD_INFO.version} · ${BUILD_INFO.commit.slice(0, 7)} · ${BUILD_DATE}`;
 
 /**
- * `localStorage` no está disponible en el entorno de pruebas y `ThemeService` lo usa
- * al construirse, así que esta suite instala un almacén en memoria.
- */
-function stubLocalStorage(): void {
-  const values = new Map<string, string>();
-
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index: number) => Array.from(values.keys())[index] ?? null,
-    get length() {
-      return values.size;
-    }
-  });
-}
-
-/**
- * Además del mock de Ionic de arriba, esta suite reemplaza las importaciones de la
- * página por `CUSTOM_ELEMENTS_SCHEMA` para renderizar sólo su plantilla, sin depender
- * del resto de los componentes de Ionic ni de los componentes hijos.
+ * Esta suite reemplaza las importaciones de la página y usa `CUSTOM_ELEMENTS_SCHEMA`
+ * para renderizar sólo su plantilla, sin depender de Ionic ni de los componentes hijos.
  */
 describe('BalanceTestPage build stamp', () => {
   let fixture: ComponentFixture<BalanceTestPage>;
@@ -450,6 +392,28 @@ describe('BalanceTestPage canvas de equilibrio', () => {
         tandemScore: 0,
         balanceScore: sideBySide + semiTandem
       }
+    });
+  });
+
+  it.each([
+    { previousStances: 0, elapsedMs: 1000, sideBySide: 0 },
+    { previousStances: 1, elapsedMs: 9990, sideBySide: 1 }
+  ])('avanza a velocidad tras una parada temprana a $elapsedMs ms', ({ previousStances, elapsedMs, sideBySide }) => {
+    for (let previous = 0; previous < previousStances; previous++) {
+      completeStance();
+    }
+
+    click('Start');
+    tick(elapsedMs);
+    click('Stop');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Next');
+    expect(results.balance()).toEqual({ sideBySide, semiTandem: 0, tandem: 0 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
+      queryParams: { sideBySideScore: sideBySide, semiTandemScore: 0, tandemScore: 0, balanceScore: sideBySide }
     });
   });
 

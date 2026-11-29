@@ -13,63 +13,22 @@
  * aquí se fija la estructura que esa regla necesita: la cifra entera y los decimales
  * cuelgan del mismo elemento `.timer-number`, que es el que declara las cifras estables.
  *
- * El mock de Ionic es el mismo patrón que usan las otras suites de página: la plantilla se
- * monta con `CUSTOM_ELEMENTS_SCHEMA` y se mide el marcado propio de la pantalla. El
+ * La plantilla se monta con `CUSTOM_ELEMENTS_SCHEMA` y se mide el marcado propio de la pantalla. El
  * encabezado real sí se monta, con sus importaciones vaciadas, para poder leer el
  * indicador de progreso que la pantalla le pasa.
  */
-const ionicStubs = vi.hoisted(() => {
-  const stub = () => class {};
-
-  return {
-    IonApp: stub(),
-    IonRouterOutlet: stub(),
-    IonHeader: stub(),
-    IonToolbar: stub(),
-    IonTitle: stub(),
-    IonContent: stub(),
-    IonButtons: stub(),
-    IonButton: stub(),
-    IonIcon: stub(),
-    IonBadge: stub(),
-    IonCard: stub(),
-    IonCardContent: stub(),
-    IonCardHeader: stub(),
-    IonCardTitle: stub(),
-    IonList: stub(),
-    IonItem: stub(),
-    IonLabel: stub(),
-    IonPopover: stub(),
-    IonProgressBar: stub()
-  };
-});
-
-vi.mock('@ionic/angular/standalone', () => ionicStubs);
-
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { stubLocalStorage } from '../../testing/local-storage.stub';
 
 import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
+import { ResultsService } from '../results.service';
 import { SpeedTestPage } from './speed-test.page';
-
-/** `localStorage` no está disponible en el entorno de pruebas y los servicios lo usan. */
-function stubLocalStorage(): void {
-  const values = new Map<string, string>();
-
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index: number) => Array.from(values.keys())[index] ?? null,
-    get length() {
-      return values.size;
-    }
-  });
-}
 
 describe('SpeedTestPage guía paso a paso', () => {
   let fixture: ComponentFixture<SpeedTestPage>;
@@ -94,7 +53,11 @@ describe('SpeedTestPage guía paso a paso', () => {
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideZonelessChangeDetection()]
+      providers: [
+        provideRouter([]),
+        provideZonelessChangeDetection(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ balanceScore: '3' })) } }
+      ]
     });
     TestBed.overrideComponent(AppHeaderComponent, {
       set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
@@ -213,12 +176,59 @@ describe('SpeedTestPage guía paso a paso', () => {
     expect(text('.context-line')).toBe('Trial 1: 6.21 s · 2 / 4');
   });
 
+  it('envía el mejor de dos recorridos distintos y suma una sola vez el puntaje de velocidad', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    const clickPrimary = () => {
+      find('.primary-action')?.click();
+      fixture.detectChanges();
+    };
+
+    clickPrimary();
+    vi.advanceTimersByTime(6210);
+    clickPrimary();
+    expect(text('[role="status"]')).toBe('Time recorded · 2 / 4 points');
+    clickPrimary();
+    clickPrimary();
+    vi.advanceTimersByTime(3000);
+    clickPrimary();
+    expect(text('[role="status"]')).toBe('Time recorded · 4 / 4 points');
+    clickPrimary();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/chair-stand-test'], {
+      queryParams: {
+        sideBySideScore: 0, semiTandemScore: 0, tandemScore: 0,
+        trail1Score: 2, trail2Score: 4, trail1MetersPerSecond: 0.64, trail2MetersPerSecond: 1.33,
+        balanceScore: 3, speedScore: 4, totalScore: 7
+      }
+    });
+    expect(TestBed.inject(ResultsService).speedScore()).toBe(4);
+  });
+
+  it('registra cero milisegundos cronometrados como cuatro puntos, no como un intento pendiente o no realizado', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    expect(page.currentTrailCompleted()).toBe(false);
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe('0.0');
+    expect(text('[role="status"]')).toBe('Time recorded · 4 / 4 points');
+    expect(page.trail1TimeMs()).toBe(0);
+    expect(page.trail1Score()).toBe(4);
+  });
+
   it('conserva el camino de «no puede realizarlo» con su texto y su acción siguiente', () => {
     const strings = language.strings();
 
     page.markUnableToPerform();
     fixture.detectChanges();
 
+    expect(page.trail1TimeMs()).toBe(0);
+    expect(page.trail1Score()).toBe(0);
     expect(text('[role="status"]')).toBe(strings.speedTest.unableState);
     expect(text('.timer-number')).toBe('—');
     expect(find('.timer-unit')).toBeNull();

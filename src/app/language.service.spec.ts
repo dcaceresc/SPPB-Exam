@@ -11,28 +11,14 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubLocalStorage } from '../testing/local-storage.stub';
+
 import {
   interpolate,
   LanguageService,
   resolveInitialLanguage,
   type LanguageCode
 } from './language.service';
-
-/** `localStorage` no existe en este entorno y el servicio lo usa al arrancar. */
-function stubLocalStorage(): void {
-  const values = new Map<string, string>();
-
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index: number) => Array.from(values.keys())[index] ?? null,
-    get length() {
-      return values.size;
-    }
-  });
-}
 
 /** Idioma del dispositivo que verá el arranque, sin tocar el `navigator` real. */
 function stubDeviceLanguage(language: string): void {

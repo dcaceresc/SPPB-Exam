@@ -6,6 +6,13 @@ import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
+import { SppbScoring } from '../sppb-scoring';
+
+function parseRouteScore(value: string | null): number | null {
+  if (!value?.trim()) return null;
+  const score = Number(value);
+  return Number.isFinite(score) ? score : null;
+}
 
 @Component({
   selector: 'app-chair-stand-test',
@@ -35,12 +42,11 @@ export class ChairStandTestPage implements OnDestroy {
   trail2Score = signal(0);
   trail1MetersPerSecond = signal(0);
   trail2MetersPerSecond = signal(0);
-  balanceScore = signal(0);
-  speedScore = signal(0);
-  previousTotalScore = signal(0);
-
-  private readonly hasPreviousSpeedScore = signal(false);
-  private intervalId: any;
+  private readonly routeBalanceScore = signal<number | null>(null);
+  private readonly routeSpeedScore = signal<number | null>(null);
+  private readonly routeTrialScore = signal<number | null>(null);
+  private readonly routeSubtotal = signal<number | null>(null);
+  private intervalId: ReturnType<typeof setInterval> | undefined;
   private startTime = 0;
 
   constructor(
@@ -52,43 +58,50 @@ export class ChairStandTestPage implements OnDestroy {
     this.route.queryParamMap.subscribe(params => {
       this.resetInternalState();
 
-      const sideBySide = Number(params.get('sideBySideScore'));
-      const semiTandem = Number(params.get('semiTandemScore'));
-      const tandem = Number(params.get('tandemScore'));
-      const trail1 = Number(params.get('trail1Score'));
-      const trail2 = Number(params.get('trail2Score'));
-      const balance = Number(params.get('balanceScore'));
-      const speedParam = params.get('speedScore');
-      const speed = Number(speedParam);
-      this.hasPreviousSpeedScore.set(Boolean(speedParam?.trim()) && Number.isFinite(speed));
-      const total = Number(params.get('totalScore'));
+      const sideBySide = parseRouteScore(params.get('sideBySideScore'));
+      const semiTandem = parseRouteScore(params.get('semiTandemScore'));
+      const tandem = parseRouteScore(params.get('tandemScore'));
+      const trail1 = parseRouteScore(params.get('trail1Score'));
+      const trail2 = parseRouteScore(params.get('trail2Score'));
 
-      this.sideBySideScore.set(Number.isFinite(sideBySide) ? sideBySide : 0);
-      this.semiTandemScore.set(Number.isFinite(semiTandem) ? semiTandem : 0);
-      this.tandemScore.set(Number.isFinite(tandem) ? tandem : 0);
-      this.trail1Score.set(Number.isFinite(trail1) ? trail1 : 0);
-      this.trail2Score.set(Number.isFinite(trail2) ? trail2 : 0);
+      this.sideBySideScore.set(sideBySide ?? 0);
+      this.semiTandemScore.set(semiTandem ?? 0);
+      this.tandemScore.set(tandem ?? 0);
+      this.trail1Score.set(trail1 ?? 0);
+      this.trail2Score.set(trail2 ?? 0);
 
       const t1ms = Number(params.get('trail1MetersPerSecond'));
       const t2ms = Number(params.get('trail2MetersPerSecond'));
       this.trail1MetersPerSecond.set(Number.isFinite(t1ms) ? t1ms : 0);
       this.trail2MetersPerSecond.set(Number.isFinite(t2ms) ? t2ms : 0);
 
-      const computedBalance = this.sideBySideScore() + this.semiTandemScore() + this.tandemScore();
-      const computedSpeed = this.trail1Score() + this.trail2Score();
+      const stanceScore = sideBySide === null && semiTandem === null && tandem === null
+        ? null
+        : SppbScoring.balanceSectionScore(sideBySide ?? 0, semiTandem ?? 0, tandem ?? 0);
+      const trialScore = trail1 === null && trail2 === null
+        ? null
+        : SppbScoring.speedSectionScore(trail1 ?? 0, trail2 ?? 0);
 
-      this.balanceScore.set(Number.isFinite(balance) ? balance : computedBalance);
-      this.speedScore.set(Number.isFinite(speed) ? speed : computedSpeed);
-      this.previousTotalScore.set(Number.isFinite(total) ? total : this.balanceScore() + this.speedScore());
+      this.routeBalanceScore.set(parseRouteScore(params.get('balanceScore')) ?? stanceScore);
+      this.routeSpeedScore.set(parseRouteScore(params.get('speedScore')));
+      this.routeTrialScore.set(trialScore);
+      this.routeSubtotal.set(parseRouteScore(params.get('totalScore')));
     });
   }
 
-  balanceSectionScore = computed(() => {
-    return this.sideBySideScore() + this.semiTandemScore() + this.tandemScore();
-  });
+  private readonly previousTotalScore = computed(() => {
+    const recordedBalance = this.sessionResults.balanceScore();
+    const recordedSpeed = this.sessionResults.speedScore();
+    if (recordedBalance !== null && recordedSpeed !== null) {
+      return SppbScoring.totalScore(recordedBalance, recordedSpeed);
+    }
 
-  speedSectionScore = computed(() => {
-    return this.trail1Score() + this.trail2Score();
+    const subtotal = this.routeSubtotal();
+    if (subtotal !== null) return subtotal;
+
+    const balance = this.routeBalanceScore() ?? recordedBalance;
+    const speed = this.routeSpeedScore() ?? this.routeTrialScore() ?? recordedSpeed;
+    return balance === null || speed === null ? null : SppbScoring.totalScore(balance, speed);
   });
 
   seconds = computed(() => Math.floor(this.time() / 1000));
@@ -98,11 +111,13 @@ export class ChairStandTestPage implements OnDestroy {
   chairStandScore = computed(() => {
     if (!this.finished()) return null;
     if (this.unableToPerform()) return 0;
-    return this.getScoreForTime(this.time());
+    return SppbScoring.chairStandScore(this.time());
   });
 
   finalTotalScore = computed(() => {
-    return this.previousTotalScore() + (this.chairStandScore() ?? 0);
+    const previousTotal = this.previousTotalScore();
+    const chairStand = this.chairStandScore();
+    return previousTotal === null || chairStand === null ? null : SppbScoring.totalScore(previousTotal, chairStand);
   });
 
   /**
@@ -110,7 +125,10 @@ export class ChairStandTestPage implements OnDestroy {
    * se acaba de terminar. La guía oculta el resto de los recorridos a propósito.
    */
   readonly previousTestLine = computed(() => {
-    const speed = this.hasPreviousSpeedScore() ? this.speedScore() : this.sessionResults.speedScore();
+    const recordedSpeed = this.sessionResults.speedScore();
+    const speed = this.sessionResults.balanceScore() !== null && recordedSpeed !== null
+      ? recordedSpeed
+      : this.routeSpeedScore() ?? recordedSpeed ?? this.routeTrialScore();
     return speed === null ? '' : interpolate(this.language.strings().chairStandTest.previousTest, {
       score: this.language.fraction(speed, 4)
     });
@@ -206,10 +224,10 @@ export class ChairStandTestPage implements OnDestroy {
     this.trail2Score.set(0);
     this.trail1MetersPerSecond.set(0);
     this.trail2MetersPerSecond.set(0);
-    this.balanceScore.set(0);
-    this.speedScore.set(0);
-    this.hasPreviousSpeedScore.set(false);
-    this.previousTotalScore.set(0);
+    this.routeBalanceScore.set(null);
+    this.routeSpeedScore.set(null);
+    this.routeTrialScore.set(null);
+    this.routeSubtotal.set(null);
 
     this.sessionResults.clear();
 
@@ -224,17 +242,6 @@ export class ChairStandTestPage implements OnDestroy {
     this.running.set(false);
     this.finished.set(false);
     this.unableToPerform.set(false);
-  }
-
-  private getScoreForTime(timeMs: number): number {
-    if (timeMs >= 60000) return 0;
-
-    const seconds = timeMs / 1000;
-    if (seconds < 11.19) return 4;
-    if (seconds <= 13.69) return 3;
-    if (seconds <= 16.69) return 2;
-    if (seconds <= 59.99) return 1;
-    return 0;
   }
 
   ngOnDestroy() {
