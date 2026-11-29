@@ -1,27 +1,23 @@
 apply plugin: 'com.android.application'
 
 // La versión viene de android/version.properties, generado por scripts/build-info.mjs
-// a partir de package.json. Si el archivo no existe, la configuración falla: nunca se
-// debe publicar un build con una versión inventada.
+// a partir de package.json. Ese archivo no se versiona, así que en un clon limpio se usa
+// un valor de relleno y la configuración sigue funcionando: assembleDebug y la
+// sincronización con Android Studio no pueden depender de un paso de JavaScript.
+// Un release nunca se publica sin identidad porque la tarea verifyBuildInfoAsset detiene
+// el build cuando falta el sello de build o cuando no identifica la versión.
 def versionPropertiesFile = rootProject.file('version.properties')
-if (!versionPropertiesFile.exists()) {
-    throw new GradleException(
-        "No se encontró android/version.properties, que define versionName y versionCode. " +
-        "Ejecuta 'pnpm build' (o 'pnpm build-info') en la raíz del proyecto para generarlo " +
-        "a partir del campo version de package.json y vuelve a compilar."
-    )
-}
-
 def versionProperties = new Properties()
-versionPropertiesFile.withInputStream { versionProperties.load(it) }
-def sppbVersionName = versionProperties.getProperty('sppbVersionName')
-def sppbVersionCode = versionProperties.getProperty('sppbVersionCode')
-if (!sppbVersionName || !sppbVersionCode) {
-    throw new GradleException(
-        "android/version.properties no define sppbVersionName y sppbVersionCode. " +
-        "Regenera el archivo con 'pnpm build-info' en la raíz del proyecto."
+if (versionPropertiesFile.exists()) {
+    versionPropertiesFile.withInputStream { versionProperties.load(it) }
+} else {
+    logger.warn(
+        "android/version.properties no existe: se usa la versión de relleno 0.0.0 (1). " +
+        "Ejecuta 'pnpm build' en la raíz del proyecto para generar la versión real."
     )
 }
+def sppbVersionName = versionProperties.getProperty('sppbVersionName') ?: '0.0.0'
+def sppbVersionCode = versionProperties.getProperty('sppbVersionCode') ?: '1'
 
 // El keystore y sus credenciales viven fuera del repositorio, en android/keystore.properties.
 // Si el archivo no existe (clon limpio), el release se compila sin firma.
@@ -59,10 +55,45 @@ def verifyBuildInfoAsset = tasks.register('verifyBuildInfoAsset') {
             throw new GradleException("No se encontró " + buildInfoAsset + ". " + guidance)
         }
         def buildInfo = new groovy.json.JsonSlurper().parseText(buildInfoAsset.text)
-        def version = buildInfo instanceof Map ? buildInfo.get('version')?.toString()?.trim() : null
-        if (!version || version == 'dev') {
+        def assetVersion = buildInfo instanceof Map ? buildInfo.get('version')?.toString()?.trim() : null
+        def assetCode = buildInfo instanceof Map ? buildInfo.get('versionCode')?.toString()?.trim() : null
+        def assetCommit = buildInfo instanceof Map ? buildInfo.get('commit')?.toString()?.trim() : null
+        def assetDate = buildInfo instanceof Map ? buildInfo.get('buildDate')?.toString()?.trim() : null
+        if (!assetVersion || assetVersion == 'dev' || !assetCommit || assetCommit == 'dev') {
             throw new GradleException(
-                buildInfoAsset.path + " no identifica la versión del release (version: " + version + "). " + guidance
+                buildInfoAsset.path + " no identifica el release (version: " + assetVersion +
+                ", commit: " + assetCommit + "). " + guidance
+            )
+        }
+        if (!assetDate || !(assetDate ==~ /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/)) {
+            throw new GradleException(
+                buildInfoAsset.path + " no expone una fecha de build válida en formato ISO-8601 UTC (buildDate: " +
+                assetDate + "). " + guidance
+            )
+        }
+
+        // El sello tiene que coincidir con la versión declarada del proyecto...
+        def packageJsonFile = rootProject.file('../package.json')
+        def packageVersion = new groovy.json.JsonSlurper()
+            .parseText(packageJsonFile.text).get('version')?.toString()?.trim()
+        if (assetVersion != packageVersion) {
+            throw new GradleException(
+                "El sello dice " + assetVersion + " pero package.json dice " + packageVersion + ". " + guidance
+            )
+        }
+
+        // ...y con la versión nativa que Gradle escribe en el AAB.
+        if (!versionPropertiesFile.exists()) {
+            throw new GradleException(
+                "Falta android/version.properties, que define el versionName y versionCode del release. " + guidance
+            )
+        }
+        def nativeVersion = versionProperties.getProperty('sppbVersionName')?.trim()
+        def nativeCode = versionProperties.getProperty('sppbVersionCode')?.trim()
+        if (nativeVersion != assetVersion || nativeCode != assetCode) {
+            throw new GradleException(
+                "La versión nativa (" + nativeVersion + " / " + nativeCode + ") no coincide con el sello (" +
+                assetVersion + " / " + assetCode + "). " + guidance
             )
         }
     }
