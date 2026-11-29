@@ -3,13 +3,13 @@
   "chosen": "02-guia-paso-a-paso.html",
   "handoffs": {
     "02-guia-paso-a-paso.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": false,
       "sentAt": "2026-11-29T13:39:55.599Z",
       "startedAt": "2026-11-29T13:40:11.587Z",
-      "implementedAt": null,
+      "implementedAt": "2026-11-29T14:06:26.393Z",
       "feature": "odd/tasks/improvement-plan.md",
-      "note": "Registrando la especificación de implementación para las cuatro pantallas en la dirección «guía paso a paso»."
+      "note": "Implementado en las cuatro pantallas: indicador de progreso, cronómetro dominante con objetivo, una acción primaria por estado, línea de contexto y resultados con acción dominante."
     }
   }
 }
