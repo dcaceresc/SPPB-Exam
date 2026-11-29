@@ -1,3 +1,11 @@
 <ion-app>
   <ion-router-outlet></ion-router-outlet>
 </ion-app>
+
+<!-- Fuera de ion-app: el aviso es una capa fija de toda la ventana. -->
+@if (welcomeVisible()) {
+  <app-welcome-modal
+    [strings]="language.strings().welcome"
+    (closed)="onWelcomeClosed($event)"
+  />
+}
