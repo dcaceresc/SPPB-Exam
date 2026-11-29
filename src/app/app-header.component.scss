@@ -1,3 +1,20 @@
+.header-title {
+  position: relative;
+  min-inline-size: 0;
+  inline-size: auto;
+  block-size: auto;
+  padding: 4px 8px 4px 16px;
+  text-align: start;
+}
+
+.header-title span {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /*
  * Botones de icono del encabezado. El área táctil tiene que llegar a 48 dp: el icono mide
  * 24 px y sin un mínimo explícito el objetivo queda por debajo del tamaño que un dedo

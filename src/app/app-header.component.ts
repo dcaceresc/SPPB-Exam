@@ -51,7 +51,7 @@ export function examStepState(number: number, current: number | null): ExamStepS
     <ion-header [translucent]="true">
       <ion-toolbar>
         <ion-buttons slot="start"></ion-buttons>
-        <ion-title>{{ title() }}</ion-title>
+        <ion-title class="header-title"><span>{{ title() }}</span></ion-title>
         <ion-buttons slot="end">
           <ion-button
             class="header-icon-button"
