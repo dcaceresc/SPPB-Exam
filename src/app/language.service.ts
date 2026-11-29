@@ -90,6 +90,21 @@ interface Translations {
     title: string;
     totalFinal: string;
   };
+  /**
+   * Aviso de bienvenida. Cada frase es una afirmación sobre esta aplicación y tiene que
+   * seguir siendo cierta: qué es, que no sustituye el criterio clínico, que ningún dato
+   * sale del dispositivo y que apoyar el proyecto es opcional.
+   */
+  welcome: {
+    title: string;
+    purpose: string;
+    privacy: string;
+    supportOptional: string;
+    supportKoFi: string;
+    supportPaypal: string;
+    dontShowAgain: string;
+    close: string;
+  };
 }
 
 const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
@@ -179,6 +194,16 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       summaryTitle: 'SPPB Summary',
       title: 'Final Results',
       totalFinal: 'Final Total SPPB'
+    },
+    welcome: {
+      title: 'About this app',
+      purpose: 'A general-purpose tool for administering the SPPB test, open source and made for anyone who needs it.',
+      privacy: 'It does not replace clinical judgement, and no data leaves the device: results stay in this session.',
+      supportOptional: 'Supporting the project is optional and changes nothing in the app.',
+      supportKoFi: 'Support with Ko-fi',
+      supportPaypal: 'Support with PayPal',
+      dontShowAgain: 'Don’t show this notice again',
+      close: 'Close'
     }
   },
   es: {
@@ -262,6 +287,16 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       summaryTitle: 'Resumen SPPB',
       title: 'Resultados finales',
       totalFinal: 'Total final SPPB'
+    },
+    welcome: {
+      title: 'Sobre esta aplicación',
+      purpose: 'Es una herramienta de uso general para aplicar la prueba SPPB, de código abierto y pensada para cualquiera que la necesite.',
+      privacy: 'No sustituye el criterio clínico y ningún dato sale del dispositivo: los resultados se quedan en esta sesión.',
+      supportOptional: 'Apoyar el proyecto es opcional y no cambia nada de la aplicación.',
+      supportKoFi: 'Apoyar con Ko-fi',
+      supportPaypal: 'Apoyar con PayPal',
+      dontShowAgain: 'No volver a mostrar este aviso',
+      close: 'Cerrar'
     }
   }
 };
@@ -303,13 +338,42 @@ export function resolveInitialLanguage(saved: string | null, deviceLanguage: str
   return deviceLanguage.toLowerCase().startsWith('es') ? 'es' : 'en';
 }
 
+/**
+ * Idioma guardado en el dispositivo.
+ *
+ * Un almacenamiento ausente o que lanza no es un idioma: se lee como si no hubiera nada
+ * guardado y decide el idioma del dispositivo. Sin esta guarda, un WebView sin
+ * almacenamiento no podría ni arrancar, porque el idioma es lo primero que se resuelve.
+ */
+function readSavedLanguage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Guarda el idioma elegido sin poder romper la pantalla.
+ *
+ * Si la escritura falla, la elección vale para esta sesión y el siguiente arranque vuelve
+ * al idioma del dispositivo; es preferible a propagar un error al cambiar de idioma.
+ */
+function saveLanguage(key: string, language: LanguageCode): void {
+  try {
+    localStorage.setItem(key, language);
+  } catch {
+    // La elección se pierde; la aplicación no.
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly storageKey = 'language';
 
   readonly options = LANGUAGE_OPTIONS;
   readonly currentLanguage = signal<LanguageCode>(
-    resolveInitialLanguage(localStorage.getItem(this.storageKey), navigator.language)
+    resolveInitialLanguage(readSavedLanguage(this.storageKey), navigator.language)
   );
   readonly selectedOption = computed(() => this.options.find(option => option.code === this.currentLanguage()) ?? this.options[0]);
   readonly strings = computed(() => TRANSLATIONS[this.currentLanguage()]);
@@ -320,7 +384,7 @@ export class LanguageService {
 
   setLanguage(language: LanguageCode) {
     this.currentLanguage.set(language);
-    localStorage.setItem(this.storageKey, language);
+    saveLanguage(this.storageKey, language);
     this.syncDocumentMetadata(language);
   }
 
