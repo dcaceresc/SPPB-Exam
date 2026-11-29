@@ -43,11 +43,12 @@ vi.mock('@ionic/angular/standalone', () => ionicStubs);
 
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppHeaderComponent } from '../app-header.component';
+import { FinalResultsPage } from '../final-results/final-results.page';
 import { LanguageService } from '../language.service';
 import { ResultsService } from '../results.service';
 import { ChairStandTestPage } from './chair-stand-test.page';
@@ -103,6 +104,10 @@ describe('ChairStandTestPage guía paso a paso', () => {
       set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
     });
     TestBed.overrideComponent(ChairStandTestPage, {
+      set: { imports: [AppHeaderComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+    });
+
+    TestBed.overrideComponent(FinalResultsPage, {
       set: { imports: [AppHeaderComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
     });
 
@@ -172,6 +177,72 @@ describe('ChairStandTestPage guía paso a paso', () => {
     });
     fixture.detectChanges();
     expect(text('.context-line')).toBe('Speed: 4 / 4');
+  });
+
+  it.each([
+    { balance: [1, 1, 1], trials: [2, 4], expectedSpeed: 4, expectedTotal: 7 },
+    { balance: [0, 0, 0], trials: [0, 0], expectedSpeed: 0, expectedTotal: 0 }
+  ])('usa la sesión, no los puntajes de la URL, para anticipar $expectedTotal / 12', ({
+    balance: [sideBySide, semiTandem, tandem], trials: [trail1Score, trail2Score],
+    expectedSpeed, expectedTotal
+  }) => {
+    const results = TestBed.inject(ResultsService);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    results.setBalance({ sideBySide, semiTandem, tandem });
+    results.setSpeed({
+      bestMetersPerSecond: 0, trail1TimeMs: 0, trail2TimeMs: 0, trail1Score, trail2Score
+    });
+    queryParamMap.next(convertToParamMap({ balanceScore: '4', speedScore: '3', totalScore: '8' }));
+    fixture.detectChanges();
+
+    expect.soft(text('.context-line')).toBe(`Speed: ${expectedSpeed} / 4`);
+    expect(find('.total-line')).toBeNull();
+    find('.secondary-action')?.click();
+    fixture.detectChanges();
+    expect(text('.score-badge')).toBe('0 / 4');
+    expect(text('.total-line')).toBe(`Final Total ${expectedTotal} / 12`);
+    expect(results.totalScore()).toBeNull();
+
+    find('.primary-action')?.click();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/final-results'], expect.anything());
+
+    const final = TestBed.createComponent(FinalResultsPage);
+    final.detectChanges();
+    const summary = final.nativeElement as HTMLElement;
+    expect(summary.querySelector('.total-score')?.textContent?.trim()).toBe(`${expectedTotal} / 12`);
+    expect(summary.querySelector('.summary > div:nth-child(2) dd')?.textContent?.trim()).toBe(
+      `${expectedSpeed} / 4`
+    );
+    expect(results.totalScore()).toBe(expectedTotal);
+  });
+
+  it.each([
+    {
+      route: { sideBySideScore: '1', semiTandemScore: '1', tandemScore: '2', trail1Score: '4', trail2Score: '2' },
+      context: 'Speed: 4 / 4', total: '8'
+    },
+    {
+      route: { balanceScore: '1', speedScore: '3', totalScore: '0' },
+      context: 'Speed: 3 / 4', total: '0'
+    },
+    {
+      route: { balanceScore: '', speedScore: 'invalid', totalScore: 'invalid',
+        sideBySideScore: '0', semiTandemScore: '0', tandemScore: '0', trail1Score: '0', trail2Score: '0' },
+      context: 'Speed: 0 / 4', total: '0'
+    },
+    { route: { balanceScore: '0' }, context: null, total: '—' }
+  ])('conserva el contexto y total disponible con sesión incompleta: $route', ({ route, context, total }) => {
+    const results = TestBed.inject(ResultsService);
+    queryParamMap.next(convertToParamMap(route));
+    fixture.detectChanges();
+    expect.soft(text('.context-line')).toBe(context);
+
+    find('.secondary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.total-line')).toBe(`Final Total ${total} / 12`);
+    expect(results.hasData()).toBe(false);
+    expect(results.totalScore()).toBeNull();
   });
 
   it('muestra una sola acción primaria y como máximo un escape secundario en cada estado', () => {

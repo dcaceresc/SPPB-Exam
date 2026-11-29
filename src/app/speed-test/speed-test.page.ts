@@ -68,7 +68,9 @@ export class SpeedTestPage implements OnDestroy {
       this.semiTandemScore.set(Number.isFinite(semiTandem) ? semiTandem : 0);
       this.tandemScore.set(Number.isFinite(tandem) ? tandem : 0);
 
-      const computedBalance = this.sideBySideScore() + this.semiTandemScore() + this.tandemScore();
+      const computedBalance = SppbScoring.balanceSectionScore(
+        this.sideBySideScore(), this.semiTandemScore(), this.tandemScore()
+      );
       this.balanceScore.set(Number.isFinite(balance) ? balance : computedBalance);
     });
   }
@@ -94,9 +96,9 @@ export class SpeedTestPage implements OnDestroy {
     return strings.readyHint;
   });
 
-  speedSectionScore = computed(() => {
-    return Math.max(this.trail1Score() ?? 0, this.trail2Score() ?? 0);
-  });
+  speedSectionScore = computed(() =>
+    SppbScoring.speedSectionScore(this.trail1Score() ?? 0, this.trail2Score() ?? 0)
+  );
 
   /**
    * Lo ya medido, en una sola línea: el resultado del recorrido anterior. En el primer
@@ -115,9 +117,7 @@ export class SpeedTestPage implements OnDestroy {
     });
   });
 
-  totalScore = computed(() => {
-    return this.balanceScore() + this.speedSectionScore();
-  });
+  totalScore = computed(() => SppbScoring.totalScore(this.balanceScore(), this.speedSectionScore()));
 
 
   start() {

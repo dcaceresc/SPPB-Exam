@@ -18,9 +18,21 @@ export function sideBySideStopOutcome(elapsedMs: number): SideBySideStopOutcome 
   return elapsedMs < SIDE_BY_SIDE_FULL_MS ? 'unable' : 'advance';
 }
 
-/** Reglas para tiempos medidos en milisegundos; el estado del intento queda en cada prueba. */
+/** Reglas de puntuación; el estado del intento queda en cada prueba. */
 export const SppbScoring = {
   sideBySideStopOutcome,
+
+  balanceSectionScore(sideBySide: number, semiTandem: number, tandem: number): number {
+    return sideBySide + semiTandem + tandem;
+  },
+
+  speedSectionScore(trail1: number, trail2: number): number {
+    return Math.max(trail1, trail2);
+  },
+
+  totalScore(...sectionScores: number[]): number {
+    return sectionScores.reduce((total, score) => total + score, 0);
+  },
 
   semiTandemScore(elapsedMs: number): number {
     return elapsedMs >= BALANCE_FULL_MS ? 1 : 0;

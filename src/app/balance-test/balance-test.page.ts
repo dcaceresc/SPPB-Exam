@@ -8,6 +8,7 @@ import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
+import { SppbScoring } from '../sppb-scoring';
 import { SideBySideComponent } from './side-by-side/side-by-side.component';
 import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
 import { TandemComponent } from './tandem/tandem.component';
@@ -92,7 +93,9 @@ export class BalanceTestPage {
   sideBySideScore = signal<number | null>(null);
   semiTandemScore = signal<number | null>(null);
   tandemScore = signal<number | null>(null);
-  sectionScore = computed(() => (this.sideBySideScore() ?? 0) + (this.semiTandemScore() ?? 0) + (this.tandemScore() ?? 0));
+  sectionScore = computed(() =>
+    SppbScoring.balanceSectionScore(this.sideBySideScore() ?? 0, this.semiTandemScore() ?? 0, this.tandemScore() ?? 0)
+  );
 
   /**
    * Estado de la confirmación del reinicio. Cada paso del balance lleva su propio

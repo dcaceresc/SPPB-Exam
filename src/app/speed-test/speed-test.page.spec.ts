@@ -48,11 +48,13 @@ vi.mock('@ionic/angular/standalone', () => ionicStubs);
 
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
+import { ResultsService } from '../results.service';
 import { SpeedTestPage } from './speed-test.page';
 
 /** `localStorage` no está disponible en el entorno de pruebas y los servicios lo usan. */
@@ -94,7 +96,11 @@ describe('SpeedTestPage guía paso a paso', () => {
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideZonelessChangeDetection()]
+      providers: [
+        provideRouter([]),
+        provideZonelessChangeDetection(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ balanceScore: '3' })) } }
+      ]
     });
     TestBed.overrideComponent(AppHeaderComponent, {
       set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
@@ -211,6 +217,36 @@ describe('SpeedTestPage guía paso a paso', () => {
     expect(text('.timer-number')).toBe('1.0');
     expect(text('.primary-action')).toBe(language.strings().common.stop);
     expect(text('.context-line')).toBe('Trial 1: 6.21 s · 2 / 4');
+  });
+
+  it('envía el mejor de dos recorridos distintos y suma una sola vez el puntaje de velocidad', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    const clickPrimary = () => {
+      find('.primary-action')?.click();
+      fixture.detectChanges();
+    };
+
+    clickPrimary();
+    vi.advanceTimersByTime(6210);
+    clickPrimary();
+    expect(text('[role="status"]')).toBe('Time recorded · 2 / 4 points');
+    clickPrimary();
+    clickPrimary();
+    vi.advanceTimersByTime(3000);
+    clickPrimary();
+    expect(text('[role="status"]')).toBe('Time recorded · 4 / 4 points');
+    clickPrimary();
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/chair-stand-test'], {
+      queryParams: {
+        sideBySideScore: 0, semiTandemScore: 0, tandemScore: 0,
+        trail1Score: 2, trail2Score: 4, trail1MetersPerSecond: 0.64, trail2MetersPerSecond: 1.33,
+        balanceScore: 3, speedScore: 4, totalScore: 7
+      }
+    });
+    expect(TestBed.inject(ResultsService).speedScore()).toBe(4);
   });
 
   it('registra cero milisegundos cronometrados como cuatro puntos, no como un intento pendiente o no realizado', () => {

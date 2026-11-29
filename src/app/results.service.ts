@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { SppbScoring } from './sppb-scoring';
 
 /** Puntajes de las tres posturas de la prueba de balance. */
 export interface BalanceResults {
@@ -48,12 +49,12 @@ export class ResultsService {
 
   readonly balanceScore = computed(() => {
     const balance = this.balanceResults();
-    return balance ? balance.sideBySide + balance.semiTandem + balance.tandem : null;
+    return balance ? SppbScoring.balanceSectionScore(balance.sideBySide, balance.semiTandem, balance.tandem) : null;
   });
 
   readonly speedScore = computed(() => {
     const speed = this.speedResults();
-    return speed ? Math.max(speed.trail1Score, speed.trail2Score) : null;
+    return speed ? SppbScoring.speedSectionScore(speed.trail1Score, speed.trail2Score) : null;
   });
 
   readonly chairStandScore = computed(() => this.chairStandResults()?.score ?? null);
@@ -75,11 +76,12 @@ export class ResultsService {
    * un puntaje: la pantalla final muestra el estado sin resultados.
    */
   readonly totalScore = computed(() => {
-    if (!this.isComplete()) {
-      return null;
-    }
-
-    return (this.balanceScore() ?? 0) + (this.speedScore() ?? 0) + (this.chairStandScore() ?? 0);
+    const balance = this.balanceScore();
+    const speed = this.speedScore();
+    const chairStand = this.chairStandScore();
+    return balance === null || speed === null || chairStand === null
+      ? null
+      : SppbScoring.totalScore(balance, speed, chairStand);
   });
 
   setBalance(results: BalanceResults): void {

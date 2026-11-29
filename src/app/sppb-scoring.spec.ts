@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { SppbScoring } from './sppb-scoring';
 
+describe('SppbScoring (points)', () => {
+  it('sums the points from all three balance stances', () => {
+    expect(SppbScoring.balanceSectionScore(1, 1, 2)).toBe(4);
+  });
+
+  it('uses the higher gait trial score regardless of trial order', () => {
+    expect(SppbScoring.speedSectionScore(2, 4)).toBe(4);
+    expect(SppbScoring.speedSectionScore(4, 2)).toBe(4);
+  });
+
+  it('adds section scores for subtotals and final totals', () => {
+    expect(SppbScoring.totalScore(3, 4)).toBe(7);
+    expect(SppbScoring.totalScore(3, 4, 2)).toBe(9);
+    expect(SppbScoring.totalScore(0, 0, 0)).toBe(0);
+  });
+});
+
 describe('SppbScoring (elapsed milliseconds)', () => {
   it.each([
     [0, 'ignore'],
