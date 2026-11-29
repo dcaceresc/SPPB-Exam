@@ -35,8 +35,9 @@ El programa se renumeró dos veces. La primera alineó los números con el orden
 | 2 — Interfaz y acceso | Encabezado compartido, títulos del diccionario, etiquetas accesibles, áreas táctiles, safe area, textos duros en inglés | PR #5 |
 | 3 — Diseño | Direcciones visuales, artboards y su implementación sobre la interfaz ya unificada | Finalizada — «Guía paso a paso» aprobada e implementada. PR #6 |
 | 4 — Código y pruebas | `SppbScoring` puro con pruebas, fórmulas divergentes, harness de pruebas, reglas de lint desactivadas | Implementación finalizada; publicación pendiente — [documento de trabajo](phase-4-code-tests.md) |
-| 5 — Rendimiento | Peso de assets, timers a 100 Hz, precarga muerta, CSS duplicado, plugins sin uso | Pendiente |
-| 6 — Seguridad | Validación de entradas, guardas, manejo de credenciales y de almacenamiento | Propuesta, sin confirmar |
+| 5 — Rendimiento | Peso de assets, timers a 100 Hz, precarga muerta, CSS duplicado, plugins sin uso | PR #8 |
+| 6 — Bienvenida y apoyo | Aviso de intención al iniciar, enlaces de Ko-fi y PayPal, preferencia de no volver a mostrar | En curso — [documento de trabajo](phase-6-welcome-support.md) |
+| — Seguridad | Descartada con evidencia: sin autenticación, sin red externa, sin entrada de texto, sin datos de pacientes en disco, sin secretos versionados | No hace falta |
 
 ## Por qué ese orden
 
