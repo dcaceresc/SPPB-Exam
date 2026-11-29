@@ -13,65 +13,22 @@
  * aquí se fija la estructura que esa regla necesita: la cifra entera y los decimales
  * cuelgan del mismo elemento `.timer-number`, que es el que declara las cifras estables.
  *
- * El mock de Ionic es el mismo patrón que usan las otras suites de página: la plantilla se
- * monta con `CUSTOM_ELEMENTS_SCHEMA` y se mide el marcado propio de la pantalla. El
+ * La plantilla se monta con `CUSTOM_ELEMENTS_SCHEMA` y se mide el marcado propio de la pantalla. El
  * encabezado real sí se monta, con sus importaciones vaciadas, para poder leer el
  * indicador de progreso que la pantalla le pasa.
  */
-const ionicStubs = vi.hoisted(() => {
-  const stub = () => class {};
-
-  return {
-    IonApp: stub(),
-    IonRouterOutlet: stub(),
-    IonHeader: stub(),
-    IonToolbar: stub(),
-    IonTitle: stub(),
-    IonContent: stub(),
-    IonButtons: stub(),
-    IonButton: stub(),
-    IonIcon: stub(),
-    IonBadge: stub(),
-    IonCard: stub(),
-    IonCardContent: stub(),
-    IonCardHeader: stub(),
-    IonCardTitle: stub(),
-    IonList: stub(),
-    IonItem: stub(),
-    IonLabel: stub(),
-    IonPopover: stub(),
-    IonProgressBar: stub()
-  };
-});
-
-vi.mock('@ionic/angular/standalone', () => ionicStubs);
-
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stubLocalStorage } from '../../testing/local-storage.stub';
+
 import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
 import { ResultsService } from '../results.service';
 import { SpeedTestPage } from './speed-test.page';
-
-/** `localStorage` no está disponible en el entorno de pruebas y los servicios lo usan. */
-function stubLocalStorage(): void {
-  const values = new Map<string, string>();
-
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => void values.set(key, value),
-    removeItem: (key: string) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index: number) => Array.from(values.keys())[index] ?? null,
-    get length() {
-      return values.size;
-    }
-  });
-}
 
 describe('SpeedTestPage guía paso a paso', () => {
   let fixture: ComponentFixture<SpeedTestPage>;

@@ -10,11 +10,13 @@ Base: `feat/phase-3-design` (`40953ea`, PR #6). Scope from `odd/tasks/improvemen
 
 **S3** — «continua con el bloque 2».
 
+**S4** — «contnua con el sigueinte bloque».
+
 ## Tasks
 
 T1 — Characterize and extract existing elapsed-time scoring · S1–S2 · verified · `c03b864`
-T2 — Consolidate scoring formulas and verify chair preview versus the final result · S2 and S3 · verified · `fix(puntuacion)` work-unit commit
-T3 — Consolidate test harness and confirm Vitest runner configuration · S2 · pending T2
+T2 — Consolidate scoring formulas and verify chair preview versus the final result · S2 and S3 · verified · `dfe0eea`
+T3 — Consolidate test harness and confirm Vitest runner configuration · S2 and S4 · verified · `test(harness)` work-unit commit
 T4 — Audit disabled lint rules and enable verified rules in reviewable units · S2 · pending T3
 
 ## Log
@@ -28,3 +30,7 @@ L3 — T1 extracted pure elapsed-time scoring without changing thresholds or wor
 L4 — «continua con el bloque 2».
 
 L5 — T2 shares the balance sum, best gait trial and total formulas. With recorded balance and gait, the chair preview uses session values rather than stale URL scores. Partial sessions retain route fallback without conflating missing and explicit zero. Focused RED: 5 failed, 100 passed; GREEN: 108 passed. Full verification: 150 Angular tests, 12 script tests, lint and production build passed. Native assessment was medium, review not due.
+
+L6 — «contnua con el sigueinte bloque».
+
+L7 — T3 shares the Ionic and storage doubles without changing test assertions or production code. Angular's resolver confirmed `vitest-base.config.ts` with jsdom, one thread worker and `src/test-setup.ts`. The baseline passed 150 tests with two Vitest hoisting warnings; the final suite passed the same 150 without either warning. The 12 script tests, lint and production build also passed. Native assessment was medium, review not due.
