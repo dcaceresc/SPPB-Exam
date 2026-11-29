@@ -318,8 +318,10 @@ describe('BalanceTestPage canvas de equilibrio', () => {
 
   function completeStance() {
     click('Start');
-    tick(10_000);
-    expect(text('[role="timer"]')).toBe('10.0 s');
+    tick(9_900);
+    expect(text('[role="timer"]')).toBe('9.9 s');
+    tick(100);
+    expect(text('[role="timer"]')).toBe('10 s');
     expect(actions()).toEqual(['Next', 'Reset']);
     click('Next');
   }

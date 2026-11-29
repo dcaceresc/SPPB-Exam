@@ -47,6 +47,10 @@
 }
 
 .timer-number {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  inline-size: 100%;
   color: var(--ion-color-primary);
   font-size: clamp(2.5rem, 26vw, 6.5rem);
   font-weight: 600;
@@ -55,6 +59,8 @@
   white-space: nowrap;
 
   small {
+    justify-self: start;
+    margin-inline-start: 4px;
     color: var(--ion-color-medium);
     font-size: 1.5rem;
     font-weight: 400;
@@ -62,14 +68,9 @@
 }
 
 .timer-value {
-  display: inline-block;
-  min-inline-size: 4ch;
-  text-align: end;
+  // Center the digits independently of the seconds suffix.
+  grid-column: 2;
   letter-spacing: -0.04em;
-
-  &:only-child {
-    text-align: center;
-  }
 }
 
 .stance-hint {

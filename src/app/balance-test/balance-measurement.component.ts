@@ -29,7 +29,10 @@ export class BalanceMeasurementComponent {
   readonly language = inject(LanguageService);
   readonly title = computed(() => this.language.strings().balanceTest[STANCE_NAMES[this.stance()]]);
   readonly stanceMask = computed(() => `url('assets/balance/${this.stance()}.svg')`);
-  readonly clock = computed(() => (Math.floor(this.time() / 100) / 10).toFixed(1));
+  readonly clock = computed(() => {
+    const seconds = Math.floor(this.time() / 100) / 10;
+    return this.completed() && seconds === 10 ? '10' : seconds.toFixed(1);
+  });
 
   readonly hint = computed(() => {
     const copy = BALANCE_MEASUREMENT_COPY[this.language.currentLanguage()];
