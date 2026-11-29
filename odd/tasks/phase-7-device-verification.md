@@ -41,3 +41,7 @@ L2 — Las tres deudas venían marcadas como bloqueadas en las fases anteriores 
 L3 — S3 no repite el trabajo de la fase 5. Allí se midió y se concluyó que no había precarga muerta; aquí solo queda la decisión distinta de quitar la precarga entera, que solo tiene sentido con una medición de arranque en el dispositivo.
 
 L4 — El usuario aportó la dirección real de Ko-fi (`https://ko-fi.com/dcacerescdev`) y pidió licencia **MIT**, ya agregada en `LICENSE`. PayPal sigue pendiente: su enlace no se puede inventar, se genera en la configuración de la cuenta.
+
+L5 — Corregido un dato del plan: no eran **cuatro** plugins sin uso sino **tres**. `@capacitor/status-bar` sí se usa, en `src/app/theme.service.ts`, para sincronizar la barra de estado con el tema. Las coincidencias de «Keyboard» en el código eran `KeyboardEvent` del DOM y no el plugin de teclado. Se retiran `@capacitor/app`, `@capacitor/haptics` y `@capacitor/keyboard`.
+
+L6 — `npx cap sync android` no necesita Gradle: copia los assets web y regenera la lista de plugins y el archivo de dependencias. Eso permitió completar la retirada y verificarla por lectura directa de `capacitor.plugins.json`, que ahora declara un solo plugin. Queda para el usuario compilar en Android Studio y confirmar que la aplicación arranca.
