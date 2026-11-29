@@ -5,65 +5,64 @@
   (resetRequested)="resetFlow.requestReset()"
 />
 
-<ion-content [fullscreen]="true" class="chair-content">
+<ion-content [fullscreen]="true" class="measurement-content">
+  @let strings = language.strings();
+  <div class="measurement-layout">
+    <main class="measurement">
+      <p class="kicker">{{ strings.chairStandTest.summaryTitle }}</p>
 
-  <!--
-    El cronómetro domina la pantalla y el objetivo va a su lado. La tabla de puntajes que
-    había aquí arriba competía con él y repetía el total que la pantalla de resultados ya
-    muestra completo.
-  -->
-  <ion-card class="timer-card">
-    <ion-card-content class="timer-card-content">
-      <p class="kicker">{{ language.strings().chairStandTest.summaryTitle }}</p>
-
-      <p class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayCentiseconds() }}</span></p>
-
-      <p class="timer-target">
-        {{ language.strings().common.target }} {{ language.strings().chairStandTest.scoreRanges.excellent }}
+      <p class="timer" role="timer" aria-live="off" [attr.aria-label]="strings.common.elapsedTime">
+        @if (unableToPerform()) {
+          <span class="timer-number">—</span>
+        } @else {
+          <span class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayCentiseconds() }}</span></span>
+          <span class="timer-unit" aria-hidden="true">s</span>
+        }
       </p>
-    </ion-card-content>
-  </ion-card>
 
-  <!-- Lo ya medido, en un solo renglón: el puntaje de la prueba de velocidad. -->
-  <p class="context-line">{{ previousTestLine() }}</p>
+      <p class="timer-target">{{ strings.common.target }} {{ strings.chairStandTest.scoreRanges.excellent }}</p>
+      <div role="status">
+        @if (finished()) {
+          <p class="timer-hint">
+            <ion-badge [color]="scoreColor()" class="score-badge">{{ language.fraction(chairStandScore(), 4) }}</ion-badge>
+            <span class="score-label">{{ scoreLabel() }}</span>
+          </p>
+          <p class="total-line">
+            {{ strings.chairStandTest.totalFinal }} {{ language.fraction(finalTotalScore(), 12) }}
+          </p>
+        } @else {
+          <p class="timer-hint">{{ running() ? strings.chairStandTest.runningHint : strings.chairStandTest.readyHint }}</p>
+        }
+      </div>
 
-  @if (finished()) {
-    <ion-card class="result-card">
-      <ion-card-content class="result-content">
-        <ion-badge [color]="scoreColor()" class="score-badge">{{ language.fraction(chairStandScore(), 4) }}</ion-badge>
-        <p class="score-label">{{ scoreLabel() }}</p>
-        <p class="total-line">
-          {{ language.strings().chairStandTest.totalFinal }} {{ language.fraction(finalTotalScore(), 12) }}
-        </p>
-      </ion-card-content>
-    </ion-card>
-  }
+      @if (previousTestLine(); as context) {
+        <p class="context-line">{{ context }}</p>
+      }
+    </main>
 
-  <div class="actions">
-    @if (!running() && !finished()) {
-      <ion-button class="primary-action" expand="full" color="primary" (click)="start()">
-        {{ language.strings().common.start }}
-      </ion-button>
-      <ion-button class="secondary-action" expand="full" fill="outline" color="medium" (click)="markUnableToPerform()">
-        {{ language.strings().common.unableToPerform }}
-      </ion-button>
-    }
-    @if (running()) {
-      <ion-button class="primary-action" expand="full" color="primary" (click)="stop()">
-        {{ language.strings().common.stop }}
-      </ion-button>
-      <ion-button class="secondary-action" expand="full" fill="outline" color="medium" (click)="markUnableToPerform()">
-        {{ language.strings().common.unableToPerform }}
-      </ion-button>
-    }
-    @if (finished()) {
-      <ion-button class="primary-action" expand="full" color="primary" (click)="continueToFinalResults()">
-        {{ language.strings().common.next }}
-      </ion-button>
-      <ion-button class="secondary-action" expand="full" fill="outline" color="medium" (click)="resetCurrentSection()">
-        {{ language.strings().common.reset }}
-      </ion-button>
-    }
+    <footer class="actions">
+      @if (finished()) {
+        <ion-button class="primary-action" expand="block" color="primary" (click)="continueToFinalResults()">
+          {{ strings.common.next }}
+        </ion-button>
+        <ion-button class="secondary-action" expand="block" fill="outline" color="medium" (click)="resetCurrentSection()">
+          {{ strings.common.reset }}
+        </ion-button>
+      } @else {
+        @if (running()) {
+          <ion-button class="primary-action" expand="block" color="primary" (click)="stop()">
+            {{ strings.common.stop }}
+          </ion-button>
+        } @else {
+          <ion-button class="primary-action" expand="block" color="primary" (click)="start()">
+            {{ strings.common.start }}
+          </ion-button>
+        }
+        <ion-button class="secondary-action" expand="block" fill="outline" color="medium" (click)="markUnableToPerform()">
+          {{ strings.common.unableToPerform }}
+        </ion-button>
+      }
+    </footer>
   </div>
 </ion-content>
 

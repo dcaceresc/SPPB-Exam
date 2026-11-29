@@ -1,12 +1,6 @@
 import { Component, OnDestroy, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonContent,
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonBadge
-} from '@ionic/angular/standalone';
+import { IonContent, IonButton, IonBadge } from '@ionic/angular/standalone';
 import { AppHeaderComponent } from '../app-header.component';
 import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
@@ -20,8 +14,6 @@ import { ResultsService } from '../results.service';
   imports: [
     IonContent,
     IonButton,
-    IonCard,
-    IonCardContent,
     IonBadge,
     AppHeaderComponent,
     ResetConfirmationComponent
@@ -47,6 +39,7 @@ export class ChairStandTestPage implements OnDestroy {
   speedScore = signal(0);
   previousTotalScore = signal(0);
 
+  private readonly hasPreviousSpeedScore = signal(false);
   private intervalId: any;
   private startTime = 0;
 
@@ -65,7 +58,9 @@ export class ChairStandTestPage implements OnDestroy {
       const trail1 = Number(params.get('trail1Score'));
       const trail2 = Number(params.get('trail2Score'));
       const balance = Number(params.get('balanceScore'));
-      const speed = Number(params.get('speedScore'));
+      const speedParam = params.get('speedScore');
+      const speed = Number(speedParam);
+      this.hasPreviousSpeedScore.set(Boolean(speedParam?.trim()) && Number.isFinite(speed));
       const total = Number(params.get('totalScore'));
 
       this.sideBySideScore.set(Number.isFinite(sideBySide) ? sideBySide : 0);
@@ -114,11 +109,12 @@ export class ChairStandTestPage implements OnDestroy {
    * Lo ya medido, en una sola línea: el puntaje de la prueba de velocidad, que es la que
    * se acaba de terminar. La guía oculta el resto de los recorridos a propósito.
    */
-  readonly previousTestLine = computed(() =>
-    interpolate(this.language.strings().chairStandTest.previousTest, {
-      score: this.language.fraction(this.speedScore(), 4)
-    })
-  );
+  readonly previousTestLine = computed(() => {
+    const speed = this.hasPreviousSpeedScore() ? this.speedScore() : this.sessionResults.speedScore();
+    return speed === null ? '' : interpolate(this.language.strings().chairStandTest.previousTest, {
+      score: this.language.fraction(speed, 4)
+    });
+  });
 
   scoreLabel = computed(() => {
     const score = this.chairStandScore();
@@ -212,6 +208,7 @@ export class ChairStandTestPage implements OnDestroy {
     this.trail2MetersPerSecond.set(0);
     this.balanceScore.set(0);
     this.speedScore.set(0);
+    this.hasPreviousSpeedScore.set(false);
     this.previousTotalScore.set(0);
 
     this.sessionResults.clear();

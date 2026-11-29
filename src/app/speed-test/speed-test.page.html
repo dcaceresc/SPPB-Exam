@@ -5,59 +5,53 @@
   (resetRequested)="resetFlow.requestReset()"
 />
 
-<ion-content [fullscreen]="true" class="speed-content">
+<ion-content [fullscreen]="true" class="measurement-content">
+  @let strings = language.strings();
+  <div class="measurement-layout">
+    <main class="measurement">
+      <p class="kicker">{{ trialProgress() }}</p>
 
-  <!--
-    El cronómetro es el elemento más grande de la pantalla y el objetivo va a su lado, en
-    texto secundario. Antes competían con él la tabla de puntajes y un icono del tamaño de
-    la cifra; ninguno de los dos dice qué hacer ahora.
-  -->
-  <ion-card class="timer-card">
-    <ion-card-content class="timer-card-content">
-      <p class="kicker">{{ language.strings().speedTest.timerTitlePrefix }} {{ currentTrail() }}</p>
+      <p class="timer" role="timer" aria-live="off" [attr.aria-label]="strings.common.elapsedTime">
+        @if (unableToPerform()) {
+          <span class="timer-number">—</span>
+        } @else {
+          <span class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayMilliseconds() }}</span></span>
+          <span class="timer-unit" aria-hidden="true">s</span>
+        }
+      </p>
 
-      <p class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayMilliseconds() }}</span></p>
+      <p class="timer-target">{{ strings.speedTest.distance }} · {{ strings.common.target }} {{ strings.speedTest.targetValue }}</p>
+      <p class="timer-hint" role="status">{{ timerHint() }}</p>
 
-      <p class="timer-target">{{ language.strings().common.target }} {{ language.strings().speedTest.targetValue }}</p>
-    </ion-card-content>
-  </ion-card>
+      @if (contextLine(); as context) {
+        <p class="context-line">{{ context }}</p>
+      }
+    </main>
 
-  <!-- Lo ya medido, en un solo renglón y sin competir con la acción. -->
-  @if (contextLine(); as context) {
-    <p class="context-line">{{ context }}</p>
-  }
-
-  @if (unableToPerform()) {
-    <p class="unable-line">{{ language.strings().speedTest.unableState }}</p>
-  }
-
-  <div class="actions">
-    @if (!running() && !currentTrailCompleted()) {
-      <ion-button class="primary-action" expand="full" color="primary" (click)="start()">
-        {{ language.strings().common.start }}
-      </ion-button>
-      <ion-button class="secondary-action" expand="full" fill="outline" color="medium" (click)="markUnableToPerform()">
-        {{ language.strings().common.unableToPerform }}
-      </ion-button>
-    }
-    @if (running()) {
-      <ion-button class="primary-action" expand="full" color="primary" (click)="stop()">
-        {{ language.strings().common.stop }}
-      </ion-button>
-      <ion-button class="secondary-action" expand="full" fill="outline" color="medium" (click)="markUnableToPerform()">
-        {{ language.strings().common.unableToPerform }}
-      </ion-button>
-    }
-    @if (!running() && currentTrailCompleted()) {
-      <ion-button class="primary-action" expand="full" color="primary" (click)="goToNextStage()">
-        {{ language.strings().common.next }}
-      </ion-button>
-      <ion-button class="secondary-action" expand="full" fill="outline" color="medium" (click)="resetCurrentTrail()">
-        {{ language.strings().common.reset }}
-      </ion-button>
-    }
+    <footer class="actions">
+      @if (currentTrailCompleted()) {
+        <ion-button class="primary-action" expand="block" color="primary" (click)="goToNextStage()">
+          {{ strings.common.next }}
+        </ion-button>
+        <ion-button class="secondary-action" expand="block" fill="outline" color="medium" (click)="resetCurrentTrail()">
+          {{ strings.common.reset }}
+        </ion-button>
+      } @else {
+        @if (running()) {
+          <ion-button class="primary-action" expand="block" color="primary" (click)="stop()">
+            {{ strings.common.stop }}
+          </ion-button>
+        } @else {
+          <ion-button class="primary-action" expand="block" color="primary" (click)="start()">
+            {{ strings.common.start }}
+          </ion-button>
+        }
+        <ion-button class="secondary-action" expand="block" fill="outline" color="medium" (click)="markUnableToPerform()">
+          {{ strings.common.unableToPerform }}
+        </ion-button>
+      }
+    </footer>
   </div>
-
 </ion-content>
 
 <!-- Fuera de ion-content: el modal es una capa fija de toda la ventana. -->

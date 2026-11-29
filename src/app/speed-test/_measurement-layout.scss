@@ -1,0 +1,102 @@
+.measurement-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-bottom: max(24px, var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+.measurement-layout {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+
+.measurement {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.kicker,
+.timer-target,
+.timer-hint,
+.context-line {
+  margin: 0;
+  color: var(--ion-color-medium);
+  line-height: 1.45;
+}
+
+.kicker,
+.timer-target,
+.context-line {
+  font-size: 0.8125rem;
+}
+
+.kicker {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.timer {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.timer-number {
+  color: var(--ion-color-primary);
+  font-size: clamp(2.25rem, 26vw, 6.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.timer-unit {
+  color: var(--ion-color-medium);
+  font-size: clamp(1rem, 5vw, 1.5rem);
+}
+
+.timer-hint {
+  max-inline-size: 30ch;
+  font-size: 0.9375rem;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.actions ion-button {
+  margin: 0;
+  line-height: 1.25;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  --border-radius: 12px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+}
+
+.actions ion-button::part(native) {
+  min-height: inherit;
+}
+
+.primary-action {
+  min-height: 64px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.secondary-action {
+  min-height: 48px;
+}

@@ -113,16 +113,34 @@ describe('SpeedTestPage guía paso a paso', () => {
 
   afterEach(() => {
     fixture.destroy();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
-  it('pone el objetivo del recorrido junto al cronómetro', () => {
+  it('presenta la distancia, el objetivo y el cronómetro accesible sin tarjeta', () => {
     const strings = language.strings();
 
-    expect(find('.timer-card-content .timer-number')).not.toBeNull();
-    expect(text('.timer-card-content .timer-target')).toBe(
-      `${strings.common.target} ${strings.speedTest.targetValue}`
-    );
+    expect(find('main ion-card')).toBeNull();
+    expect(text('main .kicker')).toBe('Trial 1 of 2');
+    expect(text('main .timer-target')).toBe(`4-Meter Walk · ${strings.common.target} ${strings.speedTest.targetValue}`);
+    expect(find('main [role="timer"]')?.getAttribute('aria-label')).toBe('Elapsed time in seconds');
+    expect(find('main [role="timer"]')?.getAttribute('aria-live')).toBe('off');
+    expect(text('main [role="timer"] .timer-unit')).toBe('s');
+    expect(count('footer .primary-action')).toBe(1);
+    expect(count('footer .secondary-action')).toBe(1);
+  });
+
+  it('da instrucciones localizadas de inicio y detención durante el recorrido', () => {
+    language.setLanguage('es');
+    fixture.detectChanges();
+    expect(text('.kicker')).toBe('Recorrido 1 de 2');
+    expect(text('[role="status"]')).toBe('Inicia el cronómetro cuando el paciente comience a caminar.');
+    expect(find('[role="timer"]')?.getAttribute('aria-label')).toBe('Tiempo transcurrido en segundos');
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('[role="status"]')).toBe('Detén el cronómetro cuando el pie del paciente cruce la marca.');
   });
 
   it('agrupa la cifra y los decimales en el elemento que declara las cifras estables', () => {
@@ -154,18 +172,45 @@ describe('SpeedTestPage guía paso a paso', () => {
     expect(count('.primary-action')).toBe(1);
     expect(count('.secondary-action')).toBe(1);
     expect(text('.primary-action')).toBe(strings.common.next);
-  });
+    expect(text('.secondary-action')).toBe(strings.common.reset);
 
-  it('muestra el resultado del recorrido anterior en una sola línea de contexto', () => {
-    expect(find('.context-line')).toBeNull();
-
-    page.trail1Score.set(3);
-    page.trail1TimeMs.set(6200);
-    page.goToNextStage();
+    find('.secondary-action')?.click();
     fixture.detectChanges();
 
-    expect(text('.context-line')).toBe('Trial 1: 6.20 s · 3 / 4');
-    expect(find('.context-line')?.tagName).toBe('P');
+    expect(text('.timer-number')).toBe('0.0');
+    expect(text('.primary-action')).toBe(strings.common.start);
+    expect(text('.secondary-action')).toBe(strings.common.unableToPerform);
+  });
+
+  it('muestra el tiempo medido del primer recorrido y deja el segundo listo sin iniciarlo', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    expect(find('.context-line')).toBeNull();
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(6210);
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    expect(text('[role="status"]')).toBe('Time recorded · 2 / 4 points');
+
+    find('.primary-action')?.click();
+    vi.advanceTimersByTime(1000);
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe('0.0');
+    expect(text('.primary-action')).toBe(language.strings().common.start);
+    expect(text('.context-line')).toBe('Trial 1: 6.21 s · 2 / 4');
+    expect(count('main p.context-line')).toBe(1);
+    expect(text('.kicker')).toBe('Trial 2 of 2');
+    expect(text('[role="status"]')).toBe('Start the timer when the patient begins walking.');
+
+    find('.primary-action')?.click();
+    vi.advanceTimersByTime(1050);
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe('1.0');
+    expect(text('.primary-action')).toBe(language.strings().common.stop);
+    expect(text('.context-line')).toBe('Trial 1: 6.21 s · 2 / 4');
   });
 
   it('conserva el camino de «no puede realizarlo» con su texto y su acción siguiente', () => {
@@ -174,7 +219,9 @@ describe('SpeedTestPage guía paso a paso', () => {
     page.markUnableToPerform();
     fixture.detectChanges();
 
-    expect(text('.unable-line')).toBe(strings.speedTest.unableState);
+    expect(text('[role="status"]')).toBe(strings.speedTest.unableState);
+    expect(text('.timer-number')).toBe('—');
+    expect(find('.timer-unit')).toBeNull();
     expect(text('.primary-action')).toBe(strings.common.next);
   });
 

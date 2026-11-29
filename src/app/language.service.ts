@@ -13,6 +13,7 @@ interface Translations {
     appTitle: string;
     balance: string;
     chair: string;
+    elapsedTime: string;
     examProgress: string;
     languageSelector: string;
     metersPerSecond: string;
@@ -49,17 +50,24 @@ interface Translations {
     title: string;
   };
   speedTest: {
+    distance: string;
     previousTrial: string;
+    readyHint: string;
+    recordedHint: string;
+    runningHint: string;
     summaryTitle: string;
     targetValue: string;
     timerTitlePrefix: string;
     title: string;
     trail1: string;
     trail2: string;
+    trialProgress: string;
     unableState: string;
   };
   chairStandTest: {
     previousTest: string;
+    readyHint: string;
+    runningHint: string;
     scoreLabel: string;
     scoreRanges: {
       excellent: string;
@@ -95,6 +103,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       appTitle: 'SPPB Exam',
       balance: 'Balance',
       chair: 'Chair Stand',
+      elapsedTime: 'Elapsed time in seconds',
       examProgress: 'Exam progress',
       languageSelector: 'Select language',
       metersPerSecond: '{value} m/s',
@@ -131,17 +140,24 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       title: 'Balance Test'
     },
     speedTest: {
+      distance: '4-Meter Walk',
       previousTrial: 'Trial {trail}: {time} · {score}',
+      readyHint: 'Start the timer when the patient begins walking.',
+      recordedHint: 'Time recorded · {score} points',
+      runningHint: 'Stop the timer when the patient’s foot crosses the mark.',
       summaryTitle: 'Speed',
       targetValue: '< 4.82 s',
       timerTitlePrefix: '4-Meter Walk · Trial',
       title: 'Speed Test',
       trail1: 'Trial 1',
       trail2: 'Trial 2',
+      trialProgress: 'Trial {current} of {total}',
       unableState: 'Recorded as unable to perform · 0 points'
     },
     chairStandTest: {
       previousTest: 'Speed: {score}',
+      readyHint: 'Start the timer when the patient begins to stand up.',
+      runningHint: 'Stop the timer when the patient stands up for the fifth time.',
       scoreLabel: 'Chair Stand Score',
       scoreRanges: {
         excellent: '< 11.19 s',
@@ -170,6 +186,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       appTitle: 'Examen SPPB',
       balance: 'Balance',
       chair: 'Silla',
+      elapsedTime: 'Tiempo transcurrido en segundos',
       examProgress: 'Progreso del examen',
       languageSelector: 'Seleccionar idioma',
       metersPerSecond: '{value} m/s',
@@ -206,17 +223,24 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       title: 'Prueba de balance'
     },
     speedTest: {
+      distance: 'Caminata de 4 metros',
       previousTrial: 'Recorrido {trail}: {time} · {score}',
+      readyHint: 'Inicia el cronómetro cuando el paciente comience a caminar.',
+      recordedHint: 'Tiempo registrado · {score} puntos',
+      runningHint: 'Detén el cronómetro cuando el pie del paciente cruce la marca.',
       summaryTitle: 'Velocidad',
       targetValue: '< 4.82 s',
       timerTitlePrefix: 'Caminata de 4 metros · Intento',
       title: 'Prueba de velocidad',
       trail1: 'Intento 1',
       trail2: 'Intento 2',
+      trialProgress: 'Recorrido {current} de {total}',
       unableState: 'Registrado como no puede realizarlo · 0 puntos'
     },
     chairStandTest: {
       previousTest: 'Velocidad: {score}',
+      readyHint: 'Inicia el cronómetro cuando el paciente comience a levantarse.',
+      runningHint: 'Detén el cronómetro cuando se ponga de pie por quinta vez.',
       scoreLabel: 'Puntaje de levantarse de la silla',
       scoreRanges: {
         excellent: '< 11.19 s',

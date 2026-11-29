@@ -1,9 +1,6 @@
 import { Component, OnDestroy, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonContent, IonButton,
-  IonCard, IonCardContent
-} from '@ionic/angular/standalone';
+import { IonContent, IonButton } from '@ionic/angular/standalone';
 import { AppHeaderComponent } from '../app-header.component';
 import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
@@ -16,7 +13,6 @@ import { ResultsService } from '../results.service';
   styleUrls: ['./speed-test.page.scss'],
   imports: [
     IonContent, IonButton,
-    IonCard, IonCardContent,
     AppHeaderComponent,
     ResetConfirmationComponent
   ]
@@ -78,8 +74,23 @@ export class SpeedTestPage implements OnDestroy {
 
   seconds = computed(() => Math.floor(this.time() / 1000));
   displayMilliseconds = computed(() => Math.floor((this.time() % 1000) / 100));
-  currentTrailCompleted = computed(() => {
-    return this.currentTrail() === 1 ? this.trail1Score() !== null : this.trail2Score() !== null;
+  private readonly currentTrailScore = computed(() =>
+    this.currentTrail() === 1 ? this.trail1Score() : this.trail2Score()
+  );
+  currentTrailCompleted = computed(() => this.currentTrailScore() !== null);
+
+  readonly trialProgress = computed(() =>
+    interpolate(this.language.strings().speedTest.trialProgress, { current: this.currentTrail(), total: 2 })
+  );
+
+  readonly timerHint = computed(() => {
+    const strings = this.language.strings().speedTest;
+    if (this.unableToPerform()) return strings.unableState;
+    if (this.running()) return strings.runningHint;
+    if (this.currentTrailCompleted()) {
+      return interpolate(strings.recordedHint, { score: this.language.fraction(this.currentTrailScore(), 4) });
+    }
+    return strings.readyHint;
   });
 
   speedSectionScore = computed(() => {

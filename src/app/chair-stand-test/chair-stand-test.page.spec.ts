@@ -2,7 +2,7 @@
  * La pantalla de levantarse de la silla en la dirección «guía paso a paso»: el cronómetro
  * domina, el objetivo de la prueba queda a su lado, el resultado de la prueba anterior se
  * lee en una sola línea de contexto y hay una única acción primaria con, como máximo, un
- * escape secundario. El camino de «no puede realizarlo» y la tarjeta de resultado se
+ * escape secundario. El camino de «no puede realizarlo» y el resumen del resultado se
  * conservan.
  *
  * El indicador de progreso se comprueba aquí porque esta pantalla es la tercera y última
@@ -43,11 +43,13 @@ vi.mock('@ionic/angular/standalone', () => ionicStubs);
 
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
+import { ResultsService } from '../results.service';
 import { ChairStandTestPage } from './chair-stand-test.page';
 
 /** `localStorage` no está disponible en el entorno de pruebas y los servicios lo usan. */
@@ -71,6 +73,7 @@ describe('ChairStandTestPage guía paso a paso', () => {
   let page: ChairStandTestPage;
   let language: LanguageService;
   let root: HTMLElement;
+  let queryParamMap: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const find = <T extends HTMLElement>(selector: string): T | null => root.querySelector(selector);
   const text = (selector: string): string | null => find(selector)?.textContent?.trim() ?? null;
@@ -88,8 +91,13 @@ describe('ChairStandTestPage guía paso a paso', () => {
     stubLocalStorage();
 
     TestBed.resetTestingModule();
+    queryParamMap = new BehaviorSubject(convertToParamMap({}));
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideZonelessChangeDetection()]
+      providers: [
+        provideRouter([]),
+        provideZonelessChangeDetection(),
+        { provide: ActivatedRoute, useValue: { queryParamMap } }
+      ]
     });
     TestBed.overrideComponent(AppHeaderComponent, {
       set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
@@ -111,13 +119,28 @@ describe('ChairStandTestPage guía paso a paso', () => {
     vi.unstubAllGlobals();
   });
 
-  it('pone el objetivo de la prueba junto al cronómetro', () => {
+  it('presenta las cinco repeticiones, el objetivo y el cronómetro accesible sin tarjeta', () => {
     const strings = language.strings();
 
-    expect(find('.timer-card-content .timer-number')).not.toBeNull();
-    expect(text('.timer-card-content .timer-target')).toBe(
-      `${strings.common.target} ${strings.chairStandTest.scoreRanges.excellent}`
-    );
+    expect(find('main ion-card')).toBeNull();
+    expect(text('main .kicker')).toBe('Chair Stand (5 repetitions)');
+    expect(text('main .timer-target')).toBe(`${strings.common.target} ${strings.chairStandTest.scoreRanges.excellent}`);
+    expect(find('main [role="timer"]')?.getAttribute('aria-label')).toBe('Elapsed time in seconds');
+    expect(find('main [role="timer"]')?.getAttribute('aria-live')).toBe('off');
+    expect(text('main [role="timer"] .timer-unit')).toBe('s');
+    expect(count('footer .primary-action')).toBe(1);
+    expect(count('footer .secondary-action')).toBe(1);
+  });
+
+  it('da instrucciones localizadas de inicio y detención durante las repeticiones', () => {
+    language.setLanguage('es');
+    fixture.detectChanges();
+    expect(text('[role="status"]')).toBe('Inicia el cronómetro cuando el paciente comience a levantarse.');
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('[role="status"]')).toBe('Detén el cronómetro cuando se ponga de pie por quinta vez.');
   });
 
   it('agrupa la cifra y las centésimas en el elemento que declara las cifras estables', () => {
@@ -127,10 +150,26 @@ describe('ChairStandTestPage guía paso a paso', () => {
     expect(number?.querySelector('.timer-decimal')?.textContent?.trim()).toBe('.00');
   });
 
-  it('muestra el resultado de la prueba anterior en una sola línea de contexto', () => {
-    page.speedScore.set(4);
-    fixture.detectChanges();
+  it('muestra el contexto solo con un resultado anterior, incluido cero puntos reales', () => {
+    expect(find('.context-line')).toBeNull();
 
+    queryParamMap.next(convertToParamMap({ speedScore: '0' }));
+    fixture.detectChanges();
+    expect(text('.context-line')).toBe('Speed: 0 / 4');
+
+    queryParamMap.next(convertToParamMap({ speedScore: '4' }));
+    fixture.detectChanges();
+    expect(text('.context-line')).toBe('Speed: 4 / 4');
+    expect(count('main p.context-line')).toBe(1);
+
+    queryParamMap.next(convertToParamMap({ speedScore: '' }));
+    fixture.detectChanges();
+    expect(find('.context-line')).toBeNull();
+
+    TestBed.inject(ResultsService).setSpeed({
+      bestMetersPerSecond: 1.3, trail1TimeMs: 3060, trail2TimeMs: 6000, trail1Score: 4, trail2Score: 3
+    });
+    fixture.detectChanges();
     expect(text('.context-line')).toBe('Speed: 4 / 4');
   });
 
@@ -155,6 +194,14 @@ describe('ChairStandTestPage guía paso a paso', () => {
     expect(count('.primary-action')).toBe(1);
     expect(count('.secondary-action')).toBe(1);
     expect(text('.primary-action')).toBe(strings.common.next);
+    expect(text('.secondary-action')).toBe(strings.common.reset);
+
+    find('.secondary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe('0.00');
+    expect(text('.primary-action')).toBe(strings.common.start);
+    expect(text('.secondary-action')).toBe(strings.common.unableToPerform);
   });
 
   it('conserva el camino de «no puede realizarlo» con su puntaje y su acción siguiente', () => {
@@ -163,8 +210,10 @@ describe('ChairStandTestPage guía paso a paso', () => {
     page.markUnableToPerform();
     fixture.detectChanges();
 
-    expect(page.chairStandScore()).toBe(0);
+    expect(text('.score-badge')).toBe('0 / 4');
     expect(text('.score-label')).toBe(strings.chairStandTest.scoreRanges.unable);
+    expect(text('.timer-number')).toBe('—');
+    expect(find('.timer-unit')).toBeNull();
     expect(text('.primary-action')).toBe(strings.common.next);
   });
 
