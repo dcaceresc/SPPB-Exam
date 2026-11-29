@@ -69,6 +69,14 @@ pnpm test
 - Android app name: `SPPB Exam`
 - Android package ID: `com.dccstudio.sppbexam`
 
+## Android supported devices
+
+The project builds with `minSdkVersion = 28` (`android/variables.gradle`). Angular requires `Chrome >= 111` (see `.browserslistrc`), and the app runs inside the system WebView, so the minimum SDK was raised from 24 to 28 to match the platforms where that browser version is reachable: Android 9 (API 28) and newer ship WebView versions that can meet the requirement, while older releases are stuck with WebViews that cannot.
+
+The limit of this decision is honest and worth stating: `minSdkVersion` is not a guarantee. A device that satisfies API 28 or newer but keeps its WebView pinned below Chrome 111 — because the user disabled updates or the vendor stopped shipping them — can still fail to run the app, because the WebView, not the SDK level, is what executes the code. The store listing and the release notes should keep both conditions in mind.
+
+Note: the Android Gradle build cannot be verified on this machine because there is no JDK installed, so `android/variables.gradle` is checked by reading it.
+
 ## Version and release
 
 ### Single version source
