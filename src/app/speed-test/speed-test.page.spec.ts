@@ -213,12 +213,29 @@ describe('SpeedTestPage guía paso a paso', () => {
     expect(text('.context-line')).toBe('Trial 1: 6.21 s · 2 / 4');
   });
 
+  it('registra cero milisegundos cronometrados como cuatro puntos, no como un intento pendiente o no realizado', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    expect(page.currentTrailCompleted()).toBe(false);
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe('0.0');
+    expect(text('[role="status"]')).toBe('Time recorded · 4 / 4 points');
+    expect(page.trail1TimeMs()).toBe(0);
+    expect(page.trail1Score()).toBe(4);
+  });
+
   it('conserva el camino de «no puede realizarlo» con su texto y su acción siguiente', () => {
     const strings = language.strings();
 
     page.markUnableToPerform();
     fixture.detectChanges();
 
+    expect(page.trail1TimeMs()).toBe(0);
+    expect(page.trail1Score()).toBe(0);
     expect(text('[role="status"]')).toBe(strings.speedTest.unableState);
     expect(text('.timer-number')).toBe('—');
     expect(find('.timer-unit')).toBeNull();

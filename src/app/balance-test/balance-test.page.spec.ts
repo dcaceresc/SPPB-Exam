@@ -453,6 +453,28 @@ describe('BalanceTestPage canvas de equilibrio', () => {
     });
   });
 
+  it.each([
+    { previousStances: 0, elapsedMs: 1000, sideBySide: 0 },
+    { previousStances: 1, elapsedMs: 9990, sideBySide: 1 }
+  ])('avanza a velocidad tras una parada temprana a $elapsedMs ms', ({ previousStances, elapsedMs, sideBySide }) => {
+    for (let previous = 0; previous < previousStances; previous++) {
+      completeStance();
+    }
+
+    click('Start');
+    tick(elapsedMs);
+    click('Stop');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Next');
+    expect(results.balance()).toEqual({ sideBySide, semiTandem: 0, tandem: 0 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
+      queryParams: { sideBySideScore: sideBySide, semiTandemScore: 0, tandemScore: 0, balanceScore: sideBySide }
+    });
+  });
+
   it('conserva el cierre automático a 10 s y guarda el puntaje anterior del tándem al avanzar', () => {
     completeStance();
     completeStance();

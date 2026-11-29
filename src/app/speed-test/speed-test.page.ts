@@ -6,6 +6,7 @@ import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
+import { SppbScoring } from '../sppb-scoring';
 
 @Component({
   selector: 'app-speed-test',
@@ -138,7 +139,7 @@ export class SpeedTestPage implements OnDestroy {
     this.running.set(false);
     this.unableToPerform.set(false);
 
-    const currentScore = this.getScoreForTime(this.time());
+    const currentScore = SppbScoring.speedScore(this.time());
 
     if (this.currentTrail() === 1) {
       this.trail1Score.set(currentScore);
@@ -247,13 +248,6 @@ export class SpeedTestPage implements OnDestroy {
     this.router.navigate(['/'], {
       queryParams: { restart: 1 }
     });
-  }
-
-  private getScoreForTime(timeMs: number): number {
-    if (timeMs < 4820) return 4;
-    if (timeMs <= 6200) return 3;
-    if (timeMs <= 8700) return 2;
-    return 1;
   }
 
   private resetSpeedState() {

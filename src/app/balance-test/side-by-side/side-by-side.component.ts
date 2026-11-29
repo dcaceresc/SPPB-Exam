@@ -1,28 +1,9 @@
 import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
 import { BalanceMeasurementComponent } from '../balance-measurement.component';
+import { SIDE_BY_SIDE_FULL_MS, SppbScoring, type SideBySideStopOutcome } from '../../sppb-scoring';
 
-/** Qué hacer al detener el cronómetro de pies juntos. */
-export type SideBySideStopOutcome = 'ignore' | 'unable' | 'advance';
-
-/** Un toque por debajo de este tiempo es accidental y no debe tener efecto. */
-export const SIDE_BY_SIDE_ACCIDENTAL_MS = 1000;
-
-/** Tiempo que la prueba mantiene la postura; al alcanzarlo avanza a semi-tándem. */
-export const SIDE_BY_SIDE_FULL_MS = 10000;
-
-/**
- * Decisión pura al detener la prueba de pies juntos:
- * - menos de un segundo: toque accidental, no avanza ni salta a ninguna prueba;
- * - de un segundo a menos de diez: «no puede realizarlo» y salta a velocidad;
- * - diez segundos o más: avanza a semi-tándem.
- */
-export function sideBySideStopOutcome(elapsedMs: number): SideBySideStopOutcome {
-  if (elapsedMs < SIDE_BY_SIDE_ACCIDENTAL_MS) {
-    return 'ignore';
-  }
-
-  return elapsedMs < SIDE_BY_SIDE_FULL_MS ? 'unable' : 'advance';
-}
+export { SIDE_BY_SIDE_ACCIDENTAL_MS, SIDE_BY_SIDE_FULL_MS, sideBySideStopOutcome } from '../../sppb-scoring';
+export type { SideBySideStopOutcome } from '../../sppb-scoring';
 
 @Component({
   selector: 'app-side-by-side',
@@ -50,7 +31,7 @@ export class SideBySideComponent implements OnDestroy {
       this.stopTimer();
 
       // ⛔ un toque por debajo de un segundo no avanza ni salta: se descarta
-      if (sideBySideStopOutcome(this.time()) === 'ignore') {
+      if (SppbScoring.sideBySideStopOutcome(this.time()) === 'ignore') {
         this.time.set(0);
         this.completed.set(false);
         this.unable.set(false);
@@ -71,7 +52,7 @@ export class SideBySideComponent implements OnDestroy {
   }
 
   goNext() {
-    const outcome: SideBySideStopOutcome = this.unable() ? 'unable' : sideBySideStopOutcome(this.time());
+    const outcome: SideBySideStopOutcome = this.unable() ? 'unable' : SppbScoring.sideBySideStopOutcome(this.time());
 
     if (outcome === 'ignore') {
       return;

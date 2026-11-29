@@ -6,6 +6,7 @@ import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
+import { SppbScoring } from '../sppb-scoring';
 
 @Component({
   selector: 'app-chair-stand-test',
@@ -98,7 +99,7 @@ export class ChairStandTestPage implements OnDestroy {
   chairStandScore = computed(() => {
     if (!this.finished()) return null;
     if (this.unableToPerform()) return 0;
-    return this.getScoreForTime(this.time());
+    return SppbScoring.chairStandScore(this.time());
   });
 
   finalTotalScore = computed(() => {
@@ -224,17 +225,6 @@ export class ChairStandTestPage implements OnDestroy {
     this.running.set(false);
     this.finished.set(false);
     this.unableToPerform.set(false);
-  }
-
-  private getScoreForTime(timeMs: number): number {
-    if (timeMs >= 60000) return 0;
-
-    const seconds = timeMs / 1000;
-    if (seconds < 11.19) return 4;
-    if (seconds <= 13.69) return 3;
-    if (seconds <= 16.69) return 2;
-    if (seconds <= 59.99) return 1;
-    return 0;
   }
 
   ngOnDestroy() {

@@ -1,5 +1,6 @@
 import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
 import { BalanceMeasurementComponent } from '../balance-measurement.component';
+import { SppbScoring } from '../../sppb-scoring';
 
 @Component({
   selector: 'app-semi-tandem',
@@ -38,8 +39,8 @@ export class SemiTandemComponent implements OnDestroy {
   }
 
   goNext() {
-    this.nextStep.emit(this.time() >= 10000 ? 1 : 0);
-    if (this.time() < 10000) {
+    this.nextStep.emit(SppbScoring.semiTandemScore(this.time()));
+    if (SppbScoring.semiTandemShouldSkip(this.time())) {
       this.skipToSpeedTest.emit();
     }
   }

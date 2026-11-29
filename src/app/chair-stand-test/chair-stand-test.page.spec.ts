@@ -116,6 +116,7 @@ describe('ChairStandTestPage guía paso a paso', () => {
 
   afterEach(() => {
     fixture.destroy();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -202,6 +203,24 @@ describe('ChairStandTestPage guía paso a paso', () => {
     expect(text('.timer-number')).toBe('0.00');
     expect(text('.primary-action')).toBe(strings.common.start);
     expect(text('.secondary-action')).toBe(strings.common.unableToPerform);
+  });
+
+  it.each([
+    [0, '0.00', '4 / 4'],
+    [11190, '11.19', '3 / 4']
+  ])('muestra %s ms medidos con su puntaje, incluso sin una primera marca del reloj', (elapsedMs, displayedTime, score) => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    expect(find('.score-badge')).toBeNull();
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(elapsedMs);
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.timer-number')).toBe(displayedTime);
+    expect(text('.score-badge')).toBe(score);
+    expect(text('.primary-action')).toBe(language.strings().common.next);
   });
 
   it('conserva el camino de «no puede realizarlo» con su puntaje y su acción siguiente', () => {
