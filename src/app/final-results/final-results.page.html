@@ -9,7 +9,7 @@
     <main class="measurement">
       @if (hasCompleteResults()) {
         <h2 class="kicker">{{ language.strings().finalResults.summaryTitle }}</h2>
-        <p class="total-score timer-number">{{ finalTotalScore() }}<small> / 12</small></p>
+        <p class="total-score timer timer-number">{{ finalTotalScore() }}<small> / 12</small></p>
         <p class="timer-hint">{{ language.strings().finalResults.totalFinal }}</p>
         <dl class="summary">
           <div><dt>{{ language.strings().common.balance }}</dt><dd>{{ language.fraction(balanceScore(), 4) }}</dd></div>
