@@ -98,3 +98,14 @@ Fuente: `src/app/balance-test/balance-test.page.scss`, `src/app/app-header.compo
 - **Botón primario**: `color="primary"`, expandido al ancho del contenedor, altura mínima 48 dp.
 - **Cronómetro**: cifra en `--ion-color-primary`, tamaño de título grande, con el tiempo objetivo siempre visible junto a él.
 - **Estado vacío**: título, mensaje y una acción de salida; nunca ceros inventados.
+
+## Modo oscuro
+
+Las propiedades propias se invierten bajo la clase `ion-palette-dark`, que es el mismo gancho que usa la paleta oscura de Ionic (`theme.service.ts` alterna esa clase en el elemento raíz):
+
+| Propiedad | Claro | Oscuro |
+|---|---|---|
+| `--app-hairline` | `rgba(0, 0, 0, 0.1)` | `rgba(255, 255, 255, 0.14)` |
+| `--app-shadow-card` | `0 1px 3px rgba(0, 0, 0, 0.08)` | `0 1px 3px rgba(0, 0, 0, 0.4)` |
+
+El filete tiene que invertirse: negro al 10 % sobre una superficie oscura no se ve, y el separador de filas y el conector de la guía desaparecían justo cuando el contraste general es más bajo. Los artboards no definen variante oscura, así que el valor oscuro es una decisión del proyecto y no del artboard.

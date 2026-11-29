@@ -16,3 +16,17 @@
   /* Sombra en reposo de una tarjeta. */
   --app-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
+
+/*
+ * En modo oscuro el filete tiene que invertirse. Negro al 10 % sobre una superficie oscura
+ * no se ve: el separador y el conector de la guía desaparecían justo cuando el contraste
+ * general es más bajo. El blanco al 14 % da una presencia parecida a la del negro al 10 %
+ * sobre blanco, sin llegar a dibujar una línea dura.
+ *
+ * `theme.service.ts` alterna la clase `ion-palette-dark` en el elemento raíz, que es el
+ * mismo gancho que usa la paleta oscura de Ionic.
+ */
+.ion-palette-dark {
+  --app-hairline: rgba(255, 255, 255, 0.14);
+  --app-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
