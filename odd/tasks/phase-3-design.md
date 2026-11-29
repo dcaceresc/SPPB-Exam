@@ -1,6 +1,6 @@
 # Fase 3 — Diseño: guía paso a paso
 
-Implementar en las cuatro pantallas la dirección elegida **Guía paso a paso**, cuyo artboard de referencia es `design/exam-redesign/02-guia-paso-a-paso.html`. Las otras dos direcciones quedan como alternativas descartadas, no como trabajo pendiente.
+Implementar en las cuatro pantallas la dirección elegida **Guía paso a paso**, cuyo artboard de referencia es `design/exam-redesign/02-guia-paso-a-paso.html`. La selección es provisional hasta que el cliente la valide, y las otras dos direcciones se conservan como alternativas para presentar: no son trabajo pendiente, pero tampoco están descartadas.
 
 La compensación aceptada: máxima claridad sobre qué hacer ahora, a costa de ocultar el contexto de los recorridos anteriores. Es deliberado y no se corrige.
 
