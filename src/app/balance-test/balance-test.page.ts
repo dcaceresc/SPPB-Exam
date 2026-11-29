@@ -1,20 +1,18 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
+  IonContent,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
   IonList, IonItem, IonLabel
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { refresh, moon, sunny } from 'ionicons/icons';
-import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
 import { SideBySideComponent } from './side-by-side/side-by-side.component';
 import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
 import { TandemComponent } from './tandem/tandem.component';
-import { ThemeService } from '../theme.service';
 
 /** Identidad del build que la app muestra en pantalla. */
 export interface BuildInfo {
@@ -62,10 +60,10 @@ function normalizeBuildInfo(raw: unknown): BuildInfo {
   templateUrl: './balance-test.page.html',
   styleUrls: ['./balance-test.page.scss'],
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
+    IonContent,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
-    LanguageSelectorComponent,
+    AppHeaderComponent,
     ResetConfirmationComponent,
     SideBySideComponent, SemiTandemComponent, TandemComponent
   ]
@@ -89,23 +87,36 @@ export class BalanceTestPage {
   sideBySideScore = signal<number | null>(null);
   semiTandemScore = signal<number | null>(null);
   tandemScore = signal<number | null>(null);
-  resetConfirmationVisible = signal(false);
   sectionScore = computed(() => (this.sideBySideScore() ?? 0) + (this.semiTandemScore() ?? 0) + (this.tandemScore() ?? 0));
+
+  /**
+   * Estado de la confirmación del reinicio. Cada paso del balance lleva su propio
+   * cronómetro, así que el «está corriendo» del encabezado sale del paso que está
+   * montado: reiniciar a mitad de una medición borraría la sesión en curso.
+   */
+  readonly resetFlow = new ResetFlow(() => this.reset());
+
+  private readonly sideBySideStep = viewChild(SideBySideComponent);
+  private readonly semiTandemStep = viewChild(SemiTandemComponent);
+  private readonly tandemStep = viewChild(TandemComponent);
+
+  /** `true` mientras el paso montado tiene su cronómetro en marcha. */
+  readonly testRunning = computed(() =>
+    [this.sideBySideStep(), this.semiTandemStep(), this.tandemStep()].some(step => step?.running() === true)
+  );
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private sessionResults: ResultsService,
-    public theme: ThemeService,
     public language: LanguageService
   ) {
-    addIcons({ refresh, moon, sunny });
     this.preloadStanceImages();
     void this.loadBuildInfo();
 
     this.route.queryParamMap.subscribe(params => {
       if (params.get('restart') === '1') {
-        this.restart();
+        this.reset();
       }
     });
   }
@@ -143,26 +154,10 @@ export class BalanceTestPage {
   }
 
   /**
-   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
-   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
-   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
+   * Borra la sesión y vuelve al primer paso. Lo llama la confirmación del reinicio
+   * (ver `ResetFlow`), nunca un botón por sí mismo.
    */
-  requestRestart(): void {
-    this.resetConfirmationVisible.set(true);
-  }
-
-  /** Cancelar cierra la confirmación y no toca ningún resultado. */
-  cancelRestart(): void {
-    this.resetConfirmationVisible.set(false);
-  }
-
-  /** Sólo la confirmación explícita borra la sesión. */
-  confirmRestart(): void {
-    this.resetConfirmationVisible.set(false);
-    this.restart();
-  }
-
-  restart() {
+  reset() {
     this.currentStep.set('');
     this.sideBySideScore.set(null);
     this.semiTandemScore.set(null);

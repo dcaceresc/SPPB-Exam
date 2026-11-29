@@ -39,7 +39,8 @@ import { LanguageCode, LanguageService } from '../language.service';
     }
 
     .language-button {
-      min-width: 44px;
+      min-width: 48px;
+      min-height: 48px;
       font-size: 1.1rem;
     }
 
