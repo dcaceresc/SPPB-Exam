@@ -14,6 +14,47 @@ import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
 import { TandemComponent } from './tandem/tandem.component';
 import { ThemeService } from '../theme.service';
 
+/** Identidad del build que la app muestra en pantalla. */
+export interface BuildInfo {
+  version: string;
+  versionCode: number;
+  commit: string;
+  buildDate: string;
+}
+
+/**
+ * Sello por defecto: la pantalla nunca depende de que el archivo generado exista,
+ * así que un clon sin build-info sigue mostrando la pantalla completa.
+ */
+const DEFAULT_BUILD_INFO: BuildInfo = {
+  version: 'dev',
+  versionCode: 0,
+  commit: 'dev',
+  buildDate: 'dev'
+};
+
+/** Asset generado por `scripts/build-info.mjs` y leído en tiempo de ejecución. */
+const BUILD_INFO_URL = 'assets/build-info.json';
+
+function textOr(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.length > 0 ? value : fallback;
+}
+
+function normalizeBuildInfo(raw: unknown): BuildInfo {
+  if (typeof raw !== 'object' || raw === null) {
+    return DEFAULT_BUILD_INFO;
+  }
+
+  const data = raw as Record<string, unknown>;
+
+  return {
+    version: textOr(data['version'], DEFAULT_BUILD_INFO.version),
+    versionCode: typeof data['versionCode'] === 'number' ? data['versionCode'] : DEFAULT_BUILD_INFO.versionCode,
+    commit: textOr(data['commit'], DEFAULT_BUILD_INFO.commit),
+    buildDate: textOr(data['buildDate'], DEFAULT_BUILD_INFO.buildDate)
+  };
+}
+
 @Component({
   selector: 'app-balance-test',
   templateUrl: './balance-test.page.html',
@@ -36,6 +77,11 @@ export class BalanceTestPage {
 
   private preloadedStanceImages: HTMLImageElement[] = [];
 
+  readonly buildInfo = signal<BuildInfo>(DEFAULT_BUILD_INFO);
+  readonly version = computed(() => this.buildInfo().version);
+  readonly commit = computed(() => this.buildInfo().commit.slice(0, 7));
+  readonly buildDate = computed(() => this.buildInfo().buildDate.slice(0, 10));
+
   currentStep = signal<'side-by-side' | 'semi-tandem' | 'tandem' | ''>('side-by-side');
   sideBySideScore = signal<number | null>(null);
   semiTandemScore = signal<number | null>(null);
@@ -50,6 +96,7 @@ export class BalanceTestPage {
   ) {
     addIcons({ refresh, moon, sunny });
     this.preloadStanceImages();
+    void this.loadBuildInfo();
 
     this.route.queryParamMap.subscribe(params => {
       if (params.get('restart') === '1') {
@@ -101,5 +148,19 @@ export class BalanceTestPage {
       image.src = source;
       return image;
     });
+  }
+
+  private async loadBuildInfo(): Promise<void> {
+    try {
+      const response = await fetch(BUILD_INFO_URL);
+
+      if (!response.ok) {
+        return;
+      }
+
+      this.buildInfo.set(normalizeBuildInfo(await response.json()));
+    } catch {
+      // El sello es informativo: si el asset falta o no se puede leer, se mantiene el valor por defecto.
+    }
   }
 }
