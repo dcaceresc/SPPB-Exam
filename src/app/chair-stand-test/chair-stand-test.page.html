@@ -15,14 +15,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="chair-content">
-  @if (resetConfirmationVisible()) {
-    <app-reset-confirmation
-      [strings]="language.strings().common"
-      (cancelled)="cancelReset()"
-      (confirmed)="confirmReset()"
-    />
-  }
-
   <ion-card class="summary-card">
     <ion-card-header>
       <ion-card-title>{{ language.strings().chairStandTest.summaryTitle }}</ion-card-title>
@@ -89,3 +81,12 @@
     </ion-card-content>
   </ion-card>
 </ion-content>
+
+<!-- Fuera de ion-content: el modal es una capa fija de toda la ventana. -->
+@if (resetConfirmationVisible()) {
+  <app-reset-confirmation
+    [strings]="language.strings().common"
+    (cancelled)="cancelReset()"
+    (confirmed)="confirmReset()"
+  />
+}

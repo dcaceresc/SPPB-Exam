@@ -143,9 +143,9 @@ export class BalanceTestPage {
   }
 
   /**
-   * Pide confirmación antes de borrar la sesión. La confirmación es un bloque en página
-   * (ver `ResetConfirmationComponent`), no un diálogo de superposición: así se ve y se
-   * puede usar también con las animaciones desactivadas.
+   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
+   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
+   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
    */
   requestRestart(): void {
     this.resetConfirmationVisible.set(true);

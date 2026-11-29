@@ -151,7 +151,7 @@ describe('BalanceTestPage build stamp', () => {
  * diálogo de superposición de Ionic no se puede usar en el equipo de destino: su
  * `.alert-wrapper` es `opacity: 0` hasta que la animación de entrada la hace visible,
  * y sin animación el usuario no ve ningún botón. Esta suite fija el reemplazo: el
- * bloque en página se muestra al pedir el reinicio, cancelar no toca nada y sólo
+ * modal se muestra al pedir el reinicio, cancelar no toca nada y sólo
  * confirmar borra la sesión.
  *
  * A diferencia de la suite del sello, aquí sí se monta el componente de confirmación
