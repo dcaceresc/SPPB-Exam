@@ -84,6 +84,20 @@ pnpm test
 - Android app name: `SPPB Exam`
 - Android package ID: `com.dccstudio.sppbexam`
 
+## Building for Android
+
+Capacitor copies `www/` into the native project instead of reading the source. Compiling in Android Studio without syncing first packages the previous build, and the app then shows an older commit in its build stamp.
+
+Use one command for both steps:
+
+```bash
+pnpm android:sync
+```
+
+Then, in Android Studio: **Build → Clean Project**, and generate or run the APK. The clean matters: stale Gradle intermediates can package files from the previous build, such as a plugin list that still names plugins already removed.
+
+To confirm what you installed, look at the build stamp on the balance screen: version, commit and date. If the commit is not the one you just built, the bundle is stale.
+
 ## Android supported devices
 
 The project builds with `minSdkVersion = 28` (`android/variables.gradle`). Angular requires `Chrome >= 111` (see `.browserslistrc`), and the app runs inside the system WebView, so the minimum SDK was raised from 24 to 28 to match the platforms where that browser version is reachable: Android 9 (API 28) and newer ship WebView versions that can meet the requirement, while older releases are stuck with WebViews that cannot.

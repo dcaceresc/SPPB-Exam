@@ -47,3 +47,7 @@ L5 — Corregido un dato del plan: no eran **cuatro** plugins sin uso sino **tre
 L6 — `npx cap sync android` no necesita Gradle: copia los assets web y regenera la lista de plugins y el archivo de dependencias. Eso permitió completar la retirada y verificarla por lectura directa de `capacitor.plugins.json`, que ahora declara un solo plugin. Queda para el usuario compilar en Android Studio y confirmar que la aplicación arranca.
 
 L7 — T3 ejecutado: retirado `<uses-permission android:name="android.permission.INTERNET" />` del manifiesto propio, junto con su comentario. Quedan cero permisos declarados. La comprobación que decide no es el archivo fuente sino el **manifiesto fusionado** que produce Gradle: si una librería de Capacitor declara el permiso por su cuenta, retirarlo de aquí no cambia el resultado. Se lee después de compilar, en los intermedios de `build/`.
+
+L8 — El usuario compiló y el sello del teléfono decía `a4e640b`, el commit de la fase 6: el APK no contenía el cambio que se quería verificar. Causa: `www/` está ignorado por git y solo lo regenera `pnpm build`, mientras que Gradle empaqueta la copia de `android/app/src/main/assets/public/`, que solo actualiza `npx cap sync`. Los dos errores previos tuvieron la misma causa.
+
+L9 — Guarda agregada: script `android:sync` que encadena `pnpm build` y `npx cap sync android`, con una prueba que exige los dos pasos y en ese orden, más una sección en el README con el paso de *Clean Project*. No evita equivocarse, pero convierte el error en imposible de cometer por separado.
