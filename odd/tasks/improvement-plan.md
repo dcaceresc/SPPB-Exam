@@ -36,7 +36,8 @@ El programa se renumeró dos veces. La primera alineó los números con el orden
 | 3 — Diseño | Direcciones visuales, artboards y su implementación sobre la interfaz ya unificada | Finalizada — «Guía paso a paso» aprobada e implementada. PR #6 |
 | 4 — Código y pruebas | `SppbScoring` puro con pruebas, fórmulas divergentes, harness de pruebas, reglas de lint desactivadas | Implementación finalizada; publicación pendiente — [documento de trabajo](phase-4-code-tests.md) |
 | 5 — Rendimiento | Peso de assets, timers a 100 Hz, precarga muerta, CSS duplicado, plugins sin uso | PR #8 |
-| 6 — Bienvenida y apoyo | Aviso de intención al iniciar, enlaces de Ko-fi y PayPal, preferencia de no volver a mostrar | En curso — [documento de trabajo](phase-6-welcome-support.md) |
+| 6 — Bienvenida y apoyo | Aviso de intención al iniciar, enlaces de Ko-fi y PayPal, preferencia de no volver a mostrar | PR #9 — [documento de trabajo](phase-6-welcome-support.md) |
+| 7 — Verificación en dispositivo | Plugins de Capacitor sin uso, permiso `INTERNET`, precarga de rutas y enlaces de apoyo: todo lo que exige compilar e instalar | Bloqueada por JDK y dispositivo — [documento de trabajo](phase-7-device-verification.md) |
 | — Seguridad | Descartada con evidencia: sin autenticación, sin red externa, sin entrada de texto, sin datos de pacientes en disco, sin secretos versionados | No hace falta |
 
 ## Por qué ese orden
