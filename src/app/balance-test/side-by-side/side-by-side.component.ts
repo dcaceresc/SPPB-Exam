@@ -5,6 +5,13 @@ import { SIDE_BY_SIDE_FULL_MS, SppbScoring, type SideBySideStopOutcome } from '.
 export { SIDE_BY_SIDE_ACCIDENTAL_MS, SIDE_BY_SIDE_FULL_MS, sideBySideStopOutcome } from '../../sppb-scoring';
 export type { SideBySideStopOutcome } from '../../sppb-scoring';
 
+/**
+ * Diez repintados por segundo. La pantalla muestra una décima de segundo y la postura se
+ * cierra en un tiempo fijo, así que el tic no decide lo medido: cortar en 10 s fija el
+ * valor exacto y una parada manual conserva la última décima completa.
+ */
+const TIMER_REFRESH_MS = 100;
+
 @Component({
   selector: 'app-side-by-side',
   templateUrl: './side-by-side.component.html',
@@ -91,7 +98,7 @@ export class SideBySideComponent implements OnDestroy {
       }
 
       this.time.set(current);
-    }, 10);
+    }, TIMER_REFRESH_MS);
   }
 
   stopTimer() {

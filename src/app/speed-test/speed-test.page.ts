@@ -8,6 +8,13 @@ import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
 import { SppbScoring } from '../sppb-scoring';
 
+/**
+ * Diez repintados por segundo. La pantalla muestra una décima de segundo, así que un tic
+ * más rápido sólo cuesta repintados. El tiempo medido no depende de esta frecuencia: al
+ * detener el cronómetro se lee el reloj, no el último tic.
+ */
+const TIMER_REFRESH_MS = 100;
+
 @Component({
   selector: 'app-speed-test',
   templateUrl: './speed-test.page.html',
@@ -131,11 +138,18 @@ export class SpeedTestPage implements OnDestroy {
     this.startTime = Date.now();
     this.intervalId = setInterval(() => {
       this.time.set(Date.now() - this.startTime);
-    }, 30);
+    }, TIMER_REFRESH_MS);
   }
 
   stop() {
     clearInterval(this.intervalId);
+
+    // Lo medido es el reloj real, no el último tic: la frecuencia del repintado no puede
+    // recortar el tiempo guardado.
+    if (this.running()) {
+      this.time.set(Date.now() - this.startTime);
+    }
+
     this.running.set(false);
     this.unableToPerform.set(false);
 

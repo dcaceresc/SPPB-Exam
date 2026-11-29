@@ -1,3 +1,5 @@
+@use '../styles/screen-layout';
+
 :host {
   display: flex;
   flex: 1 0 auto;
@@ -5,16 +7,12 @@
   min-inline-size: 0;
 }
 
+/*
+ * El layout y la línea del objetivo vienen de `styles/screen-layout`: son idénticos en las
+ * cuatro pantallas. Aquí queda lo propio de la medición de equilibrio — la postura, las
+ * cifras y el pie de acciones —, que no comparte valores con las demás.
+ */
 .balance-measurement {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-block: 12px 24px;
-  text-align: center;
-  overflow-wrap: anywhere;
   color: var(--ion-text-color, var(--ion-color-dark));
 
   p, h2 {
@@ -27,7 +25,7 @@
   }
 }
 
-.stance-progress, .timer-target {
+.stance-progress {
   color: var(--ion-color-medium);
   font-size: 0.8125rem;
   line-height: 1.45;

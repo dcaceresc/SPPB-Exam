@@ -1,0 +1,25 @@
+/*
+ * Lo que las cuatro pantallas escriben palabra por palabra: el bloque de layout del
+ * contenido y la tipografía del objetivo. Aquí sólo entra lo idéntico; lo que cada pantalla
+ * escribe con otros valores —el aviso, las acciones, las cifras— se queda en su hoja, para
+ * poder cambiarlo sin tocar a las demás.
+ */
+.measurement,
+.balance-measurement {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.timer-target {
+  margin: 0;
+  color: var(--ion-color-medium);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}

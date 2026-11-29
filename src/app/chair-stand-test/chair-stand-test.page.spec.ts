@@ -252,6 +252,21 @@ describe('ChairStandTestPage guía paso a paso', () => {
     expect(text('.primary-action')).toBe(language.strings().common.next);
   });
 
+  it('registra el tiempo exacto aunque el último tic del cronómetro llegue antes de detenerlo', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+
+    page.start();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(11234);
+    page.stop();
+    fixture.detectChanges();
+
+    // La pantalla sigue mostrando dos decimales; lo guardado es el reloj real, no el último tic.
+    expect(page.time()).toBe(11234);
+    expect(text('.timer-number')).toBe('11.23');
+    expect(text('.score-badge')).toBe('3 / 4');
+  });
+
   it('conserva el camino de «no puede realizarlo» con su puntaje y su acción siguiente', () => {
     const strings = language.strings();
 

@@ -1,3 +1,5 @@
+@use '../styles/screen-layout';
+
 .measurement-content {
   --padding-start: 16px;
   --padding-end: 16px;
@@ -12,20 +14,11 @@
   margin-inline: auto;
 }
 
-.measurement {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px 24px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
+/*
+ * El objetivo comparte tipografía con el antetítulo y la línea de contexto, pero su cuerpo
+ * vive en `styles/screen-layout`, porque es el mismo en las cuatro pantallas.
+ */
 .kicker,
-.timer-target,
 .timer-hint,
 .context-line {
   margin: 0;
@@ -34,7 +27,6 @@
 }
 
 .kicker,
-.timer-target,
 .context-line {
   font-size: 0.8125rem;
 }
