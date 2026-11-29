@@ -40,15 +40,18 @@ vi.mock('@ionic/angular/standalone', () => ionicStubs);
 
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BalanceTestPage } from './balance-test.page';
+import { BalanceMeasurementComponent } from './balance-measurement.component';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
 import { AppHeaderComponent } from '../app-header.component';
 import { SideBySideComponent, sideBySideStopOutcome } from './side-by-side/side-by-side.component';
+import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
+import { TandemComponent } from './tandem/tandem.component';
 
 /** Sello de build que la página debe leer desde `assets/build-info.json`. */
 const BUILD_INFO = {
@@ -287,111 +290,184 @@ describe('BalanceTestPage confirmación del reinicio', () => {
   });
 });
 
-/**
- * La pantalla de balance en la dirección «guía paso a paso»: el indicador de progreso
- * marca esta prueba como la que corre ahora, el objetivo de la postura queda junto al
- * cronómetro dentro del paso montado y hay una única acción primaria con su escape
- * secundario. La línea que dice en qué postura va reemplaza la tabla de puntajes que
- * competía con el cronómetro.
- *
- * El paso montado se mide de verdad —el componente de pies juntos se monta con sus
- * importaciones vaciadas— porque el cronómetro y su objetivo viven ahí, y una prueba que
- * sólo mirara la página no vería el número que domina la pantalla.
- */
-describe('BalanceTestPage guía paso a paso', () => {
+describe('BalanceTestPage canvas de equilibrio', () => {
   let fixture: ComponentFixture<BalanceTestPage>;
-  let page: BalanceTestPage;
   let language: LanguageService;
+  let results: ResultsService;
+  let router: Router;
   let root: HTMLElement;
 
-  const find = <T extends HTMLElement>(selector: string): T | null => root.querySelector(selector);
-  const text = (selector: string): string | null => find(selector)?.textContent?.trim() ?? null;
+  const find = (selector: string) => root.querySelector<HTMLElement>(selector);
+  const text = (selector: string) => find(selector)?.textContent?.trim() ?? null;
+  const buttons = () => Array.from(root.querySelectorAll<HTMLElement>('footer ion-button'));
+  const actions = () => buttons().map(button => button.textContent?.trim());
 
-  const stepStates = (): (string | null)[] =>
-    Array.from(root.querySelectorAll('.exam-progress-step') as NodeListOf<HTMLElement>).map(step =>
-      step.getAttribute('data-state')
-    );
+  function click(label: string) {
+    const action = buttons().find(button => button.textContent?.trim() === label);
+    if (!action) {
+      throw new Error(`No se encontró el botón «${label}»`);
+    }
+    action.click();
+    fixture.detectChanges();
+  }
+
+  function tick(milliseconds: number) {
+    vi.advanceTimersByTime(milliseconds);
+    fixture.detectChanges();
+  }
+
+  function completeStance() {
+    click('Start');
+    tick(10_000);
+    expect(text('[role="timer"]')).toBe('10.0 s');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    click('Next');
+  }
 
   beforeEach(() => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn(() => ({
-        matches: false,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn()
-      }))
-    );
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(BUILD_INFO) }))
-    );
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })));
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false })));
     stubLocalStorage();
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideZonelessChangeDetection()]
     });
-    TestBed.overrideComponent(AppHeaderComponent, {
-      set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
-    });
-    TestBed.overrideComponent(SideBySideComponent, {
-      set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
-    });
+    for (const component of [AppHeaderComponent, BalanceMeasurementComponent]) {
+      TestBed.overrideComponent(component, {
+        set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+      });
+    }
     TestBed.overrideComponent(BalanceTestPage, {
       set: {
-        imports: [AppHeaderComponent, SideBySideComponent],
+        imports: [AppHeaderComponent, SideBySideComponent, SemiTandemComponent, TandemComponent],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
       }
     });
 
+    language = TestBed.inject(LanguageService);
+    language.setLanguage('en');
+    results = TestBed.inject(ResultsService);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(BalanceTestPage);
     fixture.detectChanges();
-
-    page = fixture.componentInstance;
-    language = TestBed.inject(LanguageService);
     root = fixture.nativeElement as HTMLElement;
   });
 
   afterEach(() => {
+    fixture.destroy();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
-  it('marca el balance como la prueba en curso en el indicador de progreso', () => {
-    expect(stepStates()).toEqual(['current', 'pending', 'pending']);
-    expect(text('.exam-progress-step[data-state="current"] .exam-progress-name')).toBe(
-      language.strings().common.balance
-    );
+  it('conserva el encabezado y el progreso localizado, no interactivo y antes de la medición', () => {
+    const progress = find('app-header nav[aria-label="Exam progress"]');
+    const steps = Array.from(progress?.querySelectorAll('li') ?? []);
+    expect(steps.map(step => step.getAttribute('data-state'))).toEqual(['current', 'pending', 'pending']);
+    expect(steps.map(step => step.querySelector('.exam-progress-name')?.textContent)).toEqual([
+      'Balance', 'Speed', 'Chair Stand'
+    ]);
+    expect(steps[0].getAttribute('aria-current')).toBe('step');
+    expect(progress?.querySelector('button, ion-button, a, [tabindex]')).toBeNull();
+    expect(root.firstElementChild?.tagName).toBe('APP-HEADER');
   });
 
-  it('dice en una sola línea en qué postura va', () => {
-    expect(text('.stance-progress')).toBe('Stance 1 of 3');
-
-    page.goToSemiTandem(1);
+  it.each([
+    [1, 'Pies juntos', 'side-by-side', 'Coloca los pies juntos, uno al lado del otro.'],
+    [2, 'Semi-tándem', 'semi-tandem', 'Coloca el talón de un pie junto al dedo gordo del otro.'],
+    [3, 'Tándem', 'tandem', 'Coloca un pie delante del otro, con el talón tocando la punta.']
+  ] as const)('muestra la postura %i en un lienzo sin tarjetas con reloj y acciones accesibles', (number, title, art, hint) => {
+    for (let previous = 1; previous < number; previous++) {
+      completeStance();
+    }
+    language.setLanguage('es');
     fixture.detectChanges();
 
-    expect(text('.stance-progress')).toBe('Stance 2 of 3');
+    expect(find('ion-content ion-card, ion-content ion-progress-bar')).toBeNull();
+    expect(text('main .stance-progress')).toBe(`Postura ${number} de 3`);
+    expect(text('main h2')).toBe(title);
+    expect(find('main .balance-stance-image[aria-hidden="true"]')?.getAttribute('style')).toContain(`assets/balance/${art}.svg`);
+    expect(text('main [role="timer"][aria-live="off"]')).toBe('0.0 s');
+    expect(text('main .timer-target')).toBe('Objetivo: 10 s');
+    expect(text('main [role="status"]')).toBe(hint);
+    expect(actions()).toEqual(['Iniciar', 'No puede realizarlo']);
+    expect(buttons()[0].getAttribute('color')).toBe('primary');
+    expect(buttons()[1].getAttribute('fill')).toBe('outline');
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('pone el objetivo de la postura junto al cronómetro del paso montado', () => {
-    const strings = language.strings();
+  it('actualiza el reloj y la ayuda sin anunciar cada décima; descarta la parada accidental', () => {
+    expect(text('[role="status"]')).toBe('Place the feet together, side by side.');
+    click('Start');
+    tick(600);
+    expect(text('[role="timer"]')).toBe('0.6 s');
+    expect(text('[role="status"]')).toBe('Stop the timer if the patient loses the stance.');
+    expect(actions()).toEqual(['Stop']);
+    expect(buttons()[0].getAttribute('color')).toBe('primary');
 
-    expect(find('.timer-card-content .timer-number')).not.toBeNull();
-    expect(text('.timer-card-content .timer-target')).toBe(
-      `${strings.common.target} ${strings.balanceTest.targetValue}`
-    );
+    click('Stop');
+    expect(text('[role="timer"]')).toBe('0.0 s');
+    expect(text('[role="status"]')).toBe('Place the feet together, side by side.');
+    expect(actions()).toEqual(['Start', 'Unable to perform']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('muestra una sola acción primaria y un solo escape secundario en el paso montado', () => {
-    const buttons = Array.from(
-      root.querySelectorAll('app-side-by-side ion-button') as NodeListOf<HTMLElement>
-    );
-    const secondary = buttons.filter(button => button.getAttribute('fill') === 'outline');
-    const primary = buttons.filter(button => button.getAttribute('fill') !== 'outline');
+  it.each([
+    { number: 1, sideBySide: 0, semiTandem: 0 },
+    { number: 2, sideBySide: 1, semiTandem: 0 },
+    { number: 3, sideBySide: 1, semiTandem: 1 }
+  ])('en la postura $number permite reiniciar un intento no realizado sin guardarlo', ({ number, sideBySide, semiTandem }) => {
+    for (let previous = 1; previous < number; previous++) {
+      completeStance();
+    }
 
-    expect(primary.length).toBe(1);
-    expect(secondary.length).toBe(1);
-    expect(primary[0].textContent?.trim()).toBe(language.strings().common.start);
-    expect(secondary[0].textContent?.trim()).toBe(language.strings().common.unableToPerform);
+    click('Unable to perform');
+    expect(text('[role="timer"]')).toBe('—');
+    expect(text('[role="status"]')).toBe('Recorded as unable to perform · 0 points');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Reset');
+    expect(text('[role="timer"]')).toBe('0.0 s');
+    expect(actions()).toEqual(['Start', 'Unable to perform']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Unable to perform');
+    click('Next');
+    expect(results.balance()).toEqual({ sideBySide, semiTandem, tandem: 0 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
+      queryParams: {
+        sideBySideScore: sideBySide,
+        semiTandemScore: semiTandem,
+        tandemScore: 0,
+        balanceScore: sideBySide + semiTandem
+      }
+    });
+  });
+
+  it('conserva el cierre automático a 10 s y guarda el puntaje anterior del tándem al avanzar', () => {
+    completeStance();
+    completeStance();
+    click('Start');
+    tick(3_000);
+    click('Stop');
+    expect(text('[role="timer"]')).toBe('3.0 s');
+    expect(text('[role="status"]')).toBe('Stance recorded.');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Next');
+    expect(results.balance()).toEqual({ sideBySide: 1, semiTandem: 1, tandem: 1 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
+      queryParams: { sideBySideScore: 1, semiTandemScore: 1, tandemScore: 1, balanceScore: 3 }
+    });
   });
 });
 

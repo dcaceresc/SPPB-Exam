@@ -1,45 +1,10 @@
-<ion-card>
-  <ion-card-header>
-    <ion-card-title>{{ language.strings().balanceTest.sideBySide }}</ion-card-title>
-  </ion-card-header>
-
-  <ion-card-content class="timer-card-content">
-    <div class="timer-top">
-      <div
-        class="balance-stance-image"
-        role="img"
-        aria-label="Side-by-side balance stance"
-        style="--balance-stance-mask: url('assets/balance/side-by-side.svg')"
-      ></div>
-
-      <div class="timer-display">
-        <p class="timer-number">{{ seconds() }}<span class="timer-decimal">.{{ displayMilliseconds() }}</span></p>
-        <p class="timer-target">{{ language.strings().common.target }} {{ language.strings().balanceTest.targetValue }}</p>
-      </div>
-    </div>
-
-    <ion-progress-bar [value]="progress()" [color]="running() ? 'success' : 'medium'"></ion-progress-bar>
-  </ion-card-content>
-</ion-card>
-
-<ion-card>
-  <ion-card-content>
-    @if (!completed()) {
-      <ion-button expand="full" [color]="buttonColor()" (click)="toggleTimer()">
-        {{ buttonText() }}
-      </ion-button>
-      <ion-button expand="full" fill="outline" color="medium" (click)="cannotPerform()" [disabled]="running()">
-        {{ language.strings().common.unableToPerform }}
-      </ion-button>
-    }
-
-    @if (completed()) {
-      <ion-button expand="full" color="primary" (click)="goNext()">
-        {{ language.strings().common.next }}
-      </ion-button>
-      <ion-button expand="full" fill="outline" color="medium" (click)="resetCurrentAttempt()">
-        {{ language.strings().common.reset }}
-      </ion-button>
-    }
-  </ion-card-content>
-</ion-card>
+<app-balance-measurement
+  stance="side-by-side"
+  [stanceProgress]="stanceProgress()"
+  [time]="time()"
+  [running]="running()"
+  [completed]="completed()"
+  [unable]="unable()"
+  (primaryAction)="completed() ? goNext() : toggleTimer()"
+  (secondaryAction)="completed() ? resetCurrentAttempt() : cannotPerform()"
+/>

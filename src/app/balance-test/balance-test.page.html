@@ -5,28 +5,36 @@
   (resetRequested)="resetFlow.requestReset()"
 />
 
-<ion-content [fullscreen]="true" class="balance-content">
-
-  <!--
-    La guía dice qué toca ahora en una sola línea. La tabla de puntajes de las tres
-    posturas que había aquí competía con el cronómetro y es justo el contexto de
-    recorridos anteriores que esta dirección oculta a propósito; el detalle completo vive
-    en la pantalla de resultados.
-  -->
-  <p class="stance-progress">{{ stanceProgress() }}</p>
-
-  @if (currentStep() === 'side-by-side') {
-    <app-side-by-side class="test-step" (nextStep)="goToSemiTandem($event)" (skipToSpeedTest)="goToSpeedTest()" />
-  }
-  @if (currentStep() === 'semi-tandem') {
-    <app-semi-tandem class="test-step" (nextStep)="goToTandem($event)" (skipToSpeedTest)="goToSpeedTest()" />
-  }
-  @if (currentStep() === 'tandem') {
-    <app-tandem class="test-step" (result)="saveTandemResult($event)" (skipToSpeedTest)="goToSpeedTest()" />
-  }
-
-  <p class="build-stamp">{{ version() }} · {{ commit() }} · {{ buildDate() }}</p>
-
+<ion-content>
+  <div class="balance-layout">
+    @switch (currentStep()) {
+      @case ('side-by-side') {
+        <app-side-by-side
+          class="test-step"
+          [stanceProgress]="stanceProgress()"
+          (nextStep)="goToSemiTandem($event)"
+          (skipToSpeedTest)="goToSpeedTest()"
+        />
+      }
+      @case ('semi-tandem') {
+        <app-semi-tandem
+          class="test-step"
+          [stanceProgress]="stanceProgress()"
+          (nextStep)="goToTandem($event)"
+          (skipToSpeedTest)="goToSpeedTest()"
+        />
+      }
+      @case ('tandem') {
+        <app-tandem
+          class="test-step"
+          [stanceProgress]="stanceProgress()"
+          (result)="saveTandemResult($event)"
+          (skipToSpeedTest)="goToSpeedTest()"
+        />
+      }
+    }
+    <p class="build-stamp">{{ version() }} · {{ commit() }} · {{ buildDate() }}</p>
+  </div>
 </ion-content>
 
 <!-- Fuera de ion-content: el modal es una capa fija de toda la ventana. -->
