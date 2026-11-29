@@ -38,10 +38,20 @@ export class ThemeService {
     }
 
     try {
-      // En tema oscuro el fondo es oscuro, así que el texto de la barra va claro.
-      void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
+      void StatusBar.setStyle({ style: statusBarStyleFor(dark) }).catch(() => undefined);
     } catch {
       // La barra es un detalle visual: si el plugin falla, el tema sigue funcionando.
     }
   }
+}
+
+/**
+ * Estilo de barra de estado para el tema dado.
+ *
+ * Capacitor nombra los estilos por el color del texto y no por el del fondo:
+ * `Style.Dark` es texto oscuro para fondos claros y `Style.Light` es texto claro
+ * para fondos oscuros, así que el tema oscuro pide `Light`.
+ */
+export function statusBarStyleFor(dark: boolean): Style {
+  return dark ? Style.Light : Style.Dark;
 }
