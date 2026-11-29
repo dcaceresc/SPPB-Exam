@@ -20,6 +20,17 @@ During the assessment, the app records test values, calculates section scores, a
 - Language selection (Spanish and English)
 - Light and dark theme support
 
+## Support the project
+
+SPPB Exam is an open-source, general-purpose tool for anyone who needs to administer the SPPB assessment. Using it is free, and supporting it is optional: it changes nothing in the app.
+
+If the app is useful to you, you can help maintain it through:
+
+- [Ko-fi](https://ko-fi.com/TUUSUARIO) — the main option.
+- [PayPal](https://paypal.me/TUUSUARIO) — the alternative.
+
+Both addresses are provisional: they still carry the `TUUSUARIO` placeholder and must be replaced with the real ones before publishing a release. They live in a single constant in `src/app/support-links.ts`, so the change is one line per link.
+
 ## Privacy notes
 
 Based on the current implementation:
