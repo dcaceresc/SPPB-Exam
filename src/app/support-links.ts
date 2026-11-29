@@ -18,9 +18,10 @@ export const SUPPORT_LINKS = {
    * «PayPal.me» dentro de la configuración de la cuenta; el nombre de usuario que se
    * elija forma la dirección `https://paypal.me/<usuario>`. No existe un enlace
    * genérico que funcione sin cuenta: inventarlo llevaría a quien apoya a una página
-   * de error, así que este valor queda marcado hasta tener el real.
+   * de error, y un marcador como `paypal.me/TUUSUARIO` podría pertenecer a un
+   * desconocido y enviarle el dinero. Mientras esté vacío, el botón no se muestra.
    */
-  paypal: 'https://paypal.me/TUUSUARIO'
+  paypal: ''
 } as const;
 
 /**

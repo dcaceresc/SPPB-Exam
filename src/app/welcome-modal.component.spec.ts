@@ -253,24 +253,30 @@ describe('WelcomeModalComponent', () => {
     expect(componentStyles()).toMatch(/:focus-visible[^{]*\{[^}]*outline:\s*3px solid/);
   });
 
-  it('abre Ko-fi y PayPal en el navegador del sistema, sin vista embebida', () => {
+  it('abre Ko-fi en el navegador del sistema, sin vista embebida', () => {
     buttonLabelled(STRINGS.supportKoFi).click();
 
     expect(window.open).toHaveBeenNthCalledWith(1, SUPPORT_LINKS.koFi, '_system');
-
-    buttonLabelled(STRINGS.supportPaypal).click();
-
-    expect(window.open).toHaveBeenNthCalledWith(2, SUPPORT_LINKS.paypal, '_system');
     expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
+  });
+
+  it('no ofrece PayPal mientras no haya una dirección real configurada', () => {
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('.welcome-support-actions button')
+    ).map((element) => element.getAttribute('aria-label'));
+
+    expect(SUPPORT_LINKS.paypal).toBe('');
+    expect(labels).toContain(STRINGS.supportKoFi);
+    expect(labels).not.toContain(STRINGS.supportPaypal);
   });
 
   it('usa «_blank» como respaldo cuando «_system» no abre nada', () => {
     vi.mocked(window.open).mockReturnValue(null);
 
-    buttonLabelled(STRINGS.supportPaypal).click();
+    buttonLabelled(STRINGS.supportKoFi).click();
 
-    expect(window.open).toHaveBeenNthCalledWith(1, SUPPORT_LINKS.paypal, '_system');
-    expect(window.open).toHaveBeenNthCalledWith(2, SUPPORT_LINKS.paypal, '_blank');
+    expect(window.open).toHaveBeenNthCalledWith(1, SUPPORT_LINKS.koFi, '_system');
+    expect(window.open).toHaveBeenNthCalledWith(2, SUPPORT_LINKS.koFi, '_blank');
   });
 
   it('pide no volver a mostrarlo cuando la casilla está marcada y se pulsa cerrar', () => {

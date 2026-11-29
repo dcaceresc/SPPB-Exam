@@ -73,14 +73,16 @@ export interface WelcomeClosedEvent {
             >
               {{ strings().supportKoFi }}
             </button>
-            <button
-              type="button"
-              class="welcome-button"
-              [attr.aria-label]="strings().supportPaypal"
-              (click)="openSupport(supportLinks.paypal)"
-            >
-              {{ strings().supportPaypal }}
-            </button>
+            @if (supportLinks.paypal) {
+              <button
+                type="button"
+                class="welcome-button"
+                [attr.aria-label]="strings().supportPaypal"
+                (click)="openSupport(supportLinks.paypal)"
+              >
+                {{ strings().supportPaypal }}
+              </button>
+            }
           </div>
         </div>
 
