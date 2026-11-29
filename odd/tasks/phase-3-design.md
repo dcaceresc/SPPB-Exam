@@ -1,6 +1,6 @@
 # Fase 3 — Diseño: guía paso a paso
 
-Implementar en las cuatro pantallas la dirección elegida **Guía paso a paso**, cuyo artboard de referencia es `design/exam-redesign/02-guia-paso-a-paso.html`. La selección es provisional hasta que el cliente la valide, y las otras dos direcciones se conservan como alternativas para presentar: no son trabajo pendiente, pero tampoco están descartadas.
+Implementar en las cuatro pantallas la dirección **Guía paso a paso**, validada por el cliente, cuyo artboard de referencia es `design/exam-redesign/02-guia-paso-a-paso.html`. Las otras dos direcciones quedaron como registro histórico del proceso de diseño: se conservaron para la presentación al cliente y no se implementan. Las ramas de alternativa se eliminaron porque no llegaron a tener commits propios.
 
 La compensación aceptada: máxima claridad sobre qué hacer ahora, a costa de ocultar el contexto de los recorridos anteriores. Es deliberado y no se corrige.
 
@@ -39,3 +39,5 @@ L2 — Sincronización del sistema de diseño: la aplicación no define tokens p
 L3 — Direcciones: se entregaron tres en `design/exam-redesign/` — consola de instrumento, guía paso a paso y resultado en vivo — con su compensación declarada. La dirección **guía paso a paso** quedó seleccionada para implementar. Las otras dos no se descartan: se conservan como alternativas para presentar al cliente. La selección es provisional hasta que el cliente la valide, y cambiar de dirección cuesta solo la implementación, no el diseño: los tres artboards siguen en el repositorio y en el canvas.
 
 L4 — Sin tokens propios no era posible diferenciar las direcciones por color sin inventar una identidad de marca, que no estaba pedida. Se diferenciaron por estructura y estrategia, que es lo que el sistema permite hoy.
+
+L5 — El cliente validó la dirección **guía paso a paso**, la misma que había elegido el usuario. La selección deja de ser provisional y la fase pasa a implementación. Las ramas de las alternativas (`alt-01`, `alt-03`) se eliminaron: se crearon para mostrar el flujo al cliente y no llegaron a tener commits propios, así que no hubo pérdida. Los artboards 01 y 03 se mantienen en el repositorio como registro de lo evaluado.
