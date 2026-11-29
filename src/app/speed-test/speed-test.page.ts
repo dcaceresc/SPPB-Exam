@@ -1,27 +1,27 @@
 import { Component, OnDestroy, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
+  IonContent, IonButton, IonIcon,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
   IonList, IonItem, IonLabel
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { walk, refresh, moon, sunny } from 'ionicons/icons';
-import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { walk } from 'ionicons/icons';
+import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
-import { ThemeService } from '../theme.service';
 
 @Component({
   selector: 'app-speed-test',
   templateUrl: './speed-test.page.html',
   styleUrls: ['./speed-test.page.scss'],
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
+    IonContent, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
-    LanguageSelectorComponent,
+    AppHeaderComponent,
     ResetConfirmationComponent
   ]
 })
@@ -32,7 +32,9 @@ export class SpeedTestPage implements OnDestroy {
   unableToPerform = signal(false);
   currentTrail = signal<1 | 2>(1);
   secondTrailCompleted = signal(false);
-  resetConfirmationVisible = signal(false);
+
+  /** Estado de la confirmación del reinicio, compartido con el resto de pantallas. */
+  readonly resetFlow = new ResetFlow(() => this.reset());
 
   trail1Score = signal<number | null>(null);
   trail2Score = signal<number | null>(null);
@@ -59,10 +61,9 @@ export class SpeedTestPage implements OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private sessionResults: ResultsService,
-    public theme: ThemeService,
     public language: LanguageService
   ) {
-    addIcons({ walk, refresh, moon, sunny });
+    addIcons({ walk });
 
     this.route.queryParamMap.subscribe(params => {
       this.resetSpeedState();
@@ -198,25 +199,9 @@ export class SpeedTestPage implements OnDestroy {
   }
 
   /**
-   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
-   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
-   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
+   * Borra la sesión y vuelve al inicio. Lo llama la confirmación del reinicio
+   * (ver `ResetFlow`), nunca un botón por sí mismo.
    */
-  requestReset(): void {
-    this.resetConfirmationVisible.set(true);
-  }
-
-  /** Cancelar cierra la confirmación y no toca ningún resultado. */
-  cancelReset(): void {
-    this.resetConfirmationVisible.set(false);
-  }
-
-  /** Sólo la confirmación explícita borra la sesión. */
-  confirmReset(): void {
-    this.resetConfirmationVisible.set(false);
-    this.reset();
-  }
-
   reset() {
     clearInterval(this.intervalId);
     this.time.set(0);

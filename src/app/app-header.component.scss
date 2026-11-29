@@ -1,0 +1,12 @@
+/*
+ * Botones de icono del encabezado. El área táctil tiene que llegar a 48 dp: el icono mide
+ * 24 px y sin un mínimo explícito el objetivo queda por debajo del tamaño que un dedo
+ * acierta sin apuntar. Se fija en `min-width`/`min-height` del propio botón, que es el
+ * elemento que recibe el toque, y no en el icono.
+ */
+.header-icon-button {
+  min-width: 48px;
+  min-height: 48px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+}

@@ -1,19 +1,8 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-    </ion-buttons>
-    <ion-title>SPPB Exam</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="theme.toggle()">
-        <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
-      </ion-button>
-      <app-language-selector></app-language-selector>
-      <ion-button (click)="requestReset()" [disabled]="running()">
-        <ion-icon slot="icon-only" name="refresh"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-header
+  [title]="language.strings().speedTest.title"
+  [resetEnabled]="!running()"
+  (resetRequested)="resetFlow.requestReset()"
+/>
 
 <ion-content [fullscreen]="true" class="speed-content">
 
@@ -25,19 +14,19 @@
       <ion-list lines="full">
         <ion-item [color]="currentTrail() === 1 ? 'primary' : ''">
           <ion-label>1. {{ language.strings().speedTest.trail1 }}</ion-label>
-          <span slot="end">{{ trail1Score() ?? '—' }} / 4</span>
+          <span slot="end">{{ language.fraction(trail1Score(), 4) }}</span>
         </ion-item>
         <ion-item [color]="currentTrail() === 2 ? 'primary' : ''">
           <ion-label>2. {{ language.strings().speedTest.trail2 }}</ion-label>
-          <span slot="end">{{ trail2Score() ?? '—' }} / 4</span>
+          <span slot="end">{{ language.fraction(trail2Score(), 4) }}</span>
         </ion-item>
         <ion-item>
           <ion-label><strong>{{ language.strings().common.sectionScore }}</strong></ion-label>
-          <span slot="end"><strong>{{ speedSectionScore() }} / 4</strong></span>
+          <span slot="end"><strong>{{ language.fraction(speedSectionScore(), 4) }}</strong></span>
         </ion-item>
         <ion-item>
           <ion-label><strong>{{ language.strings().common.totalScore }}</strong></ion-label>
-          <span slot="end"><strong>{{ totalScore() }} / 8</strong></span>
+          <span slot="end"><strong>{{ language.fraction(totalScore(), 8) }}</strong></span>
         </ion-item>
       </ion-list>
     </ion-card-content>
@@ -91,10 +80,10 @@
 </ion-content>
 
 <!-- Fuera de ion-content: el modal es una capa fija de toda la ventana. -->
-@if (resetConfirmationVisible()) {
+@if (resetFlow.confirmationVisible()) {
   <app-reset-confirmation
     [strings]="language.strings().common"
-    (cancelled)="cancelReset()"
-    (confirmed)="confirmReset()"
+    (cancelled)="resetFlow.cancelReset()"
+    (confirmed)="resetFlow.confirmReset()"
   />
 }

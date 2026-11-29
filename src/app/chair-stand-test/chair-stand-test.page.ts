@@ -1,11 +1,7 @@
 import { Component, OnDestroy, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
   IonContent,
-  IonButtons,
   IonButton,
   IonIcon,
   IonCard,
@@ -18,23 +14,19 @@ import {
   IonLabel
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { refresh, body, moon, sunny } from 'ionicons/icons';
-import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
+import { body } from 'ionicons/icons';
+import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
-import { ThemeService } from '../theme.service';
 
 @Component({
   selector: 'app-chair-stand-test',
   templateUrl: './chair-stand-test.page.html',
   styleUrls: ['./chair-stand-test.page.scss'],
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
-    IonButtons,
     IonButton,
     IonIcon,
     IonCard,
@@ -45,7 +37,7 @@ import { ThemeService } from '../theme.service';
     IonList,
     IonItem,
     IonLabel,
-    LanguageSelectorComponent,
+    AppHeaderComponent,
     ResetConfirmationComponent
   ]
 })
@@ -54,7 +46,9 @@ export class ChairStandTestPage implements OnDestroy {
   running = signal(false);
   finished = signal(false);
   unableToPerform = signal(false);
-  resetConfirmationVisible = signal(false);
+
+  /** Estado de la confirmación del reinicio, compartido con el resto de pantallas. */
+  readonly resetFlow = new ResetFlow(() => this.reset());
 
   sideBySideScore = signal(0);
   semiTandemScore = signal(0);
@@ -74,10 +68,9 @@ export class ChairStandTestPage implements OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private sessionResults: ResultsService,
-    public theme: ThemeService,
     public language: LanguageService
   ) {
-    addIcons({ refresh, body, moon, sunny });
+    addIcons({ body });
 
     this.route.queryParamMap.subscribe(params => {
       this.resetInternalState();
@@ -210,25 +203,9 @@ export class ChairStandTestPage implements OnDestroy {
   }
 
   /**
-   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
-   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
-   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
+   * Borra la sesión y vuelve al inicio. Lo llama la confirmación del reinicio
+   * (ver `ResetFlow`), nunca un botón por sí mismo.
    */
-  requestReset(): void {
-    this.resetConfirmationVisible.set(true);
-  }
-
-  /** Cancelar cierra la confirmación y no toca ningún resultado. */
-  cancelReset(): void {
-    this.resetConfirmationVisible.set(false);
-  }
-
-  /** Sólo la confirmación explícita borra la sesión. */
-  confirmReset(): void {
-    this.resetConfirmationVisible.set(false);
-    this.reset();
-  }
-
   reset() {
     this.resetInternalState();
 

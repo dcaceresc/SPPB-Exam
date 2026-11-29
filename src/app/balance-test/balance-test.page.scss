@@ -1,7 +1,7 @@
 .balance-content {
   --padding-start: 12px;
   --padding-end: 12px;
-  --padding-bottom: 16px;
+  --padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
 .summary-card {
@@ -17,7 +17,7 @@
 }
 
 .summary-card ion-item {
-  --min-height: 40px;
+  --min-height: 48px;
   font-size: 0.93rem;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .build-stamp {
-  margin: 10px 0 calc(4px + env(safe-area-inset-bottom));
+  margin: 10px 0 4px;
   font-size: 0.7rem;
   line-height: 1.2;
   text-align: center;

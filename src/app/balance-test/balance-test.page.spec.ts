@@ -1,36 +1,42 @@
 /**
- * El setup global (`src/test-setup.ts`) sólo sustituye `IonApp` e `IonRouterOutlet`,
- * pero la página y sus componentes hijos importan más piezas de Ionic. Este mock,
- * local a esta suite, completa el módulo con componentes vacíos para que el grafo de
- * la página se pueda cargar sin Ionic real. Debe ir antes de los imports para que
- * Vitest lo registre en el mismo orden en que lo ejecuta.
+ * El setup global (`src/test-setup.ts`) sólo sustituye `IonApp` e `IonRouterOutlet`, pero
+ * la página y sus componentes hijos importan más piezas de Ionic. Este mock, local a esta
+ * suite, completa el módulo con componentes vacíos para que el grafo de la página se pueda
+ * cargar sin Ionic real: las plantillas se montan con `CUSTOM_ELEMENTS_SCHEMA` y sin
+ * importaciones, así que los stubs nunca se renderizan.
+ *
+ * Son clases simples y se crean con `vi.hoisted` a propósito: el runner comparte el
+ * registro de módulos entre archivos de prueba (`isolate: false`), así que esta factoría
+ * puede ejecutarse mientras otro archivo todavía se está evaluando, y un `import` o un
+ * `Component` de este archivo sería un binding que puede no estar inicializado («Cannot
+ * access before initialization»).
  */
-vi.mock('@ionic/angular/standalone', async () => {
-  const { Component } = await import('@angular/core');
-  const stub = (selector: string) =>
-    Component({ selector, template: '<ng-content></ng-content>', standalone: true })(class {});
+const ionicStubs = vi.hoisted(() => {
+  const stub = () => class {};
 
   return {
-    IonApp: stub('ion-app'),
-    IonRouterOutlet: stub('ion-router-outlet'),
-    IonHeader: stub('ion-header'),
-    IonToolbar: stub('ion-toolbar'),
-    IonTitle: stub('ion-title'),
-    IonContent: stub('ion-content'),
-    IonButtons: stub('ion-buttons'),
-    IonButton: stub('ion-button'),
-    IonIcon: stub('ion-icon'),
-    IonCard: stub('ion-card'),
-    IonCardContent: stub('ion-card-content'),
-    IonCardHeader: stub('ion-card-header'),
-    IonCardTitle: stub('ion-card-title'),
-    IonList: stub('ion-list'),
-    IonItem: stub('ion-item'),
-    IonLabel: stub('ion-label'),
-    IonPopover: stub('ion-popover'),
-    IonProgressBar: stub('ion-progress-bar')
+    IonApp: stub(),
+    IonRouterOutlet: stub(),
+    IonHeader: stub(),
+    IonToolbar: stub(),
+    IonTitle: stub(),
+    IonContent: stub(),
+    IonButtons: stub(),
+    IonButton: stub(),
+    IonIcon: stub(),
+    IonCard: stub(),
+    IonCardContent: stub(),
+    IonCardHeader: stub(),
+    IonCardTitle: stub(),
+    IonList: stub(),
+    IonItem: stub(),
+    IonLabel: stub(),
+    IonPopover: stub(),
+    IonProgressBar: stub()
   };
 });
+
+vi.mock('@ionic/angular/standalone', () => ionicStubs);
 
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -154,6 +160,10 @@ describe('BalanceTestPage build stamp', () => {
  * modal se muestra al pedir el reinicio, cancelar no toca nada y sólo
  * confirmar borra la sesión.
  *
+ * La confirmación la abre el estado compartido de `ResetFlow`, que las cuatro pantallas
+ * usan con el mismo nombre: la suite entra por `page.resetFlow.requestReset()` y pulsa
+ * los botones reales del modal, como haría el usuario.
+ *
  * A diferencia de la suite del sello, aquí sí se monta el componente de confirmación
  * real (el resto de los componentes de la página siguen como elementos vacíos) para
  * pulsar los mismos botones que el usuario vería.
@@ -223,7 +233,7 @@ describe('BalanceTestPage confirmación del reinicio', () => {
   it('no muestra la confirmación hasta que se pide el reinicio', () => {
     expect(confirmationRoot()).toBeNull();
 
-    page.requestRestart();
+    page.resetFlow.requestReset();
     fixture.detectChanges();
 
     const root = confirmationRoot();
@@ -244,14 +254,14 @@ describe('BalanceTestPage confirmación del reinicio', () => {
     page.goToSemiTandem(1);
     page.goToTandem(1);
     sessionResults.setBalance({ sideBySide: 1, semiTandem: 1, tandem: 2 });
-    const restart = vi.spyOn(page, 'restart');
+    const reset = vi.spyOn(page, 'reset');
 
-    page.requestRestart();
+    page.resetFlow.requestReset();
     fixture.detectChanges();
     confirmationButton(language.strings().common.resetConfirmationCancel).click();
     fixture.detectChanges();
 
-    expect(restart).not.toHaveBeenCalled();
+    expect(reset).not.toHaveBeenCalled();
     expect(confirmationRoot()).toBeNull();
     expect(page.sideBySideScore()).toBe(1);
     expect(page.semiTandemScore()).toBe(1);
@@ -263,7 +273,7 @@ describe('BalanceTestPage confirmación del reinicio', () => {
     page.goToSemiTandem(1);
     sessionResults.setBalance({ sideBySide: 1, semiTandem: 0, tandem: 0 });
 
-    page.requestRestart();
+    page.resetFlow.requestReset();
     fixture.detectChanges();
     confirmationButton(language.strings().common.resetConfirmationConfirm).click();
     fixture.detectChanges();
