@@ -1,16 +1,25 @@
 /**
  * Enlaces de apoyo del proyecto.
  *
- * Los dos valores son **provisionales**: hay que reemplazarlos por las direcciones reales
- * de Ko-fi y de PayPal antes de publicar. Viven en una sola constante para que el cambio
- * sea de dos líneas y no una búsqueda por todo el código.
- *
  * Ko-fi es la opción principal y PayPal la alternativa: quien atiende pacientes no tiene
  * por qué tener cuenta de GitHub, y una cuenta nueva para apoyar es una fricción que se
  * come el gesto.
+ *
+ * Viven en una sola constante para que reemplazarlos sea un cambio de dos líneas y no una
+ * búsqueda por todo el código.
  */
 export const SUPPORT_LINKS = {
-  koFi: 'https://ko-fi.com/TUUSUARIO',
+  koFi: 'https://ko-fi.com/dcacerescdev',
+
+  /**
+   * Pendiente: el enlace de PayPal se obtiene creando un perfil en `paypal.me`.
+   *
+   * En paypal.com, con la sesión iniciada, la dirección de cobro se genera en
+   * «PayPal.me» dentro de la configuración de la cuenta; el nombre de usuario que se
+   * elija forma la dirección `https://paypal.me/<usuario>`. No existe un enlace
+   * genérico que funcione sin cuenta: inventarlo llevaría a quien apoya a una página
+   * de error, así que este valor queda marcado hasta tener el real.
+   */
   paypal: 'https://paypal.me/TUUSUARIO'
 } as const;
 

@@ -26,10 +26,14 @@ SPPB Exam is an open-source, general-purpose tool for anyone who needs to admini
 
 If the app is useful to you, you can help maintain it through:
 
-- [Ko-fi](https://ko-fi.com/TUUSUARIO) — the main option.
+- [Ko-fi](https://ko-fi.com/dcacerescdev) — the main option.
 - [PayPal](https://paypal.me/TUUSUARIO) — the alternative.
 
-Both addresses are provisional: they still carry the `TUUSUARIO` placeholder and must be replaced with the real ones before publishing a release. They live in a single constant in `src/app/support-links.ts`, so the change is one line per link.
+PayPal is still provisional: the address comes from a `paypal.me` profile created in the PayPal account settings, and until it exists the placeholder must stay. Both live in a single constant in `src/app/support-links.ts`, so the change is one line per link.
+
+## License
+
+Released under the [MIT License](LICENSE). You may use, modify and redistribute it, including commercially, as long as the copyright notice and this permission notice are kept.
 
 ## Privacy notes
 
