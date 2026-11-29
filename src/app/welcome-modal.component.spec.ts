@@ -187,14 +187,14 @@ describe('WelcomeModalComponent', () => {
       `P:${STRINGS.privacy}`,
       `P:${STRINGS.supportOptional}`,
       STRINGS.supportKoFi,
-      STRINGS.supportPaypal,
       `input:${STRINGS.dontShowAgain}`,
       STRINGS.close
     ]);
   });
 
   it('usa botones HTML reales y una casilla real, sin componentes de superposición', () => {
-    expect(buttons()).toHaveLength(3);
+    // Ko-fi y cerrar: PayPal sólo aparece cuando hay una dirección real configurada.
+    expect(buttons()).toHaveLength(2);
 
     for (const button of buttons()) {
       expect(button.tagName).toBe('BUTTON');
@@ -262,7 +262,9 @@ describe('WelcomeModalComponent', () => {
 
   it('no ofrece PayPal mientras no haya una dirección real configurada', () => {
     const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.welcome-support-actions button')
+      fixture.nativeElement.querySelectorAll(
+        '.welcome-support-actions button'
+      ) as HTMLElement[]
     ).map((element) => element.getAttribute('aria-label'));
 
     expect(SUPPORT_LINKS.paypal).toBe('');
