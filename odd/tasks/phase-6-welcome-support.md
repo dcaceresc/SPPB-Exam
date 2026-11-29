@@ -43,3 +43,9 @@ L3 — Decisión de presentación: **un solo modal**, con el aviso de intención
 L4 — La fase de seguridad se descarta con evidencia, no por cansancio: cero `ion-input` en toda la aplicación, cero secretos versionados, `android/keystore.properties` ignorado por `android/.gitignore:57`, los resultados viven en memoria en `ResultsService` mediante `signal` y en disco solo hay dos claves, idioma y tema. Lo único pendiente es el permiso `INTERNET`, heredado de la plantilla de Capacitor, que necesita compilación y dispositivo para retirarse con garantías.
 
 L5 — Pendiente de dato exacto: las direcciones reales de Ko-fi y PayPal. Se implementa con una constante única y marcada, para que reemplazarlas sea un cambio de dos líneas y no una búsqueda por todo el código.
+
+L6 — El presupuesto de bundle que la fase 5 ajustó se disparó con este cambio: 596,09 kB contra el aviso en 590 kB. Se subió a 600 kB de aviso y 635 kB de error, conservando el margen relativo. La guarda hizo su trabajo: avisó de un crecimiento real en lugar de dejarlo pasar.
+
+L7 — Dos cabos sueltos que la fase no puede cerrar sola y quedan declarados: (a) las direcciones reales de Ko-fi y PayPal, hoy con el marcador `TUUSUARIO`; (b) el repositorio no tiene archivo `LICENSE`, así que la frase «de código abierto» del aviso es la intención del autor y no todavía un hecho legal. Hasta que exista una licencia, el código es visible pero sin permiso explícito de reutilización.
+
+L8 — El README está íntegramente en inglés, así que la sección de apoyo se escribió en inglés para no partir el archivo en dos idiomas. La versión en español quedó preparada en el reporte del worker por si se prefiere lo contrario.
