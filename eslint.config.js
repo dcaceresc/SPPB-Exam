@@ -13,6 +13,9 @@ module.exports = tseslint.config(
       ...angular.configs.tsRecommended,
     ],
     processor: angular.processInlineTemplates,
+    plugins: {
+      '@typescript-eslint': tseslint.plugin,
+    },
     languageOptions: {
       parserOptions: {
         project: ['tsconfig.json'],
@@ -44,7 +47,8 @@ module.exports = tseslint.config(
       ],
       '@angular-eslint/prefer-inject': 'off',
       '@angular-eslint/prefer-on-push-component-change-detection': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': 'error',
       'no-undef': 'off',
       'no-unused-vars': 'off',
     },

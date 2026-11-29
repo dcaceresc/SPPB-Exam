@@ -46,7 +46,7 @@ export class ChairStandTestPage implements OnDestroy {
   private readonly routeSpeedScore = signal<number | null>(null);
   private readonly routeTrialScore = signal<number | null>(null);
   private readonly routeSubtotal = signal<number | null>(null);
-  private intervalId: any;
+  private intervalId: ReturnType<typeof setInterval> | undefined;
   private startTime = 0;
 
   constructor(

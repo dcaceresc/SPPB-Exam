@@ -20,7 +20,7 @@ export class TandemComponent implements OnDestroy {
   @Output() result = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
 
-  private intervalId: any;
+  private intervalId: ReturnType<typeof setInterval> | undefined;
 
   toggleTimer() {
     if (this.running()) {

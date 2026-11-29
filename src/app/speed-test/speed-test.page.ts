@@ -47,7 +47,7 @@ export class SpeedTestPage implements OnDestroy {
   tandemScore = signal(0);
   balanceScore = signal(0);
 
-  private intervalId: any;
+  private intervalId: ReturnType<typeof setInterval> | undefined;
   private startTime = 0;
 
   constructor(
