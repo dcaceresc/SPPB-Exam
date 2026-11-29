@@ -3,7 +3,8 @@
 .measurement-content {
   --padding-start: 16px;
   --padding-end: 16px;
-  --padding-bottom: max(24px, var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+  /* `--ion-safe-area-bottom` ya resuelve `env(safe-area-inset-bottom)` en Ionic. */
+  --padding-bottom: max(24px, var(--ion-safe-area-bottom, 0px));
 }
 
 .measurement-layout {
@@ -55,12 +56,20 @@
 
 .timer-unit {
   color: var(--ion-color-medium);
-  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-size: 1.5rem;
 }
 
+/*
+ * La ayuda y la línea de contexto no comparten un hueco único: el artboard deja 16 px entre
+ * el cronómetro y la ayuda, y 2 px entre la ayuda y la línea de contexto. El contenedor ya
+ * aporta 8 px de separación (`gap`), así que el margen suma el resto sin tocar el gap de las
+ * demás pantallas.
+ */
 .timer-hint {
-  max-inline-size: 30ch;
+  max-inline-size: 26ch;
+  margin-block: 8px 2px;
   font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .actions {
@@ -74,7 +83,7 @@
   white-space: normal;
   text-transform: none;
   letter-spacing: normal;
-  --border-radius: 12px;
+  --border-radius: var(--app-control-radius);
   --padding-top: 8px;
   --padding-bottom: 8px;
 }
@@ -91,4 +100,18 @@
 
 .secondary-action {
   min-height: 48px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+/*
+ * Ionic pinta el contorno de un `fill="outline"` con `--ion-color-base` desde su propio
+ * shadow (`:host(.button-outline.ion-color) .button-native`), y `.ion-color-medium` fija esa
+ * base con `!important` en la hoja global, así que ninguna custom property del light DOM
+ * alcanza el borde. `::part(native)` sí: un estilo externo al shadow gana sobre el interno,
+ * y es el mecanismo que Ionic documenta para dar color propio a un botón.
+ */
+.secondary-action::part(native) {
+  border: 1px solid var(--app-hairline);
+  color: var(--ion-color-dark);
 }

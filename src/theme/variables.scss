@@ -1,2 +1,18 @@
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
+
+/*
+ * Valores propios que el artboard usa y la paleta de Ionic no tiene. Se declaran una sola
+ * vez aquí para que las hojas de pantalla no repitan literales y para que `design/system.md`
+ * y el código digan lo mismo. No son una paleta nueva: sólo superficies, radios, sombra y
+ * filetes.
+ */
+:root {
+  /* Filete de 1 px para separar filas, pasos y contornos. */
+  --app-hairline: rgba(0, 0, 0, 0.1);
+  /* Radio de las superficies —tarjetas— y de los controles —botones—. */
+  --app-surface-radius: 16px;
+  --app-control-radius: 12px;
+  /* Sombra en reposo de una tarjeta. */
+  --app-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+}

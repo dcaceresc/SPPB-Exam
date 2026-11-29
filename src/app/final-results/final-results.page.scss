@@ -1,9 +1,23 @@
 @use '../speed-test/measurement-layout';
 
+/* La página de resultado es la única con superficie propia: el resto son consolas. */
+ion-content {
+  --background: var(--ion-color-light);
+}
+
 .empty-title {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 500;
+}
+
+/*
+ * El puntaje no hereda el tamaño del cronómetro —104 px en las consolas—: en el artboard
+ * es una cifra de 72 px con su propia altura de línea. El peso 600 ya lo pone `.timer-number`.
+ */
+.total-score {
+  font-size: 72px;
+  line-height: 1.05;
 }
 
 .total-score small {
@@ -13,9 +27,24 @@
   letter-spacing: 0;
 }
 
+/* El antetítulo del resultado es más pequeño y más espaciado que el de las consolas. */
+.kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+/*
+ * Los puntajes van en una tarjeta: ancho completo, radio de superficie y la sombra en
+ * reposo del sistema. `--ion-card-background` es la superficie de tarjeta que Ionic ya
+ * define por tema; el respaldo mantiene el blanco del artboard en el tema claro.
+ */
 .summary {
-  inline-size: min(100%, 18rem);
+  inline-size: 100%;
   margin: 12px 0 0;
+  padding: 24px 20px;
+  border-radius: var(--app-surface-radius);
+  background: var(--ion-card-background, #fff);
+  box-shadow: var(--app-shadow-card);
   text-align: start;
 }
 
@@ -24,9 +53,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  min-block-size: 48px;
-  border-block-end: 1px solid var(--ion-color-light-shade);
+  min-block-size: 52px;
   font-size: 0.9375rem;
+}
+
+/* El filete separa de la fila anterior, así que la primera no lo lleva. */
+.summary div + div {
+  border-block-start: 1px solid var(--app-hairline);
 }
 
 .summary dd {
@@ -36,7 +69,6 @@
 }
 
 .summary .detail {
-  min-block-size: 32px;
   padding-inline-start: 12px;
   color: var(--ion-color-medium);
   font-size: 0.8125rem;
