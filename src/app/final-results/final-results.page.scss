@@ -38,13 +38,27 @@ ion-content {
  * reposo del sistema. `--ion-card-background` es la superficie de tarjeta que Ionic ya
  * define por tema; el respaldo mantiene el blanco del artboard en el tema claro.
  */
+/*
+ * El título, el total y la lista son tres piezas sobre el mismo tipo de superficie. El total
+ * vivía suelto sobre el fondo gris mientras la lista tenía tarjeta, así que la parte de
+ * arriba parecía pegada. Las dos comparten la misma regla para no repetir los valores.
+ */
+.hero,
 .summary {
   inline-size: 100%;
-  margin: 12px 0 0;
   padding: 24px 20px;
   border-radius: var(--app-surface-radius);
   background: var(--ion-card-background, #fff);
   box-shadow: var(--app-shadow-card);
+  text-align: start;
+}
+
+.hero {
+  margin: 0;
+}
+
+.summary {
+  margin: 12px 0 0;
   text-align: start;
 }
 
