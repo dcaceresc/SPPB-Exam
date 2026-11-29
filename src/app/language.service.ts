@@ -14,6 +14,10 @@ interface Translations {
     languageSelector: string;
     next: string;
     reset: string;
+    resetConfirmationCancel: string;
+    resetConfirmationConfirm: string;
+    resetConfirmationMessage: string;
+    resetConfirmationTitle: string;
     sectionScore: string;
     seconds: string;
     speed: string;
@@ -35,6 +39,7 @@ interface Translations {
     title: string;
     trail1: string;
     trail2: string;
+    unableState: string;
   };
   chairStandTest: {
     scoreLabel: string;
@@ -51,6 +56,9 @@ interface Translations {
   };
   finalResults: {
     bestSpeed: string;
+    emptyMessage: string;
+    emptyStart: string;
+    emptyTitle: string;
     resetTests: string;
     summaryTitle: string;
     title: string;
@@ -70,6 +78,10 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       languageSelector: 'Select language',
       next: 'Next',
       reset: 'Reset',
+      resetConfirmationCancel: 'Cancel',
+      resetConfirmationConfirm: 'Reset',
+      resetConfirmationMessage: 'This clears every result of the current session and cannot be undone.',
+      resetConfirmationTitle: 'Reset the exam?',
       sectionScore: 'Section Score',
       seconds: 'seconds',
       speed: 'Speed',
@@ -90,7 +102,8 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       timerTitlePrefix: '4-Meter Walk · Trail',
       title: 'Speed Test',
       trail1: 'Trail 1',
-      trail2: 'Trail 2'
+      trail2: 'Trail 2',
+      unableState: 'Recorded as unable to perform · 0 points'
     },
     chairStandTest: {
       scoreLabel: 'Chair Stand Score',
@@ -107,6 +120,9 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     },
     finalResults: {
       bestSpeed: 'Best Speed',
+      emptyMessage: 'Complete the three tests to see the SPPB summary.',
+      emptyStart: 'Go to the start',
+      emptyTitle: 'No results yet',
       resetTests: 'Reset Tests',
       summaryTitle: 'SPPB Summary',
       title: 'Final Results',
@@ -119,6 +135,10 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       languageSelector: 'Seleccionar idioma',
       next: 'Siguiente',
       reset: 'Reiniciar',
+      resetConfirmationCancel: 'Cancelar',
+      resetConfirmationConfirm: 'Reiniciar',
+      resetConfirmationMessage: 'Se borran todos los resultados de esta sesión y no se puede deshacer.',
+      resetConfirmationTitle: '¿Reiniciar el examen?',
       sectionScore: 'Puntaje de sección',
       seconds: 'segundos',
       speed: 'Velocidad',
@@ -139,7 +159,8 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       timerTitlePrefix: 'Caminata de 4 metros · Recorrido',
       title: 'Prueba de velocidad',
       trail1: 'Recorrido 1',
-      trail2: 'Recorrido 2'
+      trail2: 'Recorrido 2',
+      unableState: 'Registrado como no puede realizarlo · 0 puntos'
     },
     chairStandTest: {
       scoreLabel: 'Puntaje de levantarse de la silla',
@@ -156,6 +177,9 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     },
     finalResults: {
       bestSpeed: 'Mejor velocidad',
+      emptyMessage: 'Completa las tres pruebas para ver el resumen SPPB.',
+      emptyStart: 'Ir al inicio',
+      emptyTitle: 'Todavía no hay resultados',
       resetTests: 'Reiniciar pruebas',
       summaryTitle: 'Resumen SPPB',
       title: 'Resultados finales',

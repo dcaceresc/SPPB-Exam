@@ -6,7 +6,7 @@
  * Vitest lo registre en el mismo orden en que lo ejecuta.
  */
 vi.mock('@ionic/angular/standalone', async () => {
-  const { Component } = await import('@angular/core');
+  const { Component, Injectable } = await import('@angular/core');
   const stub = (selector: string) =>
     Component({ selector, template: '<ng-content></ng-content>', standalone: true })(class {});
 
@@ -28,7 +28,10 @@ vi.mock('@ionic/angular/standalone', async () => {
     IonItem: stub('ion-item'),
     IonLabel: stub('ion-label'),
     IonPopover: stub('ion-popover'),
-    IonProgressBar: stub('ion-progress-bar')
+    IonProgressBar: stub('ion-progress-bar'),
+    // La página sólo usa el controlador para pedir confirmación al reiniciar; esta
+    // suite no abre diálogos, así que basta un inyectable vacío con el mismo nombre.
+    AlertController: Injectable({ providedIn: 'root' })(class {})
   };
 });
 
@@ -38,6 +41,7 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BalanceTestPage } from './balance-test.page';
+import { sideBySideStopOutcome } from './side-by-side/side-by-side.component';
 
 /** Sello de build que la página debe leer desde `assets/build-info.json`. */
 const BUILD_INFO = {
@@ -139,5 +143,27 @@ describe('BalanceTestPage build stamp', () => {
     const stamp = fixture.nativeElement.querySelector('.build-stamp') as HTMLElement | null;
     expect(stamp).not.toBeNull();
     expect(stamp?.textContent).toBe('dev · dev · dev');
+  });
+});
+
+/**
+ * Decisión de la prueba de pies juntos, extraída como función pura. Es la regla que
+ * impide que un toque accidental (iniciar y detener en el mismo instante) salte a la
+ * prueba de velocidad y deje semi-tándem y tándem en cero.
+ */
+describe('sideBySideStopOutcome', () => {
+  it('trata como accidental un tiempo detenido por debajo de un segundo', () => {
+    expect(sideBySideStopOutcome(0)).toBe('ignore');
+    expect(sideBySideStopOutcome(999)).toBe('ignore');
+  });
+
+  it('cuenta como «no puede realizarlo» en cuanto alcanza un segundo y todavía no llega a diez', () => {
+    expect(sideBySideStopOutcome(1000)).toBe('unable');
+    expect(sideBySideStopOutcome(9999)).toBe('unable');
+  });
+
+  it('avanza a semi-tándem al llegar a los diez segundos, igual que el temporizador', () => {
+    expect(sideBySideStopOutcome(10000)).toBe('advance');
+    expect(sideBySideStopOutcome(10500)).toBe('advance');
   });
 });

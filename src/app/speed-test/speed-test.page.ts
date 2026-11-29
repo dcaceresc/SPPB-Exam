@@ -3,12 +3,15 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonList, IonItem, IonLabel
+  IonList, IonItem, IonLabel,
+  AlertController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { walk, refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { confirmReset } from '../reset-confirmation';
+import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -54,6 +57,8 @@ export class SpeedTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private alertController: AlertController,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
@@ -168,6 +173,14 @@ export class SpeedTestPage implements OnDestroy {
   }
 
   goToChairStandTest() {
+    this.sessionResults.setSpeed({
+      bestMetersPerSecond: Math.max(this.trail1MetersPerSecond() ?? 0, this.trail2MetersPerSecond() ?? 0),
+      trail1TimeMs: this.trail1TimeMs() ?? 0,
+      trail2TimeMs: this.trail2TimeMs() ?? 0,
+      trail1Score: this.trail1Score() ?? 0,
+      trail2Score: this.trail2Score() ?? 0
+    });
+
     this.router.navigate(['/chair-stand-test'], {
       queryParams: {
         sideBySideScore: this.sideBySideScore(),
@@ -182,6 +195,21 @@ export class SpeedTestPage implements OnDestroy {
         totalScore: this.totalScore()
       }
     });
+  }
+
+  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
+  async requestReset(): Promise<void> {
+    const strings = this.language.strings().common;
+    const confirmed = await confirmReset(this.alertController, {
+      title: strings.resetConfirmationTitle,
+      message: strings.resetConfirmationMessage,
+      cancel: strings.resetConfirmationCancel,
+      confirm: strings.resetConfirmationConfirm
+    });
+
+    if (confirmed) {
+      this.reset();
+    }
   }
 
   reset() {
@@ -201,6 +229,8 @@ export class SpeedTestPage implements OnDestroy {
     this.semiTandemScore.set(0);
     this.tandemScore.set(0);
     this.balanceScore.set(0);
+
+    this.sessionResults.clear();
 
     this.router.navigate(['/'], {
       queryParams: { restart: 1 }

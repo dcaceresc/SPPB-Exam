@@ -8,7 +8,7 @@
         <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
       </ion-button>
       <app-language-selector></app-language-selector>
-      <ion-button (click)="reset()" [disabled]="running()">
+      <ion-button (click)="requestReset()" [disabled]="running()">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -56,6 +56,14 @@
       </div>
     </ion-card-content>
   </ion-card>
+
+  @if (unableToPerform()) {
+    <ion-card class="result-card">
+      <ion-card-content class="result-content">
+        <p class="score-label">{{ language.strings().speedTest.unableState }}</p>
+      </ion-card-content>
+    </ion-card>
+  }
 
   <ion-card>
     <ion-card-content>

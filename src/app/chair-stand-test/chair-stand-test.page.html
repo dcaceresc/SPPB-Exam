@@ -7,7 +7,7 @@
         <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
       </ion-button>
       <app-language-selector></app-language-selector>
-      <ion-button (click)="reset()" [disabled]="running()">
+      <ion-button (click)="requestReset()" [disabled]="running()">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>

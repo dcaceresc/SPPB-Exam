@@ -15,12 +15,15 @@ import {
   IonBadge,
   IonList,
   IonItem,
-  IonLabel
+  IonLabel,
+  AlertController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, body, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { confirmReset } from '../reset-confirmation';
+import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -69,6 +72,8 @@ export class ChairStandTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private alertController: AlertController,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
@@ -184,6 +189,12 @@ export class ChairStandTestPage implements OnDestroy {
   }
 
   goToFinalResults(chairStandScore: number) {
+    this.sessionResults.setChairStand({
+      timeMs: this.time(),
+      score: chairStandScore,
+      unableToPerform: this.unableToPerform()
+    });
+
     this.router.navigate(['/final-results'], {
       queryParams: {
         sideBySideScore: this.sideBySideScore(),
@@ -196,6 +207,21 @@ export class ChairStandTestPage implements OnDestroy {
         chairStandScore
       }
     });
+  }
+
+  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
+  async requestReset(): Promise<void> {
+    const strings = this.language.strings().common;
+    const confirmed = await confirmReset(this.alertController, {
+      title: strings.resetConfirmationTitle,
+      message: strings.resetConfirmationMessage,
+      cancel: strings.resetConfirmationCancel,
+      confirm: strings.resetConfirmationConfirm
+    });
+
+    if (confirmed) {
+      this.reset();
+    }
   }
 
   reset() {
@@ -211,6 +237,8 @@ export class ChairStandTestPage implements OnDestroy {
     this.balanceScore.set(0);
     this.speedScore.set(0);
     this.previousTotalScore.set(0);
+
+    this.sessionResults.clear();
 
     this.router.navigate(['/'], {
       queryParams: { restart: 1 }

@@ -1,5 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -14,12 +14,15 @@ import {
   IonCardContent,
   IonList,
   IonItem,
-  IonLabel
+  IonLabel,
+  AlertController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { confirmReset } from '../reset-confirmation';
+import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -45,73 +48,60 @@ import { ThemeService } from '../theme.service';
   ]
 })
 export class FinalResultsPage {
-  sideBySideScore = signal(0);
-  semiTandemScore = signal(0);
-  tandemScore = signal(0);
-  trail1Score = signal(0);
-  trail2Score = signal(0);
-  trail1MetersPerSecond = signal(0);
-  trail2MetersPerSecond = signal(0);
-  chairStandScore = signal(0);
+  /**
+   * La pantalla lee la sesión en curso, no la URL: un enlace directo, una recarga o el
+   * cierre del proceso dejan la sesión vacía y la pantalla muestra el estado sin datos
+   * en lugar de un `0 / 12` inventado.
+   */
+  readonly hasData = computed(() => this.sessionResults.hasData());
+  readonly balanceScore = computed(() => this.sessionResults.balanceScore());
+  readonly sideBySideScore = computed(() => this.sessionResults.balance()?.sideBySide ?? null);
+  readonly semiTandemScore = computed(() => this.sessionResults.balance()?.semiTandem ?? null);
+  readonly tandemScore = computed(() => this.sessionResults.balance()?.tandem ?? null);
+  readonly trail1Score = computed(() => this.sessionResults.speed()?.trail1Score ?? null);
+  readonly trail2Score = computed(() => this.sessionResults.speed()?.trail2Score ?? null);
+  readonly bestMetersPerSecond = computed(() => this.sessionResults.speed()?.bestMetersPerSecond ?? null);
+  readonly speedScore = computed(() => this.sessionResults.speedScore());
+  readonly chairStandScore = computed(() => this.sessionResults.chairStandScore());
+  readonly unableToPerform = computed(() => this.sessionResults.unableToPerform());
+  readonly finalTotalScore = computed(() => this.sessionResults.totalScore());
 
   constructor(
     private router: Router,
-    private route: ActivatedRoute,
+    private alertController: AlertController,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
     addIcons({ refresh, moon, sunny });
-
-    this.route.queryParamMap.subscribe(params => {
-      this.sideBySideScore.set(this.parseScore(params.get('sideBySideScore')));
-      this.semiTandemScore.set(this.parseScore(params.get('semiTandemScore')));
-      this.tandemScore.set(this.parseScore(params.get('tandemScore')));
-      this.trail1Score.set(this.parseScore(params.get('trail1Score')));
-      this.trail2Score.set(this.parseScore(params.get('trail2Score')));
-      this.trail1MetersPerSecond.set(this.parseScore(params.get('trail1MetersPerSecond')));
-      this.trail2MetersPerSecond.set(this.parseScore(params.get('trail2MetersPerSecond')));
-      this.chairStandScore.set(this.parseScore(params.get('chairStandScore')));
-    });
   }
 
-  balanceSectionScore = computed(() => {
-    return this.sideBySideScore() + this.semiTandemScore() + this.tandemScore();
-  });
+  /** Salida del estado sin datos: vuelve al inicio sin resultados que conservar. */
+  goToStart() {
+    void this.router.navigate(['/']);
+  }
 
-  speedSectionScore = computed(() => {
-    return Math.max(this.trail1Score(), this.trail2Score());
-  });
+  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
+  async requestReset(): Promise<void> {
+    const strings = this.language.strings().common;
+    const confirmed = await confirmReset(this.alertController, {
+      title: strings.resetConfirmationTitle,
+      message: strings.resetConfirmationMessage,
+      cancel: strings.resetConfirmationCancel,
+      confirm: strings.resetConfirmationConfirm
+    });
 
-  bestMetersPerSecond = computed(() => {
-    const s1 = this.trail1Score();
-    const s2 = this.trail2Score();
-    if (s1 > s2) return this.trail1MetersPerSecond();
-    if (s2 > s1) return this.trail2MetersPerSecond();
-    return Math.max(this.trail1MetersPerSecond(), this.trail2MetersPerSecond());
-  });
-
-  finalTotalScore = computed(() => {
-    return this.balanceSectionScore() + this.speedSectionScore() + this.chairStandScore();
-  });
+    if (confirmed) {
+      this.reset();
+    }
+  }
 
   reset() {
-    this.sideBySideScore.set(0);
-    this.semiTandemScore.set(0);
-    this.tandemScore.set(0);
-    this.trail1Score.set(0);
-    this.trail2Score.set(0);
-    this.trail1MetersPerSecond.set(0);
-    this.trail2MetersPerSecond.set(0);
-    this.chairStandScore.set(0);
+    this.sessionResults.clear();
 
-    this.router.navigate(['/'], {
+    void this.router.navigate(['/'], {
       queryParams: { restart: 1 },
       replaceUrl: true
     });
-  }
-
-  private parseScore(value: string | null): number {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : 0;
   }
 }

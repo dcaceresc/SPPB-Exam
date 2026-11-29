@@ -3,12 +3,15 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonList, IonItem, IonLabel
+  IonList, IonItem, IonLabel,
+  AlertController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { confirmReset } from '../reset-confirmation';
+import { ResultsService } from '../results.service';
 import { SideBySideComponent } from './side-by-side/side-by-side.component';
 import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
 import { TandemComponent } from './tandem/tandem.component';
@@ -91,6 +94,8 @@ export class BalanceTestPage {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private alertController: AlertController,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
@@ -121,6 +126,12 @@ export class BalanceTestPage {
   }
 
   goToSpeedTest() {
+    this.sessionResults.setBalance({
+      sideBySide: this.sideBySideScore() ?? 0,
+      semiTandem: this.semiTandemScore() ?? 0,
+      tandem: this.tandemScore() ?? 0
+    });
+
     this.router.navigate(['/speed-test'], {
       queryParams: {
         sideBySideScore: this.sideBySideScore() ?? 0,
@@ -131,11 +142,27 @@ export class BalanceTestPage {
     });
   }
 
+  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
+  async requestRestart(): Promise<void> {
+    const strings = this.language.strings().common;
+    const confirmed = await confirmReset(this.alertController, {
+      title: strings.resetConfirmationTitle,
+      message: strings.resetConfirmationMessage,
+      cancel: strings.resetConfirmationCancel,
+      confirm: strings.resetConfirmationConfirm
+    });
+
+    if (confirmed) {
+      this.restart();
+    }
+  }
+
   restart() {
     this.currentStep.set('');
     this.sideBySideScore.set(null);
     this.semiTandemScore.set(null);
     this.tandemScore.set(null);
+    this.sessionResults.clear();
 
     setTimeout(() => {
       this.currentStep.set('side-by-side');
