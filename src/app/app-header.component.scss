@@ -45,6 +45,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 1 1 0;
   min-width: 0;
   font-size: 0.8125rem;
   color: var(--ion-color-medium);
@@ -53,7 +54,7 @@
 /* La línea entre pasos separa, no informa: se dibuja fuera del árbol accesible. */
 .exam-progress-step + .exam-progress-step::before {
   content: '';
-  flex: 0 0 16px;
+  flex: 0 0 8px;
   height: 2px;
   margin-right: 2px;
   background: var(--ion-color-light);
