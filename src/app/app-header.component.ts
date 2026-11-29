@@ -101,8 +101,8 @@ export class AppHeaderComponent {
   readonly title = input.required<string>();
 
   /**
-   * Prueba en curso: 1 equilibrio, 2 velocidad, 3 silla. Una pantalla que no es una
-   * prueba —resultados finales— no declara paso y entonces no se muestra el indicador.
+   * 1–3 identify the current test, 0 leaves all tests pending, and 4 marks all complete.
+   * Null hides the progress indicator.
    */
   readonly step = input<number | null>(null);
 

@@ -1,16 +1,6 @@
 import { Component, computed } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  IonContent,
-  IonButton,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardContent,
-  IonList,
-  IonItem,
-  IonLabel
-} from '@ionic/angular/standalone';
+import { IonButton, IonContent } from '@ionic/angular/standalone';
 import { AppHeaderComponent } from '../app-header.component';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
@@ -21,19 +11,7 @@ import { ResultsService } from '../results.service';
   selector: 'app-final-results',
   templateUrl: './final-results.page.html',
   styleUrls: ['./final-results.page.scss'],
-  imports: [
-    IonContent,
-    IonButton,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
-    IonList,
-    IonItem,
-    IonLabel,
-    AppHeaderComponent,
-    ResetConfirmationComponent
-  ]
+  imports: [IonContent, IonButton, AppHeaderComponent, ResetConfirmationComponent]
 })
 export class FinalResultsPage {
   /**
@@ -43,12 +21,7 @@ export class FinalResultsPage {
    */
   readonly hasCompleteResults = computed(() => this.sessionResults.isComplete());
   readonly balanceScore = computed(() => this.sessionResults.balanceScore());
-  readonly sideBySideScore = computed(() => this.sessionResults.balance()?.sideBySide ?? null);
-  readonly semiTandemScore = computed(() => this.sessionResults.balance()?.semiTandem ?? null);
-  readonly tandemScore = computed(() => this.sessionResults.balance()?.tandem ?? null);
-  readonly trail1Score = computed(() => this.sessionResults.speed()?.trail1Score ?? null);
-  readonly trail2Score = computed(() => this.sessionResults.speed()?.trail2Score ?? null);
-  readonly bestMetersPerSecond = computed(() => this.sessionResults.speed()?.bestMetersPerSecond ?? null);
+  readonly speed = computed(() => this.sessionResults.speed());
   readonly speedScore = computed(() => this.sessionResults.speedScore());
   readonly chairStandScore = computed(() => this.sessionResults.chairStandScore());
   readonly unableToPerform = computed(() => this.sessionResults.unableToPerform());

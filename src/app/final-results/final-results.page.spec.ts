@@ -122,10 +122,12 @@ describe('FinalResultsPage guía paso a paso', () => {
   it('conserva el estado sin datos con su mensaje y su salida al inicio', () => {
     const strings = language.strings();
 
-    expect(text('.empty-card ion-card-title')).toBe(strings.finalResults.emptyTitle);
+    expect(text('main h2')).toBe(strings.finalResults.emptyTitle);
     expect(text('.empty-message')).toBe(strings.finalResults.emptyMessage);
-    expect(text('.primary-action')).toBe(strings.finalResults.emptyStart);
-    expect(find('.scores-card')).toBeNull();
+    expect(text('footer .primary-action')).toBe(strings.finalResults.emptyStart);
+    expect(find('.summary')).toBeNull();
+    expect(find('.total-score')).toBeNull();
+    expect(count('.exam-progress-step[data-state="pending"]')).toBe(3);
   });
 
   it('muestra una sola acción dominante y los puntajes como detalle secundario', () => {
@@ -134,18 +136,20 @@ describe('FinalResultsPage guía paso a paso', () => {
     completeSession();
 
     expect(count('.primary-action')).toBe(1);
-    expect(text('.primary-action')).toBe(strings.finalResults.resetTests);
-
-    const scores = find('.scores-card');
-    expect(scores).not.toBeNull();
-    expect(scores?.querySelector('.primary-action')).toBeNull();
-    expect(scores?.querySelectorAll('ion-item').length).toBeGreaterThan(3);
-    expect(find('.empty-card')).toBeNull();
+    expect(text('footer .primary-action')).toBe(strings.finalResults.resetTests);
+    expect(text('.total-score')).toBe('11 / 12');
+    expect(count('.exam-progress-step[data-state="done"]')).toBe(3);
+    expect(find('[aria-current="step"]')).toBeNull();
+    expect(count('.summary > div')).toBeGreaterThanOrEqual(5);
+    expect(find('.empty-message')).toBeNull();
   });
 
-  it('no declara un paso del indicador porque no es una prueba', () => {
+  it('pide confirmar el reinicio y no borra la sesión al tocar la acción', () => {
     completeSession();
+    (find('footer .primary-action') as HTMLElement).click();
+    fixture.detectChanges();
 
-    expect(find('.exam-progress')).toBeNull();
+    expect(fixture.componentInstance.resetFlow.confirmationVisible()).toBe(true);
+    expect(sessionResults.isComplete()).toBe(true);
   });
 });

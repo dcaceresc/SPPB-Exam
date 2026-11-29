@@ -1,52 +1,49 @@
-.results-content {
-  --padding-start: 16px;
-  --padding-end: 16px;
-  --padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+@use '../speed-test/measurement-layout';
+
+.empty-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
-/*
- * La acción dominante: continuar el examen. Es el único botón de peso completo de la
- * pantalla y mide 64 dp de alto; el detalle de puntajes queda debajo, en texto normal.
- */
-.primary-action {
-  min-height: 64px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  --border-radius: 8px;
+.total-score {
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* Detalle secundario: los puntajes de sección, legibles pero por debajo de la acción. */
-.scores-card {
-  margin: 16px 0 0;
+.total-score small {
+  color: var(--ion-color-medium);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
-.scores-card ion-card-title {
-  font-size: 1rem;
+.summary {
+  inline-size: min(100%, 18rem);
+  margin: 12px 0 0;
+  text-align: start;
 }
 
-.scores-card ion-item {
-  --min-height: 48px;
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  border-block-end: 1px solid var(--ion-color-light-shade);
   font-size: 0.9375rem;
 }
 
-.empty-card {
-  margin-top: 16px;
-}
-
-.empty-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px !important;
-}
-
-.empty-message {
-  font-size: 0.95rem;
-  color: var(--ion-color-medium);
+.summary dd {
   margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.unable-label {
-  font-style: italic;
+.summary .detail {
+  min-block-size: 32px;
+  padding-inline-start: 12px;
   color: var(--ion-color-medium);
+  font-size: 0.8125rem;
 }
