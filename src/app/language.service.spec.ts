@@ -252,6 +252,94 @@ describe('LanguageService', () => {
     ).toBe('Trial 1: 4.82 s · 4 / 4');
   });
 
+  /**
+   * La preferencia de idioma sigue escribiéndose en su clave: la guarda de almacenamiento
+   * sólo evita el error, no cambia lo que se guarda cuando el almacenamiento funciona.
+   */
+  it('guarda el idioma elegido en la clave que se lee al arrancar', () => {
+    service().setLanguage('es');
+
+    expect(localStorage.getItem('language')).toBe('es');
+  });
+
+  /**
+   * El idioma es lo primero que se resuelve al arrancar, así que un almacenamiento
+   * ausente no puede impedir que la aplicación se pinte: se resuelve con el idioma del
+   * dispositivo, y el cambio de idioma no propaga el error de escritura. Es la misma
+   * regla que sigue el aviso de bienvenida: la preferencia que no se puede guardar se
+   * pierde, la pantalla no.
+   */
+  it('arranca con el idioma del dispositivo cuando el almacenamiento no está disponible', () => {
+    vi.stubGlobal('localStorage', undefined);
+
+    const instance = service();
+
+    expect(instance.currentLanguage()).toBe('en');
+    expect(() => instance.setLanguage('es')).not.toThrow();
+    expect(instance.currentLanguage()).toBe('es');
+  });
+
+  it('ignora una lectura del almacenamiento que lanza', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('sin almacenamiento');
+      },
+      setItem: () => {
+        throw new Error('sin almacenamiento');
+      }
+    });
+
+    expect(service().currentLanguage()).toBe('en');
+  });
+
+  /**
+   * El aviso de bienvenida sale entero del diccionario, así que sus claves tienen que
+   * existir en los dos idiomas y decir algo: una clave vacía deja un hueco en la pantalla
+   * que ninguna otra prueba detecta.
+   *
+   * Las dos afirmaciones que el usuario tiene que poder leer son las que sostienen el
+   * aviso: que la aplicación no sustituye el criterio clínico y que ningún dato sale del
+   * dispositivo. Comprobar el sentido y no la frase exacta deja reescribir el texto sin
+   * debilitar la prueba, pero una traducción que pierda cualquiera de las dos falla aquí.
+   */
+  it('trae los textos del aviso de bienvenida en los dos idiomas', () => {
+    const en = stringsFor('en');
+    const es = stringsFor('es');
+
+    const keys: (keyof typeof en.welcome)[] = [
+      'title',
+      'purpose',
+      'privacy',
+      'supportOptional',
+      'supportKoFi',
+      'supportPaypal',
+      'dontShowAgain',
+      'close'
+    ];
+
+    for (const strings of [en, es]) {
+      for (const key of keys) {
+        expect(strings.welcome[key].trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    // Ninguna clave repite el texto del otro idioma: una traducción pendiente se ve aquí.
+    for (const key of keys) {
+      expect(es.welcome[key]).not.toBe(en.welcome[key]);
+    }
+
+    expect(es.welcome.privacy).toMatch(/criterio clínico/);
+    expect(es.welcome.privacy).toMatch(/sale del dispositivo/);
+    expect(en.welcome.privacy).toMatch(/clinical judgement/);
+    expect(en.welcome.privacy).toMatch(/leaves the device/);
+
+    expect(es.welcome.purpose).toMatch(/código abierto/);
+    expect(en.welcome.purpose).toMatch(/open source/);
+
+    expect(es.welcome.supportOptional).toMatch(/opcional/);
+    expect(en.welcome.supportOptional).toMatch(/optional/);
+  });
+
   it('escribe el tiempo en segundos con dos decimales y no inventa una medición que falta', () => {
     const instance = service();
 

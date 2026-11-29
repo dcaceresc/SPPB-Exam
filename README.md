@@ -20,6 +20,21 @@ During the assessment, the app records test values, calculates section scores, a
 - Language selection (Spanish and English)
 - Light and dark theme support
 
+## Support the project
+
+SPPB Exam is an open-source, general-purpose tool for anyone who needs to administer the SPPB assessment. Using it is free, and supporting it is optional: it changes nothing in the app.
+
+If the app is useful to you, you can help maintain it through:
+
+- [Ko-fi](https://ko-fi.com/dcacerescdev) — the main option.
+- [PayPal](https://www.paypal.com/paypalme/dcacerescdev) — the alternative.
+
+Both live in a single constant in `src/app/support-links.ts`, so the change is one line per link.
+
+## License
+
+Released under the [MIT License](LICENSE). You may use, modify and redistribute it, including commercially, as long as the copyright notice and this permission notice are kept.
+
 ## Privacy notes
 
 Based on the current implementation:

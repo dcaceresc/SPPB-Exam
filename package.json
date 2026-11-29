@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "SPPB (Short Physical Performance Battery) score calculator",
   "author": "DCC Studio",
+  "license": "MIT",
   "homepage": "https://github.com/dcaceresc/SPPB-Exam",
   "repository": "https://github.com/dcaceresc/SPPB-Exam",
   "scripts": {
