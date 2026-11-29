@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPPB Exam — sistema de diseño</title>
+<style>
+  :root {
+    --ion-color-primary: #0054e9;
+    --ion-color-primary-shade: #004acd;
+    --ion-color-primary-tint: #1a65eb;
+    --ion-color-secondary: #0163aa;
+    --ion-color-tertiary: #6030ff;
+    --ion-color-success: #2dd55b;
+    --ion-color-warning: #ffc409;
+    --ion-color-danger: #c5000f;
+    --ion-color-light: #f4f5f8;
+    --ion-color-medium: #636469;
+    --ion-color-dark: #222428;
+    --ion-background-color: #ffffff;
+    --ion-text-color: #1c1c1e;
+    --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, sans-serif;
+  }
+  .dark {
+    --ion-color-primary: #4d8dff;
+    --ion-color-secondary: #46b1ff;
+    --ion-color-tertiary: #8482fb;
+    --ion-color-danger: #f24c58;
+    --ion-color-warning: #ffce31;
+    --ion-color-light: #222428;
+    --ion-color-medium: #989aa2;
+    --ion-color-dark: #f4f5f8;
+    --ion-background-color: #121212;
+    --ion-text-color: #f4f5f8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px; width: 1440px;
+    font-family: var(--font); color: var(--ion-text-color);
+    background: var(--ion-background-color);
+  }
+  h1 { font-size: 28px; font-weight: 500; margin: 0 0 4px; }
+  .lede { font-size: 15px; color: var(--ion-color-medium); margin: 0 0 32px; max-width: 70ch; line-height: 1.6; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ion-color-medium); margin: 40px 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .swatch { border-radius: 8px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+  .swatch .chip { height: 64px; }
+  .swatch .meta { padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+  .swatch code { font-family: ui-monospace, monospace; font-size: 11px; opacity: .75; }
+  .dark-panel { background: #121212; color: #f4f5f8; padding: 24px; border-radius: 12px; }
+  .dark-panel .swatch { border-color: rgba(255,255,255,.12); }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .type-sample { margin-bottom: 14px; }
+  .type-sample span { display: block; font-size: 11px; color: var(--ion-color-medium); margin-top: 2px; font-family: ui-monospace, monospace; }
+  .card { border: 1px solid rgba(0,0,0,.08); border-radius: 8px; padding: 16px; background: var(--ion-background-color); min-width: 320px; }
+  .card h3 { margin: 0 0 4px; font-size: 20px; font-weight: 500; }
+  .score-row { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid rgba(0,0,0,.08); font-size: 16px; }
+  .score-row:last-child { border-bottom: 0; }
+  .score-row strong { font-variant-numeric: tabular-nums; }
+  .btn { min-height: 48px; width: 100%; border: 0; border-radius: 8px; font-size: 16px; font-weight: 500;
+         background: var(--ion-color-primary); color: #fff; font-family: var(--font); cursor: pointer; }
+  .btn:focus-visible { outline: 3px solid var(--ion-color-primary); outline-offset: 2px; }
+  .timer { font-size: 56px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ion-color-primary); letter-spacing: -.02em; }
+  .spacing span { display: inline-block; background: var(--ion-color-primary); height: 12px; vertical-align: middle; margin-right: 8px; border-radius: 2px; }
+  .spacing li { list-style: none; font-size: 13px; margin-bottom: 8px; font-family: ui-monospace, monospace; }
+  ul { padding: 0; margin: 0; }
+  .empty { text-align: center; padding: 32px 16px; border: 1px dashed rgba(0,0,0,.2); border-radius: 8px; }
+  .empty p { color: var(--ion-color-medium); font-size: 14px; margin: 8px 0 20px; }
+</style>
+</head>
+<body>
+
+<h1>SPPB Exam — sistema de diseño</h1>
+<p class="lede">Tokens encontrados en el proyecto, sin overrides: la paleta por defecto de Ionic 8 que entra por <code>@ionic/angular/css/core.css</code> y la variante oscura de <code>dark.class.css</code>. Ninguna fuente remota; la pila es la del sistema.</p>
+
+<h2>Color — claro</h2>
+<div class="grid">
+  <div class="swatch"><div class="chip" style="background:#0054e9"></div><div class="meta">primary<br><code>#0054e9</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#0163aa"></div><div class="meta">secondary<br><code>#0163aa</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#6030ff"></div><div class="meta">tertiary<br><code>#6030ff</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#2dd55b"></div><div class="meta">success<br><code>#2dd55b</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#ffc409"></div><div class="meta">warning<br><code>#ffc409</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#c5000f"></div><div class="meta">danger<br><code>#c5000f</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#f4f5f8"></div><div class="meta">light<br><code>#f4f5f8</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#222428"></div><div class="meta">dark<br><code>#222428</code></div></div>
+</div>
+
+<h2>Color — oscuro</h2>
+<div class="dark-panel grid">
+  <div class="swatch"><div class="chip" style="background:#4d8dff"></div><div class="meta">primary<br><code>#4d8dff</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#46b1ff"></div><div class="meta">secondary<br><code>#46b1ff</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#8482fb"></div><div class="meta">tertiary<br><code>#8482fb</code></div></div>
+  <div class="swatch"><div class="chip" style="background:#f24c58"></div><div class="meta">danger<br><code>#f24c58</code></div></div>
+</div>
+
+<h2>Tipografía</h2>
+<div class="type-sample"><div style="font-size:20px;font-weight:500">Prueba de velocidad</div><span>1.25rem · 500 · título de tarjeta</span></div>
+<div class="type-sample"><div style="font-size:16px">Recorrido 1 — 4 metros</div><span>1rem · 400 · cuerpo</span></div>
+<div class="type-sample"><div style="font-size:14px;color:var(--ion-color-medium)">Puntaje de sección</div><span>0.875rem · 400 · etiqueta secundaria</span></div>
+<div class="type-sample"><div style="font-size:11.2px;opacity:.7">0.1.0 · 8aa71b1 · 2026-11-29T04:12:08Z</div><span>0.7rem · sello de build</span></div>
+
+<h2>Espaciado y radio</h2>
+<ul class="spacing">
+  <li><span style="width:16px"></span>16px — relleno de tarjeta y separación</li>
+  <li><span style="width:48px"></span>48px — área táctil mínima</li>
+  <li><span style="width:8px;height:8px;border-radius:8px"></span>8px — radio de tarjeta y botón</li>
+</ul>
+
+<h2>Componentes</h2>
+<div class="row">
+  <div class="card">
+    <h3>Mejor velocidad</h3>
+    <div class="timer">1.27 <span style="font-size:18px;font-weight:400">m/s</span></div>
+    <div class="score-row"><span>Recorrido 1</span><strong>3,200 s</strong></div>
+    <div class="score-row"><span>Recorrido 2</span><strong>3,150 s</strong></div>
+    <div class="score-row"><span>Puntaje de sección</span><strong>4 / 4</strong></div>
+    <button class="btn" style="margin-top:16px">Siguiente</button>
+  </div>
+  <div class="card">
+    <h3>Estado vacío</h3>
+    <div class="empty">
+      <strong>Todavía no hay resultados</strong>
+      <p>Completa las tres pruebas para ver el resumen SPPB.</p>
+      <button class="btn">Ir al inicio</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Confirmación destructiva</h3>
+    <p style="font-size:14px;color:var(--ion-color-medium);margin:0 0 16px">Se borran todos los resultados de esta sesión y no se puede deshacer.</p>
+    <div class="row" style="gap:8px">
+      <button class="btn" style="background:transparent;color:var(--ion-color-primary);border:1px solid var(--ion-color-primary)">Cancelar</button>
+      <button class="btn" style="background:var(--ion-color-danger)">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

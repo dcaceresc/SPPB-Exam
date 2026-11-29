@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPPB Exam — consola de instrumento</title>
+<style>
+  :root{
+    --primary:#0054e9; --primary-shade:#004acd; --secondary:#0163aa; --danger:#c5000f;
+    --success:#2dd55b; --warning:#ffc409; --light:#f4f5f8; --medium:#636469; --dark:#222428;
+    --bg:#ffffff; --line:rgba(0,0,0,.1);
+    --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:390px;height:844px;font-family:var(--font);background:var(--bg);color:var(--dark);display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;min-height:56px;border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;font-weight:500}
+  .actions{display:flex;gap:2px}
+  .icon{width:48px;height:48px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--dark)}
+  .icon:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+  .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+  main{flex:1;padding:16px;overflow:auto}
+  .phase{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--medium);margin-bottom:12px}
+  .phase .bar{flex:1;height:4px;border-radius:2px;background:var(--light);position:relative}
+  .phase .bar i{position:absolute;inset:0 66% 0 0;background:var(--primary);border-radius:2px}
+  .hero{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+  .hero .label{font-size:13px;color:var(--medium);margin-bottom:2px}
+  .clock{font-size:60px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--primary);line-height:1}
+  .clock small{font-size:16px;font-weight:400;color:var(--medium);letter-spacing:0}
+  .target{font-size:13px;color:var(--medium);margin-top:6px}
+  .runs{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .run{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:56px;padding:0 16px;border-bottom:1px solid var(--line)}
+  .run:last-child{border-bottom:0}
+  .run .name{font-size:15px}
+  .run .time{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+  .run .pts{font-size:13px;font-weight:600;min-width:44px;text-align:right}
+  .run.done .pts{color:var(--secondary)}
+  .run.active{background:rgba(0,84,233,.05)}
+  .run.active .name{font-weight:500}
+  .ranges{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+  .ranges .title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--medium);margin-bottom:8px}
+  .ranges ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+  .ranges li{display:flex;justify-content:space-between;gap:8px}
+  .ranges strong{font-family:var(--mono);font-weight:500}
+  .primary{width:100%;min-height:52px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-size:16px;font-weight:500;font-family:var(--font);cursor:pointer}
+  .primary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+  .ghost{width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--medium);font-size:15px;font-family:var(--font);cursor:pointer}
+  .ghost:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prueba de velocidad</h1>
+  <div class="actions">
+    <button class="icon" aria-label="Cambiar a tema oscuro"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg></button>
+    <button class="icon" aria-label="Seleccionar idioma"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></button>
+    <button class="icon" aria-label="Reiniciar examen"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <div class="phase"><span>Velocidad</span><span class="bar"><i></i></span><span>2 de 3</span></div>
+
+  <section class="hero" aria-label="Cronómetro del recorrido en curso">
+    <div class="label">Recorrido 2 en curso</div>
+    <div class="clock">3.1<small> s</small></div>
+    <div class="target">Caminata de 4 metros · se detiene al llegar</div>
+  </section>
+
+  <section class="runs" aria-label="Recorridos">
+    <div class="run done">
+      <span class="name">Recorrido 1</span>
+      <span class="time">3,200 s</span>
+      <span class="pts">4 / 4</span>
+    </div>
+    <div class="run active">
+      <span class="name">Recorrido 2</span>
+      <span class="time">en curso</span>
+      <span class="pts" style="color:var(--medium)">— / 4</span>
+    </div>
+  </section>
+
+  <section class="ranges" aria-label="Rangos de puntaje">
+    <div class="title">Puntaje según el tiempo</div>
+    <ul>
+      <li><span>4 puntos</span><strong>&lt; 4,82 s</strong></li>
+      <li><span>3 puntos</span><strong>4,82–6,20 s</strong></li>
+      <li><span>2 puntos</span><strong>6,21–8,70 s</strong></li>
+      <li><span>1 punto</span><strong>&gt; 8,70 s</strong></li>
+    </ul>
+  </section>
+
+  <button class="primary">Detener recorrido</button>
+  <button class="ghost">No puede realizarlo</button>
+</main>
+</body>
+</html>
