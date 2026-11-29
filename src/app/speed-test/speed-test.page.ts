@@ -3,14 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonList, IonItem, IonLabel,
-  AlertController
+  IonList, IonItem, IonLabel
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { walk, refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
-import { confirmReset } from '../reset-confirmation';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
@@ -22,7 +21,8 @@ import { ThemeService } from '../theme.service';
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
-    LanguageSelectorComponent
+    LanguageSelectorComponent,
+    ResetConfirmationComponent
   ]
 })
 export class SpeedTestPage implements OnDestroy {
@@ -32,6 +32,7 @@ export class SpeedTestPage implements OnDestroy {
   unableToPerform = signal(false);
   currentTrail = signal<1 | 2>(1);
   secondTrailCompleted = signal(false);
+  resetConfirmationVisible = signal(false);
 
   trail1Score = signal<number | null>(null);
   trail2Score = signal<number | null>(null);
@@ -57,7 +58,6 @@ export class SpeedTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private alertController: AlertController,
     private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
@@ -197,19 +197,24 @@ export class SpeedTestPage implements OnDestroy {
     });
   }
 
-  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
-  async requestReset(): Promise<void> {
-    const strings = this.language.strings().common;
-    const confirmed = await confirmReset(this.alertController, {
-      title: strings.resetConfirmationTitle,
-      message: strings.resetConfirmationMessage,
-      cancel: strings.resetConfirmationCancel,
-      confirm: strings.resetConfirmationConfirm
-    });
+  /**
+   * Pide confirmación antes de borrar la sesión. La confirmación es un bloque en página
+   * (ver `ResetConfirmationComponent`), no un diálogo de superposición: así se ve y se
+   * puede usar también con las animaciones desactivadas.
+   */
+  requestReset(): void {
+    this.resetConfirmationVisible.set(true);
+  }
 
-    if (confirmed) {
-      this.reset();
-    }
+  /** Cancelar cierra la confirmación y no toca ningún resultado. */
+  cancelReset(): void {
+    this.resetConfirmationVisible.set(false);
+  }
+
+  /** Sólo la confirmación explícita borra la sesión. */
+  confirmReset(): void {
+    this.resetConfirmationVisible.set(false);
+    this.reset();
   }
 
   reset() {

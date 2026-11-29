@@ -3,14 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
   IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonList, IonItem, IonLabel,
-  AlertController
+  IonList, IonItem, IonLabel
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
-import { confirmReset } from '../reset-confirmation';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
 import { SideBySideComponent } from './side-by-side/side-by-side.component';
 import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
@@ -67,6 +66,7 @@ function normalizeBuildInfo(raw: unknown): BuildInfo {
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
     LanguageSelectorComponent,
+    ResetConfirmationComponent,
     SideBySideComponent, SemiTandemComponent, TandemComponent
   ]
 })
@@ -89,12 +89,12 @@ export class BalanceTestPage {
   sideBySideScore = signal<number | null>(null);
   semiTandemScore = signal<number | null>(null);
   tandemScore = signal<number | null>(null);
+  resetConfirmationVisible = signal(false);
   sectionScore = computed(() => (this.sideBySideScore() ?? 0) + (this.semiTandemScore() ?? 0) + (this.tandemScore() ?? 0));
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private alertController: AlertController,
     private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
@@ -142,19 +142,24 @@ export class BalanceTestPage {
     });
   }
 
-  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
-  async requestRestart(): Promise<void> {
-    const strings = this.language.strings().common;
-    const confirmed = await confirmReset(this.alertController, {
-      title: strings.resetConfirmationTitle,
-      message: strings.resetConfirmationMessage,
-      cancel: strings.resetConfirmationCancel,
-      confirm: strings.resetConfirmationConfirm
-    });
+  /**
+   * Pide confirmación antes de borrar la sesión. La confirmación es un bloque en página
+   * (ver `ResetConfirmationComponent`), no un diálogo de superposición: así se ve y se
+   * puede usar también con las animaciones desactivadas.
+   */
+  requestRestart(): void {
+    this.resetConfirmationVisible.set(true);
+  }
 
-    if (confirmed) {
-      this.restart();
-    }
+  /** Cancelar cierra la confirmación y no toca ningún resultado. */
+  cancelRestart(): void {
+    this.resetConfirmationVisible.set(false);
+  }
+
+  /** Sólo la confirmación explícita borra la sesión. */
+  confirmRestart(): void {
+    this.resetConfirmationVisible.set(false);
+    this.restart();
   }
 
   restart() {

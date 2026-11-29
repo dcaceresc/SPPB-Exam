@@ -17,6 +17,14 @@
 
 <ion-content [fullscreen]="true" class="speed-content">
 
+  @if (resetConfirmationVisible()) {
+    <app-reset-confirmation
+      [strings]="language.strings().common"
+      (cancelled)="cancelReset()"
+      (confirmed)="confirmReset()"
+    />
+  }
+
   <ion-card class="summary-card">
     <ion-card-header>
       <ion-card-title>{{ language.strings().speedTest.summaryTitle }}</ion-card-title>

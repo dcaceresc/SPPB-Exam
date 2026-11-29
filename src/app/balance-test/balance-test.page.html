@@ -17,6 +17,14 @@
 
 <ion-content [fullscreen]="true" class="balance-content">
 
+  @if (resetConfirmationVisible()) {
+    <app-reset-confirmation
+      [strings]="language.strings().common"
+      (cancelled)="cancelRestart()"
+      (confirmed)="confirmRestart()"
+    />
+  }
+
   <ion-card class="summary-card">
     <ion-card-header>
       <ion-card-title>{{ language.strings().balanceTest.summaryTitle }}</ion-card-title>

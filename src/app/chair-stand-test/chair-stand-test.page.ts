@@ -15,14 +15,13 @@ import {
   IonBadge,
   IonList,
   IonItem,
-  IonLabel,
-  AlertController
+  IonLabel
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { refresh, body, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
-import { confirmReset } from '../reset-confirmation';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
@@ -46,7 +45,8 @@ import { ThemeService } from '../theme.service';
     IonList,
     IonItem,
     IonLabel,
-    LanguageSelectorComponent
+    LanguageSelectorComponent,
+    ResetConfirmationComponent
   ]
 })
 export class ChairStandTestPage implements OnDestroy {
@@ -54,6 +54,7 @@ export class ChairStandTestPage implements OnDestroy {
   running = signal(false);
   finished = signal(false);
   unableToPerform = signal(false);
+  resetConfirmationVisible = signal(false);
 
   sideBySideScore = signal(0);
   semiTandemScore = signal(0);
@@ -72,7 +73,6 @@ export class ChairStandTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private alertController: AlertController,
     private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
@@ -209,19 +209,24 @@ export class ChairStandTestPage implements OnDestroy {
     });
   }
 
-  /** Pide confirmación antes de borrar la sesión; sólo reinicia si el usuario confirma. */
-  async requestReset(): Promise<void> {
-    const strings = this.language.strings().common;
-    const confirmed = await confirmReset(this.alertController, {
-      title: strings.resetConfirmationTitle,
-      message: strings.resetConfirmationMessage,
-      cancel: strings.resetConfirmationCancel,
-      confirm: strings.resetConfirmationConfirm
-    });
+  /**
+   * Pide confirmación antes de borrar la sesión. La confirmación es un bloque en página
+   * (ver `ResetConfirmationComponent`), no un diálogo de superposición: así se ve y se
+   * puede usar también con las animaciones desactivadas.
+   */
+  requestReset(): void {
+    this.resetConfirmationVisible.set(true);
+  }
 
-    if (confirmed) {
-      this.reset();
-    }
+  /** Cancelar cierra la confirmación y no toca ningún resultado. */
+  cancelReset(): void {
+    this.resetConfirmationVisible.set(false);
+  }
+
+  /** Sólo la confirmación explícita borra la sesión. */
+  confirmReset(): void {
+    this.resetConfirmationVisible.set(false);
+    this.reset();
   }
 
   reset() {

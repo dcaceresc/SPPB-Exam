@@ -15,6 +15,14 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="results-content">
+  @if (resetConfirmationVisible()) {
+    <app-reset-confirmation
+      [strings]="language.strings().common"
+      (cancelled)="cancelReset()"
+      (confirmed)="confirmReset()"
+    />
+  }
+
   @if (hasCompleteResults()) {
     <ion-card>
       <ion-card-header>
