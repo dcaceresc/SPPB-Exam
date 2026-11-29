@@ -1,5 +1,7 @@
 # Fase 3 — Diseño: guía paso a paso
 
+**Estado: finalizada.** La implementación aprobada y su verificación se registran en [`phase-3-canvas.md`](phase-3-canvas.md). La entrega para revisión sigue en la PR #6.
+
 Implementar en las cuatro pantallas la dirección **Guía paso a paso**, validada por el cliente, cuyo artboard de referencia es `design/exam-redesign/02-guia-paso-a-paso.html`. Las otras dos direcciones quedaron como registro histórico del proceso de diseño: se conservaron para la presentación al cliente y no se implementan. Las ramas de alternativa se eliminaron porque no llegaron a tener commits propios.
 
 La compensación aceptada: máxima claridad sobre qué hacer ahora, a costa de ocultar el contexto de los recorridos anteriores. Es deliberado y no se corrige.
@@ -22,13 +24,13 @@ La compensación aceptada: máxima claridad sobre qué hacer ahora, a costa de o
 
 ## Tasks
 
-T1 — Indicador de progreso de las tres pruebas · S3 · worker · commit pendiente
-T2 — Cronómetro como elemento dominante con objetivo al lado · S4 · worker · commit pendiente
-T3 — Acción primaria única y escape secundario en las tres pruebas · S2 · worker · commit pendiente
-T4 — Línea de contexto de lo ya medido · S5 · worker · commit pendiente
-T5 — Pantalla de resultados en la misma dirección · S2 · worker · commit pendiente
-T6 — Conservar accesibilidad y diccionario · S6 · worker · commit pendiente
-T7 — Mapear a componentes y tokens existentes · S7 · worker · commit pendiente
+T1 — Indicador de progreso de las tres pruebas · S3 · finalizado · `642a125`, `335b13a`
+T2 — Cronómetro como elemento dominante con objetivo al lado · S4 · finalizado · `d1d2dca`, `0c80c58`
+T3 — Acción primaria única y escape secundario en las tres pruebas · S2 · finalizado · `d1d2dca`, `0c80c58`
+T4 — Línea de contexto de lo ya medido · S5 · finalizado · `0c80c58`
+T5 — Pantalla de resultados en la misma dirección · S2 · finalizado · `335b13a`, `182c880`
+T6 — Conservar accesibilidad y diccionario · S6 · finalizado · `d1d2dca`, `0c80c58`, `335b13a` y corrección final del encabezado
+T7 — Mapear a componentes y tokens existentes · S7 · finalizado · `d1d2dca`, `0c80c58`, `335b13a`
 
 ## Log
 
@@ -42,4 +44,6 @@ L4 — Sin tokens propios no era posible diferenciar las direcciones por color s
 
 L5 — El cliente validó la dirección **guía paso a paso**, la misma que había elegido el usuario. La selección deja de ser provisional y la fase pasa a implementación. Las ramas de las alternativas (`alt-01`, `alt-03`) se eliminaron: se crearon para mostrar el flujo al cliente y no llegaron a tener commits propios, así que no hubo pérdida. Los artboards 01 y 03 se mantienen en el repositorio como registro de lo evaluado.
 
-L6 — Auditoría visual de la fase 3: `design/exam-guide-screens/` extiende la dirección aprobada sin modificar el artboard original ni la aplicación. Los artboards `01`–`03` cubren las posturas de equilibrio, `04`–`05` los recorridos de velocidad, `06` la prueba de silla y `07`–`08` los resultados completos y sin datos. La vista de resultados completos incluye los tres pasos marcados como terminados para representar S3; la aplicación actual oculta ese indicador en resultados.
+L6 — Auditoría visual de la fase 3: `design/exam-guide-screens/` extiende la dirección aprobada sin modificar el artboard original ni la aplicación. Los artboards `01`–`03` cubren las posturas de equilibrio, `04`–`05` los recorridos de velocidad, `06` la prueba de silla y `07`–`08` los resultados completos y sin datos. La vista de resultados completos incluye los tres pasos marcados como terminados para representar S3; la aplicación aún lo ocultaba al momento de esa auditoría.
+
+L7 — «marca etapa 3 finalizada y genera o actualiza la pr». Cierre de la implementación: encabezados completos en 360 × 780 y 412 × 915; contador de equilibrio centrado y con `10 s` en el cierre automático. No se modificaron las reglas de puntuación.
