@@ -1,49 +1,40 @@
 <app-header
   [title]="language.strings().balanceTest.title"
+  [step]="1"
   [resetEnabled]="!testRunning()"
   (resetRequested)="resetFlow.requestReset()"
 />
 
-<ion-content [fullscreen]="true" class="balance-content">
-
-  <ion-card class="summary-card">
-    <ion-card-header>
-      <ion-card-title>{{ language.strings().balanceTest.summaryTitle }}</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-list lines="full">
-        <ion-item [color]="currentStep() === 'side-by-side' ? 'primary' : ''">
-          <ion-label>1. {{ language.strings().balanceTest.sideBySide }}</ion-label>
-          <span slot="end">{{ language.fraction(sideBySideScore(), 1) }}</span>
-        </ion-item>
-        <ion-item [color]="currentStep() === 'semi-tandem' ? 'primary' : ''">
-          <ion-label>2. {{ language.strings().balanceTest.semiTandem }}</ion-label>
-          <span slot="end">{{ language.fraction(semiTandemScore(), 1) }}</span>
-        </ion-item>
-        <ion-item [color]="currentStep() === 'tandem' ? 'primary' : ''">
-          <ion-label>3. {{ language.strings().balanceTest.tandem }}</ion-label>
-          <span slot="end">{{ language.fraction(tandemScore(), 2) }}</span>
-        </ion-item>
-        <ion-item>
-          <ion-label><strong>{{ language.strings().common.sectionScore }}</strong></ion-label>
-          <span slot="end"><strong>{{ language.fraction(sectionScore(), 4) }}</strong></span>
-        </ion-item>
-      </ion-list>
-    </ion-card-content>
-  </ion-card>
-
-  @if (currentStep() === 'side-by-side') {
-    <app-side-by-side class="test-step" (nextStep)="goToSemiTandem($event)" (skipToSpeedTest)="goToSpeedTest()" />
-  }
-  @if (currentStep() === 'semi-tandem') {
-    <app-semi-tandem class="test-step" (nextStep)="goToTandem($event)" (skipToSpeedTest)="goToSpeedTest()" />
-  }
-  @if (currentStep() === 'tandem') {
-    <app-tandem class="test-step" (result)="saveTandemResult($event)" (skipToSpeedTest)="goToSpeedTest()" />
-  }
-
-  <p class="build-stamp">{{ version() }} · {{ commit() }} · {{ buildDate() }}</p>
-
+<ion-content>
+  <div class="balance-layout">
+    @switch (currentStep()) {
+      @case ('side-by-side') {
+        <app-side-by-side
+          class="test-step"
+          [stanceProgress]="stanceProgress()"
+          (nextStep)="goToSemiTandem($event)"
+          (skipToSpeedTest)="goToSpeedTest()"
+        />
+      }
+      @case ('semi-tandem') {
+        <app-semi-tandem
+          class="test-step"
+          [stanceProgress]="stanceProgress()"
+          (nextStep)="goToTandem($event)"
+          (skipToSpeedTest)="goToSpeedTest()"
+        />
+      }
+      @case ('tandem') {
+        <app-tandem
+          class="test-step"
+          [stanceProgress]="stanceProgress()"
+          (result)="saveTandemResult($event)"
+          (skipToSpeedTest)="goToSpeedTest()"
+        />
+      }
+    }
+    <p class="build-stamp">{{ version() }} · {{ commit() }} · {{ buildDate() }}</p>
+  </div>
 </ion-content>
 
 <!-- Fuera de ion-content: el modal es una capa fija de toda la ventana. -->

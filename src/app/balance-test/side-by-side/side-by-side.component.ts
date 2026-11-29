@@ -1,6 +1,5 @@
-import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
-import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonButton, IonProgressBar } from '@ionic/angular/standalone';
-import { LanguageService } from '../../language.service';
+import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
+import { BalanceMeasurementComponent } from '../balance-measurement.component';
 
 /** Qué hacer al detener el cronómetro de pies juntos. */
 export type SideBySideStopOutcome = 'ignore' | 'unable' | 'advance';
@@ -29,16 +28,11 @@ export function sideBySideStopOutcome(elapsedMs: number): SideBySideStopOutcome 
   selector: 'app-side-by-side',
   templateUrl: './side-by-side.component.html',
   styleUrls: ['./side-by-side.component.scss'],
-  imports: [
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
-    IonButton,
-    IonProgressBar
-  ]
+  imports: [BalanceMeasurementComponent]
 })
 export class SideBySideComponent implements OnDestroy {
+
+  readonly stanceProgress = input.required<string>();
 
   // 🔥 estado
   time = signal(0); // ms
@@ -50,18 +44,6 @@ export class SideBySideComponent implements OnDestroy {
   @Output() skipToSpeedTest = new EventEmitter<void>();
 
   private intervalId: any;
-
-  constructor(public language: LanguageService) {}
-
-  // ⏱️ derivados
-  seconds = computed(() => Math.floor(this.time() / 1000));
-  milliseconds = computed(() => this.time() % 1000);
-
-  displayMilliseconds = computed(() => Math.floor(this.milliseconds() / 100));
-  progress = computed(() => this.time() / SIDE_BY_SIDE_FULL_MS);
-
-  buttonText = computed(() => this.running() ? this.language.strings().common.stop : this.language.strings().common.start);
-  buttonColor = computed(() => this.running() ? 'danger' : 'success');
 
   toggleTimer() {
     if (this.running()) {

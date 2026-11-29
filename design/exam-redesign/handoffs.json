@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "02-guia-paso-a-paso.html",
+  "handoffs": {
+    "02-guia-paso-a-paso.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-29T13:39:55.599Z",
+      "startedAt": "2026-11-29T14:36:32.993Z",
+      "implementedAt": "2026-11-29T14:51:51.912Z",
+      "feature": "odd/tasks/improvement-plan.md",
+      "note": "Guía aplicada a equilibrio, ambos recorridos, silla y resultados; flujo y composición verificados en Chromium a 320 y 390 px con ambos temas."
+    }
+  }
+}

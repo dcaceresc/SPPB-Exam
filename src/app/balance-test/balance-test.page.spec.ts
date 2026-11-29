@@ -40,14 +40,18 @@ vi.mock('@ionic/angular/standalone', () => ionicStubs);
 
 import { CUSTOM_ELEMENTS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BalanceTestPage } from './balance-test.page';
+import { BalanceMeasurementComponent } from './balance-measurement.component';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
-import { sideBySideStopOutcome } from './side-by-side/side-by-side.component';
+import { AppHeaderComponent } from '../app-header.component';
+import { SideBySideComponent, sideBySideStopOutcome } from './side-by-side/side-by-side.component';
+import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
+import { TandemComponent } from './tandem/tandem.component';
 
 /** Sello de build que la página debe leer desde `assets/build-info.json`. */
 const BUILD_INFO = {
@@ -283,6 +287,189 @@ describe('BalanceTestPage confirmación del reinicio', () => {
     expect(page.semiTandemScore()).toBeNull();
     expect(page.tandemScore()).toBeNull();
     expect(sessionResults.hasData()).toBe(false);
+  });
+});
+
+describe('BalanceTestPage canvas de equilibrio', () => {
+  let fixture: ComponentFixture<BalanceTestPage>;
+  let language: LanguageService;
+  let results: ResultsService;
+  let router: Router;
+  let root: HTMLElement;
+
+  const find = (selector: string) => root.querySelector<HTMLElement>(selector);
+  const text = (selector: string) => find(selector)?.textContent?.trim() ?? null;
+  const buttons = () => Array.from(root.querySelectorAll<HTMLElement>('footer ion-button'));
+  const actions = () => buttons().map(button => button.textContent?.trim());
+
+  function click(label: string) {
+    const action = buttons().find(button => button.textContent?.trim() === label);
+    if (!action) {
+      throw new Error(`No se encontró el botón «${label}»`);
+    }
+    action.click();
+    fixture.detectChanges();
+  }
+
+  function tick(milliseconds: number) {
+    vi.advanceTimersByTime(milliseconds);
+    fixture.detectChanges();
+  }
+
+  function completeStance() {
+    click('Start');
+    tick(9_900);
+    expect(text('[role="timer"]')).toBe('9.9 s');
+    tick(100);
+    expect(text('[role="timer"]')).toBe('10 s');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    click('Next');
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })));
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: false })));
+    stubLocalStorage();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideZonelessChangeDetection()]
+    });
+    for (const component of [AppHeaderComponent, BalanceMeasurementComponent]) {
+      TestBed.overrideComponent(component, {
+        set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+      });
+    }
+    TestBed.overrideComponent(BalanceTestPage, {
+      set: {
+        imports: [AppHeaderComponent, SideBySideComponent, SemiTandemComponent, TandemComponent],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
+
+    language = TestBed.inject(LanguageService);
+    language.setLanguage('en');
+    results = TestBed.inject(ResultsService);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(BalanceTestPage);
+    fixture.detectChanges();
+    root = fixture.nativeElement as HTMLElement;
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('conserva el encabezado y el progreso localizado, no interactivo y antes de la medición', () => {
+    const progress = find('app-header nav[aria-label="Exam progress"]');
+    const steps = Array.from(progress?.querySelectorAll('li') ?? []);
+    expect(steps.map(step => step.getAttribute('data-state'))).toEqual(['current', 'pending', 'pending']);
+    expect(steps.map(step => step.querySelector('.exam-progress-name')?.textContent)).toEqual([
+      'Balance', 'Speed', 'Chair Stand'
+    ]);
+    expect(steps[0].getAttribute('aria-current')).toBe('step');
+    expect(progress?.querySelector('button, ion-button, a, [tabindex]')).toBeNull();
+    expect(root.firstElementChild?.tagName).toBe('APP-HEADER');
+  });
+
+  it.each([
+    [1, 'Pies juntos', 'side-by-side', 'Coloca los pies juntos, uno al lado del otro.'],
+    [2, 'Semi-tándem', 'semi-tandem', 'Coloca el talón de un pie junto al dedo gordo del otro.'],
+    [3, 'Tándem', 'tandem', 'Coloca un pie delante del otro, con el talón tocando la punta.']
+  ] as const)('muestra la postura %i en un lienzo sin tarjetas con reloj y acciones accesibles', (number, title, art, hint) => {
+    for (let previous = 1; previous < number; previous++) {
+      completeStance();
+    }
+    language.setLanguage('es');
+    fixture.detectChanges();
+
+    expect(find('ion-content ion-card, ion-content ion-progress-bar')).toBeNull();
+    expect(text('main .stance-progress')).toBe(`Postura ${number} de 3`);
+    expect(text('main h2')).toBe(title);
+    expect(find('main .balance-stance-image[aria-hidden="true"]')?.getAttribute('style')).toContain(`assets/balance/${art}.svg`);
+    expect(text('main [role="timer"][aria-live="off"]')).toBe('0.0 s');
+    expect(text('main .timer-target')).toBe('Objetivo: 10 s');
+    expect(text('main [role="status"]')).toBe(hint);
+    expect(actions()).toEqual(['Iniciar', 'No puede realizarlo']);
+    expect(buttons()[0].getAttribute('color')).toBe('primary');
+    expect(buttons()[1].getAttribute('fill')).toBe('outline');
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('actualiza el reloj y la ayuda sin anunciar cada décima; descarta la parada accidental', () => {
+    expect(text('[role="status"]')).toBe('Place the feet together, side by side.');
+    click('Start');
+    tick(600);
+    expect(text('[role="timer"]')).toBe('0.6 s');
+    expect(text('[role="status"]')).toBe('Stop the timer if the patient loses the stance.');
+    expect(actions()).toEqual(['Stop']);
+    expect(buttons()[0].getAttribute('color')).toBe('primary');
+
+    click('Stop');
+    expect(text('[role="timer"]')).toBe('0.0 s');
+    expect(text('[role="status"]')).toBe('Place the feet together, side by side.');
+    expect(actions()).toEqual(['Start', 'Unable to perform']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { number: 1, sideBySide: 0, semiTandem: 0 },
+    { number: 2, sideBySide: 1, semiTandem: 0 },
+    { number: 3, sideBySide: 1, semiTandem: 1 }
+  ])('en la postura $number permite reiniciar un intento no realizado sin guardarlo', ({ number, sideBySide, semiTandem }) => {
+    for (let previous = 1; previous < number; previous++) {
+      completeStance();
+    }
+
+    click('Unable to perform');
+    expect(text('[role="timer"]')).toBe('—');
+    expect(text('[role="status"]')).toBe('Recorded as unable to perform · 0 points');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Reset');
+    expect(text('[role="timer"]')).toBe('0.0 s');
+    expect(actions()).toEqual(['Start', 'Unable to perform']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Unable to perform');
+    click('Next');
+    expect(results.balance()).toEqual({ sideBySide, semiTandem, tandem: 0 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
+      queryParams: {
+        sideBySideScore: sideBySide,
+        semiTandemScore: semiTandem,
+        tandemScore: 0,
+        balanceScore: sideBySide + semiTandem
+      }
+    });
+  });
+
+  it('conserva el cierre automático a 10 s y guarda el puntaje anterior del tándem al avanzar', () => {
+    completeStance();
+    completeStance();
+    click('Start');
+    tick(3_000);
+    click('Stop');
+    expect(text('[role="timer"]')).toBe('3.0 s');
+    expect(text('[role="status"]')).toBe('Stance recorded.');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    click('Next');
+    expect(results.balance()).toEqual({ sideBySide: 1, semiTandem: 1, tandem: 1 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
+      queryParams: { sideBySideScore: 1, semiTandemScore: 1, tandemScore: 1, balanceScore: 3 }
+    });
   });
 });
 

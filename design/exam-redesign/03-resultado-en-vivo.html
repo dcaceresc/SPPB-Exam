@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPPB Exam — resultado en vivo</title>
+<style>
+  :root{
+    --primary:#0054e9; --secondary:#0163aa; --danger:#c5000f; --success:#2dd55b; --warning:#ffc409;
+    --light:#f4f5f8; --medium:#636469; --dark:#222428; --bg:#ffffff; --line:rgba(0,0,0,.1);
+    --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:390px;height:844px;font-family:var(--font);background:var(--light);color:var(--dark);display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;min-height:56px;background:var(--bg);border-bottom:1px solid var(--line)}
+  header h1{font-size:18px;font-weight:500}
+  .actions{display:flex;gap:2px}
+  .icon{width:48px;height:48px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--dark)}
+  .icon:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+  .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+  main{flex:1;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+
+  .hero{background:var(--bg);border-radius:16px;padding:24px 20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .hero .kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--medium)}
+  .score{font-size:72px;font-weight:600;line-height:1.05;letter-spacing:-.04em;margin-top:6px;font-variant-numeric:tabular-nums}
+  .score span{font-size:24px;font-weight:400;color:var(--medium);letter-spacing:0}
+  .verdict{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(1,99,170,.12);color:var(--secondary)}
+  .meters{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-around}
+  .meter{text-align:center}
+  .meter b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .meter span{font-size:12px;color:var(--medium)}
+
+  .card{background:var(--bg);border-radius:16px;padding:4px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--medium);padding:14px 0 6px}
+  .row{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row .l{font-size:15px}
+  .row .r{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+  .row .r.p{margin-left:12px;font-weight:600;color:var(--secondary);font-family:var(--font)}
+  .row .r.dash{color:var(--medium)}
+
+  .note{font-size:13px;line-height:1.5;color:var(--medium);padding:0 4px}
+  footer{padding:0 16px 24px}
+  .primary{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--primary);color:#fff;font-size:16px;font-weight:500;font-family:var(--font);cursor:pointer}
+  .primary:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prueba de velocidad</h1>
+  <div class="actions">
+    <button class="icon" aria-label="Cambiar a tema oscuro"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg></button>
+    <button class="icon" aria-label="Seleccionar idioma"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></button>
+    <button class="icon" aria-label="Reiniciar examen"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-label="Puntaje de la prueba de velocidad">
+    <div class="kicker">Puntaje de sección</div>
+    <div class="score">4<span> / 4</span></div>
+    <div class="verdict">Dentro del rango esperado</div>
+    <div class="meters">
+      <div class="meter"><b>1,27</b><span>m/s mejor marca</span></div>
+      <div class="meter"><b>3,15</b><span>s mejor recorrido</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Detalle de los recorridos">
+    <h2>Recorridos</h2>
+    <div class="row"><span class="l">Recorrido 1</span><span class="r">3,200 s<span class="r p">4 / 4</span></span></div>
+    <div class="row"><span class="l">Recorrido 2</span><span class="r">3,150 s<span class="r p">4 / 4</span></span></div>
+    <div class="row"><span class="l">Pendiente</span><span class="r dash">Silla · 0 de 4</span></div>
+  </section>
+
+  <p class="note">El total SPPB se calcula al terminar las tres pruebas. Un puntaje de sección no es el resultado del examen.</p>
+</main>
+
+<footer>
+  <button class="primary">Continuar a la prueba de la silla</button>
+</footer>
+</body>
+</html>

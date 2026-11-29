@@ -1,35 +1,25 @@
-import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@angular/core';
-import {
-  IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonButton, IonProgressBar
-} from '@ionic/angular/standalone';
-import { LanguageService } from '../../language.service';
+import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
+import { BalanceMeasurementComponent } from '../balance-measurement.component';
 
 @Component({
   selector: 'app-semi-tandem',
   templateUrl: './semi-tandem.component.html',
   styleUrls: ['./semi-tandem.component.scss'],
-  imports: [IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonButton, IonProgressBar]
+  imports: [BalanceMeasurementComponent]
 })
 export class SemiTandemComponent implements OnDestroy {
+
+  readonly stanceProgress = input.required<string>();
 
   time = signal(0);
   running = signal(false);
   completed = signal(false);
+  readonly unable = signal(false);
 
   @Output() nextStep = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
 
   private intervalId: any;
-
-  constructor(public language: LanguageService) {}
-
-  seconds = computed(() => Math.floor(this.time() / 1000));
-  milliseconds = computed(() => this.time() % 1000);
-  displayMilliseconds = computed(() => Math.floor(this.milliseconds() / 100));
-  progress = computed(() => this.time() / 10000);
-  buttonText = computed(() => this.running() ? this.language.strings().common.stop : this.language.strings().common.start);
-  buttonColor = computed(() => this.running() ? 'danger' : 'success');
 
   toggleTimer() {
     if (this.running()) {
@@ -43,6 +33,7 @@ export class SemiTandemComponent implements OnDestroy {
   cannotPerform() {
     this.stopTimer();
     this.time.set(0);
+    this.unable.set(true);
     this.completed.set(true);
   }
 
@@ -56,10 +47,12 @@ export class SemiTandemComponent implements OnDestroy {
   resetCurrentAttempt() {
     this.stopTimer();
     this.time.set(0);
+    this.unable.set(false);
     this.completed.set(false);
   }
 
   startTimer() {
+    this.unable.set(false);
     this.completed.set(false);
     this.running.set(true);
     const start = Date.now() - this.time();

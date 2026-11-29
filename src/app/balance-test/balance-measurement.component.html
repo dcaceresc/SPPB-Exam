@@ -1,0 +1,30 @@
+<main class="balance-measurement">
+  <p class="stance-progress">{{ stanceProgress() }}</p>
+  <h2>{{ title() }}</h2>
+  <div
+    class="balance-stance-image"
+    aria-hidden="true"
+    [style.--balance-stance-mask]="stanceMask()"
+  ></div>
+
+  <p class="timer-number" role="timer" aria-live="off">
+    @if (unable()) {
+      <span class="timer-value">—</span>
+    } @else {
+      <span class="timer-value">{{ clock() }}</span><small>{{ ' s' }}</small>
+    }
+  </p>
+  <p class="timer-target">{{ language.strings().common.target }}: {{ language.strings().balanceTest.targetValue }}</p>
+  <p class="stance-hint" role="status">{{ hint() }}</p>
+</main>
+
+<footer class="balance-actions">
+  <ion-button class="primary-action" expand="block" color="primary" (click)="primaryAction.emit()">
+    {{ primaryLabel() }}
+  </ion-button>
+  @if (!running()) {
+    <ion-button class="secondary-action" expand="block" fill="outline" color="medium" (click)="secondaryAction.emit()">
+      {{ completed() ? language.strings().common.reset : language.strings().common.unableToPerform }}
+    </ion-button>
+  }
+</footer>

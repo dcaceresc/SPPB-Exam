@@ -12,9 +12,15 @@ interface Translations {
   common: {
     appTitle: string;
     balance: string;
+    chair: string;
+    elapsedTime: string;
+    examProgress: string;
     languageSelector: string;
     metersPerSecond: string;
     next: string;
+    progressCurrent: string;
+    progressDone: string;
+    progressPending: string;
     reset: string;
     resetConfirmationCancel: string;
     resetConfirmationConfirm: string;
@@ -24,30 +30,44 @@ interface Translations {
     scoreOf: string;
     sectionScore: string;
     seconds: string;
+    secondsValue: string;
     speed: string;
     start: string;
     stop: string;
     switchToDarkTheme: string;
     switchToLightTheme: string;
+    target: string;
     totalScore: string;
     unableToPerform: string;
   };
   balanceTest: {
     semiTandem: string;
     sideBySide: string;
+    stanceProgress: string;
     summaryTitle: string;
     tandem: string;
+    targetValue: string;
     title: string;
   };
   speedTest: {
+    distance: string;
+    previousTrial: string;
+    readyHint: string;
+    recordedHint: string;
+    runningHint: string;
     summaryTitle: string;
+    targetValue: string;
     timerTitlePrefix: string;
     title: string;
     trail1: string;
     trail2: string;
+    trialProgress: string;
     unableState: string;
   };
   chairStandTest: {
+    previousTest: string;
+    readyHint: string;
+    runningHint: string;
     scoreLabel: string;
     scoreRanges: {
       excellent: string;
@@ -82,9 +102,15 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     common: {
       appTitle: 'SPPB Exam',
       balance: 'Balance',
+      chair: 'Chair Stand',
+      elapsedTime: 'Elapsed time in seconds',
+      examProgress: 'Exam progress',
       languageSelector: 'Select language',
       metersPerSecond: '{value} m/s',
       next: 'Next',
+      progressCurrent: 'In progress',
+      progressDone: 'Completed',
+      progressPending: 'Pending',
       reset: 'Reset',
       resetConfirmationCancel: 'Cancel',
       resetConfirmationConfirm: 'Reset',
@@ -94,30 +120,44 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       scoreOf: '{value} / {total}',
       sectionScore: 'Section Score',
       seconds: 'seconds',
+      secondsValue: '{value} s',
       speed: 'Speed',
       start: 'Start',
       stop: 'Stop',
       switchToDarkTheme: 'Switch to dark theme',
       switchToLightTheme: 'Switch to light theme',
+      target: 'Target',
       totalScore: 'Total Score',
       unableToPerform: 'Unable to perform'
     },
     balanceTest: {
       semiTandem: 'Semi-Tandem',
       sideBySide: 'Side-by-Side',
+      stanceProgress: 'Stance {current} of {total}',
       summaryTitle: 'Balance',
       tandem: 'Tandem',
+      targetValue: '10 s',
       title: 'Balance Test'
     },
     speedTest: {
+      distance: '4-Meter Walk',
+      previousTrial: 'Trial {trail}: {time} · {score}',
+      readyHint: 'Start the timer when the patient begins walking.',
+      recordedHint: 'Time recorded · {score} points',
+      runningHint: 'Stop the timer when the patient’s foot crosses the mark.',
       summaryTitle: 'Speed',
+      targetValue: '< 4.82 s',
       timerTitlePrefix: '4-Meter Walk · Trial',
       title: 'Speed Test',
       trail1: 'Trial 1',
       trail2: 'Trial 2',
+      trialProgress: 'Trial {current} of {total}',
       unableState: 'Recorded as unable to perform · 0 points'
     },
     chairStandTest: {
+      previousTest: 'Speed: {score}',
+      readyHint: 'Start the timer when the patient begins to stand up.',
+      runningHint: 'Stop the timer when the patient stands up for the fifth time.',
       scoreLabel: 'Chair Stand Score',
       scoreRanges: {
         excellent: '< 11.19 s',
@@ -145,9 +185,15 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     common: {
       appTitle: 'Examen SPPB',
       balance: 'Balance',
+      chair: 'Silla',
+      elapsedTime: 'Tiempo transcurrido en segundos',
+      examProgress: 'Progreso del examen',
       languageSelector: 'Seleccionar idioma',
       metersPerSecond: '{value} m/s',
       next: 'Siguiente',
+      progressCurrent: 'En curso',
+      progressDone: 'Completada',
+      progressPending: 'Pendiente',
       reset: 'Reiniciar',
       resetConfirmationCancel: 'Cancelar',
       resetConfirmationConfirm: 'Reiniciar',
@@ -157,30 +203,44 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       scoreOf: '{value} / {total}',
       sectionScore: 'Puntaje de sección',
       seconds: 'segundos',
+      secondsValue: '{value} s',
       speed: 'Velocidad',
       start: 'Iniciar',
       stop: 'Detener',
       switchToDarkTheme: 'Cambiar al tema oscuro',
       switchToLightTheme: 'Cambiar al tema claro',
+      target: 'Objetivo',
       totalScore: 'Puntaje total',
       unableToPerform: 'No puede realizarlo'
     },
     balanceTest: {
       semiTandem: 'Semi-tándem',
       sideBySide: 'Pies juntos',
+      stanceProgress: 'Postura {current} de {total}',
       summaryTitle: 'Balance',
       tandem: 'Tándem',
+      targetValue: '10 s',
       title: 'Prueba de balance'
     },
     speedTest: {
+      distance: 'Caminata de 4 metros',
+      previousTrial: 'Recorrido {trail}: {time} · {score}',
+      readyHint: 'Inicia el cronómetro cuando el paciente comience a caminar.',
+      recordedHint: 'Tiempo registrado · {score} puntos',
+      runningHint: 'Detén el cronómetro cuando el pie del paciente cruce la marca.',
       summaryTitle: 'Velocidad',
+      targetValue: '< 4.82 s',
       timerTitlePrefix: 'Caminata de 4 metros · Intento',
       title: 'Prueba de velocidad',
       trail1: 'Intento 1',
       trail2: 'Intento 2',
+      trialProgress: 'Recorrido {current} de {total}',
       unableState: 'Registrado como no puede realizarlo · 0 puntos'
     },
     chairStandTest: {
+      previousTest: 'Velocidad: {score}',
+      readyHint: 'Inicia el cronómetro cuando el paciente comience a levantarse.',
+      runningHint: 'Detén el cronómetro cuando se ponga de pie por quinta vez.',
       scoreLabel: 'Puntaje de levantarse de la silla',
       scoreRanges: {
         excellent: '< 11.19 s',
@@ -272,6 +332,19 @@ export class LanguageService {
   /** Velocidad con su unidad, con el orden que fija el diccionario. */
   metersPerSecond(value: number | null): string {
     return interpolate(this.strings().common.metersPerSecond, { value: value ?? EMPTY_VALUE });
+  }
+
+  /**
+   * Tiempo de una medición en segundos y con dos decimales, con la unidad del diccionario.
+   *
+   * `null` y `0` no son una medición: el cronómetro en cero es el que todavía no arrancó o
+   * el que se marcó como «no puede realizarlo», y escribir «0.00 s» inventaría un tiempo
+   * que nadie midió.
+   */
+  seconds(milliseconds: number | null): string {
+    return interpolate(this.strings().common.secondsValue, {
+      value: milliseconds ? (milliseconds / 1000).toFixed(2) : EMPTY_VALUE
+    });
   }
 
   /**

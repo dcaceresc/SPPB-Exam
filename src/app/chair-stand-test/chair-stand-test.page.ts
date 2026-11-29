@@ -1,22 +1,8 @@
 import { Component, OnDestroy, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonContent,
-  IonButton,
-  IonIcon,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardContent,
-  IonBadge,
-  IonList,
-  IonItem,
-  IonLabel
-} from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { body } from 'ionicons/icons';
+import { IonContent, IonButton, IonBadge } from '@ionic/angular/standalone';
 import { AppHeaderComponent } from '../app-header.component';
-import { LanguageService } from '../language.service';
+import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
@@ -28,15 +14,7 @@ import { ResultsService } from '../results.service';
   imports: [
     IonContent,
     IonButton,
-    IonIcon,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
     IonBadge,
-    IonList,
-    IonItem,
-    IonLabel,
     AppHeaderComponent,
     ResetConfirmationComponent
   ]
@@ -61,6 +39,7 @@ export class ChairStandTestPage implements OnDestroy {
   speedScore = signal(0);
   previousTotalScore = signal(0);
 
+  private readonly hasPreviousSpeedScore = signal(false);
   private intervalId: any;
   private startTime = 0;
 
@@ -70,8 +49,6 @@ export class ChairStandTestPage implements OnDestroy {
     private sessionResults: ResultsService,
     public language: LanguageService
   ) {
-    addIcons({ body });
-
     this.route.queryParamMap.subscribe(params => {
       this.resetInternalState();
 
@@ -81,7 +58,9 @@ export class ChairStandTestPage implements OnDestroy {
       const trail1 = Number(params.get('trail1Score'));
       const trail2 = Number(params.get('trail2Score'));
       const balance = Number(params.get('balanceScore'));
-      const speed = Number(params.get('speedScore'));
+      const speedParam = params.get('speedScore');
+      const speed = Number(speedParam);
+      this.hasPreviousSpeedScore.set(Boolean(speedParam?.trim()) && Number.isFinite(speed));
       const total = Number(params.get('totalScore'));
 
       this.sideBySideScore.set(Number.isFinite(sideBySide) ? sideBySide : 0);
@@ -124,6 +103,17 @@ export class ChairStandTestPage implements OnDestroy {
 
   finalTotalScore = computed(() => {
     return this.previousTotalScore() + (this.chairStandScore() ?? 0);
+  });
+
+  /**
+   * Lo ya medido, en una sola línea: el puntaje de la prueba de velocidad, que es la que
+   * se acaba de terminar. La guía oculta el resto de los recorridos a propósito.
+   */
+  readonly previousTestLine = computed(() => {
+    const speed = this.hasPreviousSpeedScore() ? this.speedScore() : this.sessionResults.speedScore();
+    return speed === null ? '' : interpolate(this.language.strings().chairStandTest.previousTest, {
+      score: this.language.fraction(speed, 4)
+    });
   });
 
   scoreLabel = computed(() => {
@@ -218,6 +208,7 @@ export class ChairStandTestPage implements OnDestroy {
     this.trail2MetersPerSecond.set(0);
     this.balanceScore.set(0);
     this.speedScore.set(0);
+    this.hasPreviousSpeedScore.set(false);
     this.previousTotalScore.set(0);
 
     this.sessionResults.clear();

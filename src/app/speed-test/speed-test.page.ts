@@ -1,14 +1,8 @@
 import { Component, OnDestroy, signal, computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  IonContent, IonButton, IonIcon,
-  IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonList, IonItem, IonLabel
-} from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { walk } from 'ionicons/icons';
+import { IonContent, IonButton } from '@ionic/angular/standalone';
 import { AppHeaderComponent } from '../app-header.component';
-import { LanguageService } from '../language.service';
+import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
@@ -18,9 +12,7 @@ import { ResultsService } from '../results.service';
   templateUrl: './speed-test.page.html',
   styleUrls: ['./speed-test.page.scss'],
   imports: [
-    IonContent, IonButton, IonIcon,
-    IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-    IonList, IonItem, IonLabel,
+    IonContent, IonButton,
     AppHeaderComponent,
     ResetConfirmationComponent
   ]
@@ -63,8 +55,6 @@ export class SpeedTestPage implements OnDestroy {
     private sessionResults: ResultsService,
     public language: LanguageService
   ) {
-    addIcons({ walk });
-
     this.route.queryParamMap.subscribe(params => {
       this.resetSpeedState();
 
@@ -84,12 +74,44 @@ export class SpeedTestPage implements OnDestroy {
 
   seconds = computed(() => Math.floor(this.time() / 1000));
   displayMilliseconds = computed(() => Math.floor((this.time() % 1000) / 100));
-  currentTrailCompleted = computed(() => {
-    return this.currentTrail() === 1 ? this.trail1Score() !== null : this.trail2Score() !== null;
+  private readonly currentTrailScore = computed(() =>
+    this.currentTrail() === 1 ? this.trail1Score() : this.trail2Score()
+  );
+  currentTrailCompleted = computed(() => this.currentTrailScore() !== null);
+
+  readonly trialProgress = computed(() =>
+    interpolate(this.language.strings().speedTest.trialProgress, { current: this.currentTrail(), total: 2 })
+  );
+
+  readonly timerHint = computed(() => {
+    const strings = this.language.strings().speedTest;
+    if (this.unableToPerform()) return strings.unableState;
+    if (this.running()) return strings.runningHint;
+    if (this.currentTrailCompleted()) {
+      return interpolate(strings.recordedHint, { score: this.language.fraction(this.currentTrailScore(), 4) });
+    }
+    return strings.readyHint;
   });
 
   speedSectionScore = computed(() => {
     return Math.max(this.trail1Score() ?? 0, this.trail2Score() ?? 0);
+  });
+
+  /**
+   * Lo ya medido, en una sola línea: el resultado del recorrido anterior. En el primer
+   * recorrido no hay nada medido, así que la línea no existe. El tiempo de un recorrido
+   * marcado como «no puede realizarlo» no se inventa: se muestra el valor vacío.
+   */
+  readonly contextLine = computed(() => {
+    if (this.currentTrail() !== 2 || this.trail1Score() === null) {
+      return '';
+    }
+
+    return interpolate(this.language.strings().speedTest.previousTrial, {
+      trail: 1,
+      time: this.language.seconds(this.trail1TimeMs()),
+      score: this.language.fraction(this.trail1Score(), 4)
+    });
   });
 
   totalScore = computed(() => {

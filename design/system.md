@@ -1,0 +1,85 @@
+# Sistema de diseño — SPPB Exam
+
+La aplicación **no define tokens propios**: `src/theme/variables.scss` no contiene custom properties y no hay overrides de paleta. Usa la paleta por defecto de Ionic 8, que entra por `@ionic/angular/css/core.css`, y la variante oscura que activa la clase `.ion-palette-dark` mediante el import de `@ionic/angular/css/palettes/dark.class.css` en `src/global.scss:36`.
+
+Todo lo que sigue son valores encontrados en esas fuentes, no propuestas.
+
+## Color — claro
+
+| Token | Valor |
+|---|---|
+| `--ion-color-primary` | `#0054e9` |
+| `--ion-color-primary-shade` | `#004acd` |
+| `--ion-color-primary-tint` | `#1a65eb` |
+| `--ion-color-secondary` | `#0163aa` |
+| `--ion-color-tertiary` | `#6030ff` |
+| `--ion-color-success` | `#2dd55b` |
+| `--ion-color-warning` | `#ffc409` |
+| `--ion-color-danger` | `#c5000f` |
+| `--ion-color-light` | `#f4f5f8` |
+| `--ion-color-medium` | `#636469` |
+| `--ion-color-dark` | `#222428` |
+
+Fuente: `www/styles-GL7P2NK4.css`, primera regla `:root` (paleta de `@ionic/angular/css/core.css`).
+
+## Color — oscuro
+
+Activo bajo `.ion-palette-dark`, que `ThemeService` alterna en `document.documentElement`.
+
+| Token | Valor |
+|---|---|
+| `--ion-color-primary` | `#4d8dff` |
+| `--ion-color-secondary` | `#46b1ff` |
+| `--ion-color-tertiary` | `#8482fb` |
+| `--ion-color-danger` | `#f24c58` |
+| `--ion-color-warning` | `#ffce31` |
+| `--ion-color-light` | `#222428` |
+| `--ion-color-medium` | `#989aa2` |
+| `--ion-color-dark` | `#f4f5f8` |
+
+Fuente: `@ionic/angular/css/palettes/dark.class.css`, importado en `src/global.scss:36`.
+
+## Tipografía
+
+| Token | Valor |
+|---|---|
+| `--ion-font-family` | `var(--ion-default-font)` |
+
+`--ion-default-font` resuelve a la pila del sistema: `-apple-system`, `BlinkMacSystemFont`, `"Helvetica Neue"`, `"Roboto"`, `sans-serif`. No se carga ninguna fuente remota, y el artboard debe respetar eso.
+
+Fuente: `www/styles-GL7P2NK4.css`.
+
+## Escala tipográfica observada
+
+| Uso | Valor |
+|---|---|
+| Título de pantalla (`ion-title`) | `1.125rem`, peso 500 |
+| Título de tarjeta (`ion-card-title`) | `1.25rem`, peso 500 |
+| Cuerpo (`ion-label`) | `1rem`, peso 400 |
+| Etiqueta secundaria | `0.875rem`, peso 400, color `--ion-color-medium` |
+| Sello de build | `0.7rem`, peso 400, opacidad .7 |
+
+Fuente: valores por defecto de los componentes de Ionic usados en las cuatro plantillas.
+
+## Espaciado
+
+Múltiplos de 4 px, que es la retícula que Ionic aplica en `ion-card`, `ion-item` y `ion-toolbar`.
+
+| Uso | Valor |
+|---|---|
+| Relleno de tarjeta | `16px` |
+| Separación entre tarjetas | `16px` |
+| Relleno horizontal de contenido | `16px` |
+| Área táctil mínima | `48px` |
+| Radio de tarjeta | `8px` |
+
+Fuente: `src/app/balance-test/balance-test.page.scss`, `src/app/app-header.component.scss`, `@ionic/angular/css/core.css`.
+
+## Reglas de componente
+
+- **Encabezado**: `ion-toolbar` con título del diccionario a la izquierda y tres acciones de icono de 48 dp a la derecha, en este orden: tema, idioma, reiniciar. El reinicio se deshabilita mientras corre un cronómetro.
+- **Fila de puntaje**: `ion-item` con etiqueta a la izquierda y valor a la derecha, altura mínima 48 dp, separador completo.
+- **Tarjeta**: `ion-card` con relleno de 16 px y radio de 8 px; el título de la tarjeta nombra la sección.
+- **Botón primario**: `color="primary"`, expandido al ancho del contenedor, altura mínima 48 dp.
+- **Cronómetro**: cifra en `--ion-color-primary`, tamaño de título grande, con el tiempo objetivo siempre visible junto a él.
+- **Estado vacío**: título, mensaje y una acción de salida; nunca ceros inventados.

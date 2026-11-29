@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equilibrio · Pies juntos · SPPB Exam</title>
+<style>
+:root{--primary:#0054e9;--success:#2dd55b;--light:#f4f5f8;--medium:#636469;--dark:#222428;--paper:#fff;--line:rgba(0,0,0,.1);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,sans-serif;color:var(--dark);background:var(--paper)}
+*{box-sizing:border-box}body,p,h1,h2,ol,dl,dd{margin:0}body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:32rem;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px 4px 16px;min-height:56px}h1{font-size:1.125rem;font-weight:500;overflow-wrap:anywhere}.actions{display:flex;flex:none;gap:2px}.icon{width:48px;height:48px;display:grid;place-items:center}.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.steps{display:flex;align-items:center;gap:8px;padding:0 16px 16px;list-style:none}.step{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--medium);min-width:0}.dot{width:20px;height:20px;flex:0 0 20px;border:1px solid var(--medium);border-radius:50%;display:grid;place-items:center;font-size:.6875rem}.done .dot{background:var(--success);border-color:var(--success);color:var(--dark)}.now{color:var(--dark);font-weight:500}.now .dot{border-color:var(--primary);color:var(--primary);font-weight:600}.link{flex:1;height:1px;background:var(--line)}
+main{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 16px 24px;text-align:center;gap:8px}.kicker{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--medium)}h2{font-size:1.25rem;font-weight:500}.metric{font-size:clamp(3.5rem,26vw,6.5rem);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1;color:var(--primary);white-space:nowrap}.metric small{font-size:1.5rem;font-weight:400;color:var(--medium);letter-spacing:0}.hint{font-size:.9375rem;color:var(--medium);max-width:30ch;line-height:1.5}.target,.context{font-size:.8125rem;color:var(--medium);line-height:1.45}.stance{width:6rem;height:5.5rem;color:var(--dark)}.summary{width:min(100%,18rem);text-align:start;margin-top:12px}.summary div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line);font-size:.9375rem}.summary dd{font-variant-numeric:tabular-nums;white-space:nowrap}.summary .detail{min-height:32px;color:var(--medium);font-size:.8125rem;padding-inline-start:12px}
+footer{padding:0 16px max(24px,env(safe-area-inset-bottom));display:grid;gap:8px}button,.action{width:100%;border-radius:12px;padding:8px 16px;font:inherit;text-align:center;cursor:pointer}.action{display:grid;place-items:center;text-decoration:none}.primary{min-height:64px;border:1px solid var(--primary);background:var(--primary);color:var(--paper);font-size:1.125rem;font-weight:600}.secondary{min-height:48px;border:1px solid var(--medium);background:transparent;color:var(--medium);font-size:.9375rem}.secondary[aria-disabled=true]{border-color:var(--line);cursor:default}button:focus-visible,.action:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.steps .sr-only{letter-spacing:0}
+@media(max-width:360px){.steps{gap:4px}.step{gap:4px}.actions{gap:0}}@media(max-width:310px){.step{flex-direction:column;align-items:start}.actions{flex-wrap:wrap;justify-content:end;max-width:144px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-initial="ready" data-next="02-equilibrio-semi-tandem.html" data-skip="04-velocidad-recorrido-1.html" data-ready="Coloca los pies juntos, uno al lado del otro." data-running="Detén el cronómetro si el paciente pierde la postura." data-complete="Postura registrada." data-running-time="6.4" data-finish-time="10.0">
+<header><h1>Prueba de equilibrio</h1><div class="actions" aria-hidden="true"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg></span><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></span><span class="icon"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></span></div></header>
+<ol class="steps" aria-label="Progreso del examen"><li class="step now" aria-current="step"><span class="dot" aria-hidden="true">1</span><span>Equilibrio<span class="sr-only">: actual</span></span></li><li class="link" role="presentation" aria-hidden="true"></li><li class="step pending"><span class="dot" aria-hidden="true">2</span><span>Velocidad<span class="sr-only">: pendiente</span></span></li><li class="link" role="presentation" aria-hidden="true"></li><li class="step pending"><span class="dot" aria-hidden="true">3</span><span>Silla<span class="sr-only">: pendiente</span></span></li></ol>
+<main><p class="kicker">Postura 1 de 3</p><h2>Pies juntos</h2><svg class="stance" aria-hidden="true" viewBox="0 0 384.000000 261.000000">
+
+<g transform="translate(0.000000,261.000000) scale(0.100000,-0.100000)"
+fill="currentColor" stroke="none">
+<path d="M1732 2073 c-21 -8 -42 -59 -42 -101 0 -42 27 -87 59 -97 54 -17 107
+48 98 118 -9 65 -61 102 -115 80z"/>
+<path d="M2109 2067 c-42 -32 -51 -102 -20 -154 23 -37 49 -47 84 -34 59 22
+74 126 26 177 -24 26 -64 31 -90 11z"/>
+<path d="M1544 1995 c-27 -42 -2 -105 42 -105 42 0 68 65 44 111 -16 29 -65
+25 -86 -6z"/>
+<path d="M2292 2008 c-28 -35 -13 -105 24 -114 49 -13 82 53 54 107 -12 22
+-62 26 -78 7z"/>
+<path d="M1438 1949 c-21 -12 -24 -69 -6 -87 17 -17 55 -15 62 4 11 28 6 62
+-10 78 -18 19 -23 19 -46 5z"/>
+<path d="M2420 1931 c-23 -43 -5 -81 37 -81 32 0 51 40 35 75 -14 31 -56 34
+-72 6z"/>
+<path d="M1332 1853 c-11 -21 -5 -44 16 -60 34 -28 72 33 40 65 -17 17 -46 15
+-56 -5z"/>
+<path d="M2524 1844 c-7 -27 3 -55 23 -61 19 -7 44 28 41 56 -2 20 -9 27 -30
+29 -23 3 -29 -2 -34 -24z"/>
+<path d="M1595 1834 c-99 -26 -218 -94 -269 -155 -90 -107 -91 -180 -7 -427
+76 -220 101 -332 110 -492 8 -134 18 -164 68 -212 62 -59 177 -77 252 -38 90
+46 146 158 122 245 -15 54 -31 76 -136 189 -49 54 -102 119 -117 145 -68 117
+-42 203 94 312 95 76 142 143 159 232 10 49 9 63 -6 103 -26 68 -75 97 -173
+100 -42 2 -86 1 -97 -2z"/>
+<path d="M2155 1833 c-35 -9 -87 -54 -101 -89 -24 -57 -18 -114 21 -191 34
+-69 71 -109 179 -197 56 -45 76 -86 76 -153 0 -76 -37 -141 -145 -254 -146
+-152 -174 -232 -117 -339 16 -31 44 -65 70 -84 41 -29 50 -31 126 -31 75 0 86
+3 126 30 23 16 54 47 69 69 23 36 26 51 32 175 8 165 30 265 104 477 86 244
+86 327 -3 425 -93 104 -233 170 -356 168 -33 -1 -70 -4 -81 -6z"/>
+<path d="M1263 1793 c-20 -7 -16 -61 5 -71 25 -13 42 -4 42 23 0 19 -24 58
+-33 54 -1 0 -8 -3 -14 -6z"/>
+<path d="M2628 1789 c-19 -11 -25 -63 -9 -73 17 -11 41 6 47 31 8 32 -14 56
+-38 42z"/>
+</g>
+</svg>
+<p class="metric" role="timer" aria-live="off"><span id="time">0.0</span><small> s</small></p>
+<p class="target">Objetivo: 10 s</p><p class="hint" id="hint" role="status">Coloca los pies juntos, uno al lado del otro.</p></main>
+<footer><button class="primary" id="primary" type="button">Iniciar</button><button class="secondary" id="secondary" type="button">No puede realizarlo</button></footer>
+
+<script>
+const primary = document.querySelector('#primary');
+const secondary = document.querySelector('#secondary');
+const time = document.querySelector('#time');
+const hint = document.querySelector('#hint');
+const initial = document.body.dataset.initial;
+const next = document.body.dataset.next;
+const skip = document.body.dataset.skip || next;
+const frames = {
+  ready: ['0.0', document.body.dataset.ready, 'Iniciar', 'No puede realizarlo'],
+  running: [document.body.dataset.runningTime, document.body.dataset.running, 'Detener', 'No puede realizarlo'],
+  complete: [document.body.dataset.finishTime, document.body.dataset.complete, 'Siguiente', 'Reiniciar'],
+  unable: ['—', 'Registrado como no puede realizarlo · 0 puntos', 'Siguiente', 'Reiniciar']
+};
+let state = initial;
+function render() {
+  const [value, message, action, escape] = frames[state];
+  time.textContent = value;
+  time.nextElementSibling.hidden = state === 'unable';
+  hint.textContent = message;
+  primary.textContent = action;
+  secondary.textContent = escape;
+  if (state === 'running') secondary.setAttribute('aria-disabled', 'true');
+  else secondary.removeAttribute('aria-disabled');
+}
+primary.addEventListener('click', () => {
+  if (state === 'complete' || state === 'unable') { location.href = state === 'unable' ? skip : next; return; }
+  state = state === 'ready' ? 'running' : 'complete';
+  render();
+});
+secondary.addEventListener('click', () => {
+  if (state === 'running') return;
+  state = state === 'ready' ? 'unable' : 'ready';
+  render();
+});
+render();
+</script>
+</body>
+</html>

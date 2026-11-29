@@ -1,0 +1,28 @@
+{
+  "title": "Rediseño del examen SPPB",
+  "brief": "Pantalla de la prueba de velocidad de SPPB Exam para profesionales que administran la batería en consulta: que se entienda de un vistazo qué prueba corre, cuánto vale el recorrido y qué hacer a continuación.",
+  "feature": "odd/tasks/improvement-plan.md",
+  "artboards": [
+    {
+      "file": "01-consola-instrumento.html",
+      "title": "Consola de instrumento",
+      "tradeoff": "Máxima información de un vistazo: cronómetro, ambos recorridos y los rangos de puntaje a la vez. Se siente técnico y deja poco aire.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "02-guia-paso-a-paso.html",
+      "title": "Guía paso a paso",
+      "tradeoff": "Máxima claridad sobre qué hacer ahora: una acción enorme y el progreso de las tres pruebas. Oculta el contexto de los otros recorridos.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "03-resultado-en-vivo.html",
+      "title": "Resultado en vivo",
+      "tradeoff": "Pone el puntaje al frente y lo interpreta mientras se construye. El número compite con el cronómetro durante la ejecución.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}

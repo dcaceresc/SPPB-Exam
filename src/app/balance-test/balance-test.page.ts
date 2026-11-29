@@ -1,12 +1,10 @@
 import { Component, computed, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  IonContent,
-  IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-  IonList, IonItem, IonLabel
+  IonContent
 } from '@ionic/angular/standalone';
 import { AppHeaderComponent } from '../app-header.component';
-import { LanguageService } from '../language.service';
+import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
@@ -55,14 +53,21 @@ function normalizeBuildInfo(raw: unknown): BuildInfo {
   };
 }
 
+/** Orden de las tres posturas del balance, que es el que muestra la guía. */
+const STANCE_NUMBERS: Record<'side-by-side' | 'semi-tandem' | 'tandem', number> = {
+  'side-by-side': 1,
+  'semi-tandem': 2,
+  tandem: 3
+};
+
+const STANCE_TOTAL = 3;
+
 @Component({
   selector: 'app-balance-test',
   templateUrl: './balance-test.page.html',
   styleUrls: ['./balance-test.page.scss'],
   imports: [
     IonContent,
-    IonCard, IonCardContent, IonCardHeader, IonCardTitle,
-    IonList, IonItem, IonLabel,
     AppHeaderComponent,
     ResetConfirmationComponent,
     SideBySideComponent, SemiTandemComponent, TandemComponent
@@ -104,6 +109,23 @@ export class BalanceTestPage {
   readonly testRunning = computed(() =>
     [this.sideBySideStep(), this.semiTandemStep(), this.tandemStep()].some(step => step?.running() === true)
   );
+
+  /**
+   * En qué postura va la prueba, en una sola línea: la guía dice qué toca ahora en lugar de
+   * mostrar la tabla de puntajes que competía con el cronómetro.
+   */
+  readonly stanceProgress = computed(() => {
+    const step = this.currentStep();
+
+    if (step === '') {
+      return '';
+    }
+
+    return interpolate(this.language.strings().balanceTest.stanceProgress, {
+      current: STANCE_NUMBERS[step],
+      total: STANCE_TOTAL
+    });
+  });
 
   constructor(
     private router: Router,

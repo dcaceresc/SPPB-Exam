@@ -1,27 +1,43 @@
-.results-content {
-  --padding-start: 12px;
-  --padding-end: 12px;
-  --padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-}
+@use '../speed-test/measurement-layout';
 
-.empty-card {
-  margin-top: 16px;
-}
-
-.empty-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px !important;
-}
-
-.empty-message {
-  font-size: 0.95rem;
-  color: var(--ion-color-medium);
+.empty-title {
   margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
-.unable-label {
-  font-style: italic;
+.total-score small {
   color: var(--ion-color-medium);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.summary {
+  inline-size: min(100%, 18rem);
+  margin: 12px 0 0;
+  text-align: start;
+}
+
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  border-block-end: 1px solid var(--ion-color-light-shade);
+  font-size: 0.9375rem;
+}
+
+.summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summary .detail {
+  min-block-size: 32px;
+  padding-inline-start: 12px;
+  color: var(--ion-color-medium);
+  font-size: 0.8125rem;
 }

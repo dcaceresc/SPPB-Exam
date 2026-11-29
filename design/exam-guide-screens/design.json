@@ -1,0 +1,63 @@
+{
+  "title": "SPPB · Guía paso a paso — pantallas de fase 3",
+  "brief": "Extensión de la dirección aprobada, no una alternativa ni la app actual. Los cronómetros y puntajes son ejemplos; los botones de las pruebas permiten ver los estados del prototipo. Los iconos de cabecera son referencias visuales, no controles del prototipo.",
+  "feature": "odd/tasks/phase-3-canvas.md",
+  "artboards": [
+    {
+      "file": "01-equilibrio-pies-juntos.html",
+      "title": "Equilibrio · Pies juntos",
+      "tradeoff": "La ilustración guía la postura sin competir con el cronómetro.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "02-equilibrio-semi-tandem.html",
+      "title": "Equilibrio · Semi-tándem",
+      "tradeoff": "La ilustración guía la postura sin competir con el cronómetro.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "03-equilibrio-tandem.html",
+      "title": "Equilibrio · Tándem",
+      "tradeoff": "La ilustración guía la postura sin competir con el cronómetro.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "04-velocidad-recorrido-1.html",
+      "title": "Velocidad · Recorrido 1",
+      "tradeoff": "La distancia y la acción de inicio tienen prioridad; aún no hay contexto anterior.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "05-velocidad-recorrido-2.html",
+      "title": "Velocidad · Recorrido 2",
+      "tradeoff": "Referencia aprobada en marcha, con el objetivo explícito y el recorrido anterior en una línea.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "06-silla.html",
+      "title": "Silla · Cinco repeticiones",
+      "tradeoff": "Mismo patrón de medición, con velocidad como contexto secundario.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "07-resultados.html",
+      "title": "Resultados · Examen completo",
+      "tradeoff": "El total toma el lugar del cronómetro; el detalle queda detrás en jerarquía.",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "08-resultados-sin-datos.html",
+      "title": "Resultados · Sin examen completo",
+      "tradeoff": "Sin puntaje ficticio ni pruebas marcadas como terminadas; una salida clara.",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}
