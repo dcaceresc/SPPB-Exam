@@ -1,23 +1,26 @@
 @use '../speed-test/measurement-layout';
 
-/* La página de resultado es la única con superficie propia: el resto son consolas. */
-ion-content {
-  --background: var(--ion-color-light);
-}
+/*
+ * El artboard de resultados no usa tarjetas: página blanca, todo centrado, el puntaje
+ * dominando y el resumen como una lista simple separada por líneas finas. Es lo contrario
+ * de una tarjeta con sombra, así que aquí no hay superficie propia que pintar.
+ */
 
-.empty-title {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
+/* El antetítulo de resultados es el mismo que el de las consolas; no se toca. */
+
+/* El artboard pide centrado, con 8 px de aire entre bloques. */
+.measurement {
+  text-align: center;
+  gap: 8px;
 }
 
 /*
- * El puntaje no hereda el tamaño del cronómetro —104 px en las consolas—: en el artboard
- * es una cifra de 72 px con su propia altura de línea. El peso 600 ya lo pone `.timer-number`.
+ * La cifra del total es más grande que el cronómetro de las consolas: el artboard arranca en
+ * 3,5 rem en lugar de 2,25. El color, el peso y las cifras tabulares ya vienen del parcial.
  */
 .total-score {
-  font-size: 72px;
-  line-height: 1.05;
+  font-size: clamp(3.5rem, 26vw, 6.5rem);
+  line-height: 1;
 }
 
 .total-score small {
@@ -27,37 +30,23 @@ ion-content {
   letter-spacing: 0;
 }
 
-/* El antetítulo del resultado es más pequeño y más espaciado que el de las consolas. */
-.kicker {
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
+/* La explicación del total tiene más ancho de línea que la pista de una consola. */
+.timer-hint {
+  max-inline-size: 30ch;
 }
 
-/*
- * Los puntajes van en una tarjeta: ancho completo, radio de superficie y la sombra en
- * reposo del sistema. `--ion-card-background` es la superficie de tarjeta que Ionic ya
- * define por tema; el respaldo mantiene el blanco del artboard en el tema claro.
- */
-/*
- * El título, el total y la lista son tres piezas sobre el mismo tipo de superficie. El total
- * vivía suelto sobre el fondo gris mientras la lista tenía tarjeta, así que la parte de
- * arriba parecía pegada. Las dos comparten la misma regla para no repetir los valores.
- */
-.hero,
-.summary {
-  inline-size: 100%;
-  padding: 24px 20px;
-  border-radius: var(--app-surface-radius);
-  background: var(--ion-card-background, #fff);
-  box-shadow: var(--app-shadow-card);
-  text-align: start;
-}
-
-.hero {
+.empty-title {
   margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
+/*
+ * El resumen es una lista, no una tarjeta: sin fondo, sin radio y sin sombra. Se limita a
+ * 18 rem para que las cifras no se separen de sus etiquetas en pantallas anchas.
+ */
 .summary {
+  inline-size: min(100%, 18rem);
   margin: 12px 0 0;
   text-align: start;
 }
@@ -67,13 +56,9 @@ ion-content {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  min-block-size: 52px;
+  min-block-size: 48px;
+  border-block-end: 1px solid var(--app-hairline);
   font-size: 0.9375rem;
-}
-
-/* El filete separa de la fila anterior, así que la primera no lo lleva. */
-.summary div + div {
-  border-block-start: 1px solid var(--app-hairline);
 }
 
 .summary dd {
@@ -83,6 +68,7 @@ ion-content {
 }
 
 .summary .detail {
+  min-block-size: 32px;
   padding-inline-start: 12px;
   color: var(--ion-color-medium);
   font-size: 0.8125rem;

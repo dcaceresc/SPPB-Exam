@@ -2,7 +2,7 @@
 
 La aplicación usa la paleta por defecto de Ionic 8, que entra por `@ionic/angular/css/core.css`, y la variante oscura que activa la clase `.ion-palette-dark` mediante el import de `@ionic/angular/css/palettes/dark.class.css` en `src/global.scss:36`.
 
-Además, `src/theme/variables.scss` declara cuatro custom properties `:root` propias para lo que la paleta de Ionic no tiene: superficies, radios, sombra y filetes. No son una paleta nueva; el color sigue saliendo de Ionic.
+Además, `src/theme/variables.scss` declara dos custom properties `:root` propias para lo que la paleta de Ionic no tiene: radios y filetes. No son una paleta nueva; el color sigue saliendo de Ionic.
 
 Todo lo que sigue son valores encontrados en esas fuentes, no propuestas.
 
@@ -41,16 +41,14 @@ Activo bajo `.ion-palette-dark`, que `ThemeService` alterna en `document.documen
 
 Fuente: `@ionic/angular/css/palettes/dark.class.css`, importado en `src/global.scss:36`.
 
-## Superficie, radios, sombra y filetes
+## Radios y filetes
 
 Declaradas en `src/theme/variables.scss`, en `:root`. Son los valores que el artboard usa y que la paleta de Ionic no define: sustituyen a los literales que antes se repetían en las hojas de pantalla.
 
 | Token | Valor | Uso |
 |---|---|---|
 | `--app-hairline` | `rgba(0, 0, 0, 0.1)` | Filete de 1 px: separación entre filas, contorno de control y línea de la guía de progreso |
-| `--app-surface-radius` | `16px` | Radio de tarjeta o superficie |
 | `--app-control-radius` | `12px` | Radio de botón |
-| `--app-shadow-card` | `0 1px 3px rgba(0, 0, 0, 0.08)` | Sombra en reposo de una tarjeta |
 
 ## Tipografía
 
@@ -84,7 +82,7 @@ Múltiplos de 4 px, que es la retícula que Ionic aplica en `ion-card`, `ion-ite
 | Separación entre tarjetas | `16px` |
 | Relleno horizontal de contenido | `16px` |
 | Área táctil mínima | `48px` |
-| Radio de tarjeta | `var(--app-surface-radius)` — `16px` |
+| Radio de tarjeta | `8px` — la app no usa tarjetas con sombra |
 | Radio de botón | `var(--app-control-radius)` — `12px` |
 | Filete | `1px` de `var(--app-hairline)` |
 
@@ -94,7 +92,7 @@ Fuente: `src/app/balance-test/balance-test.page.scss`, `src/app/app-header.compo
 
 - **Encabezado**: `ion-toolbar` con título del diccionario a la izquierda y tres acciones de icono de 48 dp a la derecha, en este orden: tema, idioma, reiniciar. El reinicio se deshabilita mientras corre un cronómetro.
 - **Fila de puntaje**: altura mínima 52 dp, etiqueta a la izquierda y valor a la derecha, y un filete de `1px` de `var(--app-hairline)` en la parte superior de cada fila salvo la primera.
-- **Tarjeta**: superficie con radio `var(--app-surface-radius)` y sombra `var(--app-shadow-card)`; el título de la tarjeta nombra la sección. El resultado final usa relleno de 24 px × 20 px; `ion-card` mantiene el suyo de 16 px.
+- **Tarjeta**: la app no usa tarjetas en resultados. El artboard `exam-guide-screens/07-resultados.html` es una página centrada sobre el fondo, y el resumen se separa con filetes de 1 px, no con una superficie propia.
 - **Botón primario**: `color="primary"`, expandido al ancho del contenedor, altura mínima 48 dp.
 - **Cronómetro**: cifra en `--ion-color-primary`, tamaño de título grande, con el tiempo objetivo siempre visible junto a él.
 - **Estado vacío**: título, mensaje y una acción de salida; nunca ceros inventados.
@@ -106,6 +104,5 @@ Las propiedades propias se invierten bajo la clase `ion-palette-dark`, que es el
 | Propiedad | Claro | Oscuro |
 |---|---|---|
 | `--app-hairline` | `rgba(0, 0, 0, 0.1)` | `rgba(255, 255, 255, 0.14)` |
-| `--app-shadow-card` | `0 1px 3px rgba(0, 0, 0, 0.08)` | `0 1px 3px rgba(0, 0, 0, 0.4)` |
 
 El filete tiene que invertirse: negro al 10 % sobre una superficie oscura no se ve, y el separador de filas y el conector de la guía desaparecían justo cuando el contraste general es más bajo. Los artboards no definen variante oscura, así que el valor oscuro es una decisión del proyecto y no del artboard.

@@ -10,11 +10,8 @@
 :root {
   /* Filete de 1 px para separar filas, pasos y contornos. */
   --app-hairline: rgba(0, 0, 0, 0.1);
-  /* Radio de las superficies —tarjetas— y de los controles —botones—. */
-  --app-surface-radius: 16px;
+  /* Radio de los controles —botones—. */
   --app-control-radius: 12px;
-  /* Sombra en reposo de una tarjeta. */
-  --app-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 /*
@@ -28,5 +25,4 @@
  */
 .ion-palette-dark {
   --app-hairline: rgba(255, 255, 255, 0.14);
-  --app-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
