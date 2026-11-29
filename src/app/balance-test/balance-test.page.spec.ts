@@ -38,6 +38,10 @@ import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BalanceTestPage } from './balance-test.page';
+import { LanguageService } from '../language.service';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResultsService } from '../results.service';
+import { sideBySideStopOutcome } from './side-by-side/side-by-side.component';
 
 /** Sello de build que la página debe leer desde `assets/build-info.json`. */
 const BUILD_INFO = {
@@ -139,5 +143,157 @@ describe('BalanceTestPage build stamp', () => {
     const stamp = fixture.nativeElement.querySelector('.build-stamp') as HTMLElement | null;
     expect(stamp).not.toBeNull();
     expect(stamp?.textContent).toBe('dev · dev · dev');
+  });
+});
+
+/**
+ * El reinicio borra la sesión, así que la pantalla pide confirmación explícita. El
+ * diálogo de superposición de Ionic no se puede usar en el equipo de destino: su
+ * `.alert-wrapper` es `opacity: 0` hasta que la animación de entrada la hace visible,
+ * y sin animación el usuario no ve ningún botón. Esta suite fija el reemplazo: el
+ * modal se muestra al pedir el reinicio, cancelar no toca nada y sólo
+ * confirmar borra la sesión.
+ *
+ * A diferencia de la suite del sello, aquí sí se monta el componente de confirmación
+ * real (el resto de los componentes de la página siguen como elementos vacíos) para
+ * pulsar los mismos botones que el usuario vería.
+ */
+describe('BalanceTestPage confirmación del reinicio', () => {
+  let fixture: ComponentFixture<BalanceTestPage>;
+  let page: BalanceTestPage;
+  let language: LanguageService;
+  let sessionResults: ResultsService;
+
+  const confirmationRoot = () =>
+    fixture.nativeElement.querySelector('[role="alertdialog"]') as HTMLElement | null;
+
+  const confirmationButton = (label: string): HTMLButtonElement => {
+    const root = confirmationRoot();
+
+    if (!root) {
+      throw new Error('La confirmación del reinicio no está visible');
+    }
+
+    const found = Array.from(root.querySelectorAll('button')).find(
+      button => button.textContent?.trim() === label
+    );
+
+    if (!found) {
+      throw new Error(`No se encontró el botón «${label}»`);
+    }
+
+    return found;
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn()
+      }))
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(BUILD_INFO) }))
+    );
+    stubLocalStorage();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideZonelessChangeDetection()]
+    });
+    TestBed.overrideComponent(BalanceTestPage, {
+      set: { imports: [ResetConfirmationComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+    });
+
+    fixture = TestBed.createComponent(BalanceTestPage);
+    fixture.detectChanges();
+
+    page = fixture.componentInstance;
+    language = TestBed.inject(LanguageService);
+    sessionResults = TestBed.inject(ResultsService);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('no muestra la confirmación hasta que se pide el reinicio', () => {
+    expect(confirmationRoot()).toBeNull();
+
+    page.requestRestart();
+    fixture.detectChanges();
+
+    const root = confirmationRoot();
+    expect(root).not.toBeNull();
+    expect(root?.querySelector('h2')?.textContent?.trim()).toBe(
+      language.strings().common.resetConfirmationTitle
+    );
+    expect(root?.querySelector('p')?.textContent?.trim()).toBe(
+      language.strings().common.resetConfirmationMessage
+    );
+    expect(Array.from(root?.querySelectorAll('button') ?? []).map(button => button.textContent?.trim())).toEqual([
+      language.strings().common.resetConfirmationCancel,
+      language.strings().common.resetConfirmationConfirm
+    ]);
+  });
+
+  it('cancelar esconde la confirmación y conserva los resultados de la sesión', () => {
+    page.goToSemiTandem(1);
+    page.goToTandem(1);
+    sessionResults.setBalance({ sideBySide: 1, semiTandem: 1, tandem: 2 });
+    const restart = vi.spyOn(page, 'restart');
+
+    page.requestRestart();
+    fixture.detectChanges();
+    confirmationButton(language.strings().common.resetConfirmationCancel).click();
+    fixture.detectChanges();
+
+    expect(restart).not.toHaveBeenCalled();
+    expect(confirmationRoot()).toBeNull();
+    expect(page.sideBySideScore()).toBe(1);
+    expect(page.semiTandemScore()).toBe(1);
+    expect(page.currentStep()).toBe('tandem');
+    expect(sessionResults.balance()).toEqual({ sideBySide: 1, semiTandem: 1, tandem: 2 });
+  });
+
+  it('confirmar esconde la confirmación y reinicia la sesión', () => {
+    page.goToSemiTandem(1);
+    sessionResults.setBalance({ sideBySide: 1, semiTandem: 0, tandem: 0 });
+
+    page.requestRestart();
+    fixture.detectChanges();
+    confirmationButton(language.strings().common.resetConfirmationConfirm).click();
+    fixture.detectChanges();
+
+    expect(confirmationRoot()).toBeNull();
+    expect(page.sideBySideScore()).toBeNull();
+    expect(page.semiTandemScore()).toBeNull();
+    expect(page.tandemScore()).toBeNull();
+    expect(sessionResults.hasData()).toBe(false);
+  });
+});
+
+/**
+ * Decisión de la prueba de pies juntos, extraída como función pura. Es la regla que
+ * impide que un toque accidental (iniciar y detener en el mismo instante) salte a la
+ * prueba de velocidad y deje semi-tándem y tándem en cero.
+ */
+describe('sideBySideStopOutcome', () => {
+  it('trata como accidental un tiempo detenido por debajo de un segundo', () => {
+    expect(sideBySideStopOutcome(0)).toBe('ignore');
+    expect(sideBySideStopOutcome(999)).toBe('ignore');
+  });
+
+  it('cuenta como «no puede realizarlo» en cuanto alcanza un segundo y todavía no llega a diez', () => {
+    expect(sideBySideStopOutcome(1000)).toBe('unable');
+    expect(sideBySideStopOutcome(9999)).toBe('unable');
+  });
+
+  it('avanza a semi-tándem al llegar a los diez segundos, igual que el temporizador', () => {
+    expect(sideBySideStopOutcome(10000)).toBe('advance');
+    expect(sideBySideStopOutcome(10500)).toBe('advance');
   });
 });

@@ -7,7 +7,7 @@
         <ion-icon slot="icon-only" [name]="theme.isDark() ? 'sunny' : 'moon'"></ion-icon>
       </ion-button>
       <app-language-selector></app-language-selector>
-      <ion-button (click)="reset()">
+      <ion-button (click)="requestReset()">
         <ion-icon slot="icon-only" name="refresh"></ion-icon>
       </ion-button>
     </ion-buttons>
@@ -15,64 +15,92 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="results-content">
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>{{ language.strings().finalResults.summaryTitle }}</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-list lines="full">
-        <ion-item>
-          <ion-label><strong>{{ language.strings().common.balance }}</strong></ion-label>
-          <span slot="end"><strong>{{ balanceSectionScore() }} / 4</strong></span>
-        </ion-item>
-        <ion-item>
-          <ion-label>1. {{ language.strings().balanceTest.sideBySide }}</ion-label>
-          <span slot="end">{{ sideBySideScore() }} / 1</span>
-        </ion-item>
-        <ion-item>
-          <ion-label>2. {{ language.strings().balanceTest.semiTandem }}</ion-label>
-          <span slot="end">{{ semiTandemScore() }} / 1</span>
-        </ion-item>
-        <ion-item>
-          <ion-label>3. {{ language.strings().balanceTest.tandem }}</ion-label>
-          <span slot="end">{{ tandemScore() }} / 2</span>
-        </ion-item>
-
-        <ion-item>
-          <ion-label><strong>{{ language.strings().common.speed }}</strong></ion-label>
-          <span slot="end"><strong>{{ speedSectionScore() }} / 4</strong></span>
-        </ion-item>
-        <ion-item>
-          <ion-label>1. {{ language.strings().speedTest.trail1 }}</ion-label>
-          <span slot="end">{{ trail1Score() }} / 4</span>
-        </ion-item>
-        <ion-item>
-          <ion-label>2. {{ language.strings().speedTest.trail2 }}</ion-label>
-          <span slot="end">{{ trail2Score() }} / 4</span>
-        </ion-item>
-        @if (bestMetersPerSecond()) {
+  @if (hasCompleteResults()) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ language.strings().finalResults.summaryTitle }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="full">
           <ion-item>
-            <ion-label>{{ language.strings().finalResults.bestSpeed }}</ion-label>
-            <span slot="end">{{ bestMetersPerSecond() }} m/s</span>
+            <ion-label><strong>{{ language.strings().common.balance }}</strong></ion-label>
+            <span slot="end"><strong>{{ balanceScore() ?? '—' }} / 4</strong></span>
           </ion-item>
-        }
+          <ion-item>
+            <ion-label>1. {{ language.strings().balanceTest.sideBySide }}</ion-label>
+            <span slot="end">{{ sideBySideScore() ?? '—' }} / 1</span>
+          </ion-item>
+          <ion-item>
+            <ion-label>2. {{ language.strings().balanceTest.semiTandem }}</ion-label>
+            <span slot="end">{{ semiTandemScore() ?? '—' }} / 1</span>
+          </ion-item>
+          <ion-item>
+            <ion-label>3. {{ language.strings().balanceTest.tandem }}</ion-label>
+            <span slot="end">{{ tandemScore() ?? '—' }} / 2</span>
+          </ion-item>
 
-        <ion-item>
-          <ion-label><strong>{{ language.strings().chairStandTest.summaryTitle }}</strong></ion-label>
-          <span slot="end"><strong>{{ chairStandScore() }} / 4</strong></span>
-        </ion-item>
+          <ion-item>
+            <ion-label><strong>{{ language.strings().common.speed }}</strong></ion-label>
+            <span slot="end"><strong>{{ speedScore() ?? '—' }} / 4</strong></span>
+          </ion-item>
+          <ion-item>
+            <ion-label>1. {{ language.strings().speedTest.trail1 }}</ion-label>
+            <span slot="end">{{ trail1Score() ?? '—' }} / 4</span>
+          </ion-item>
+          <ion-item>
+            <ion-label>2. {{ language.strings().speedTest.trail2 }}</ion-label>
+            <span slot="end">{{ trail2Score() ?? '—' }} / 4</span>
+          </ion-item>
+          @if (bestMetersPerSecond()) {
+            <ion-item>
+              <ion-label>{{ language.strings().finalResults.bestSpeed }}</ion-label>
+              <span slot="end">{{ bestMetersPerSecond() }} m/s</span>
+            </ion-item>
+          }
 
-        <ion-item>
-          <ion-label><strong>{{ language.strings().finalResults.totalFinal }}</strong></ion-label>
-          <span slot="end"><strong>{{ finalTotalScore() }} / 12</strong></span>
-        </ion-item>
-      </ion-list>
-    </ion-card-content>
-  </ion-card>
+          <ion-item>
+            <ion-label><strong>{{ language.strings().chairStandTest.summaryTitle }}</strong></ion-label>
+            <span slot="end"><strong>{{ chairStandScore() ?? '—' }} / 4</strong></span>
+          </ion-item>
+          @if (unableToPerform()) {
+            <ion-item>
+              <ion-label class="unable-label">{{ language.strings().common.unableToPerform }}</ion-label>
+            </ion-item>
+          }
 
-  <ion-card>
-    <ion-card-content>
-      <ion-button expand="full" color="primary" (click)="reset()">{{ language.strings().finalResults.resetTests }}</ion-button>
-    </ion-card-content>
-  </ion-card>
+          <ion-item>
+            <ion-label><strong>{{ language.strings().finalResults.totalFinal }}</strong></ion-label>
+            <span slot="end"><strong>{{ finalTotalScore() ?? '—' }} / 12</strong></span>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-content>
+        <ion-button expand="full" color="primary" (click)="requestReset()">{{ language.strings().finalResults.resetTests }}</ion-button>
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <ion-card class="empty-card">
+      <ion-card-header>
+        <ion-card-title>{{ language.strings().finalResults.emptyTitle }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content class="empty-content">
+        <p class="empty-message">{{ language.strings().finalResults.emptyMessage }}</p>
+        <ion-button expand="full" color="primary" (click)="goToStart()">
+          {{ language.strings().finalResults.emptyStart }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-content>
+
+<!-- Fuera de ion-content: el modal es una capa fija de toda la ventana. -->
+@if (resetConfirmationVisible()) {
+  <app-reset-confirmation
+    [strings]="language.strings().common"
+    (cancelled)="cancelReset()"
+    (confirmed)="confirmReset()"
+  />
+}

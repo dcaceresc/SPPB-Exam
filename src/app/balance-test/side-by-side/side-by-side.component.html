@@ -27,6 +27,9 @@
       <ion-button expand="full" [color]="buttonColor()" (click)="toggleTimer()">
         {{ buttonText() }}
       </ion-button>
+      <ion-button expand="full" fill="outline" color="medium" (click)="cannotPerform()" [disabled]="running()">
+        {{ language.strings().common.unableToPerform }}
+      </ion-button>
     }
 
     @if (completed()) {

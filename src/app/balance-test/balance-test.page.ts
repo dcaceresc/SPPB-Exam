@@ -9,6 +9,8 @@ import { addIcons } from 'ionicons';
 import { refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResultsService } from '../results.service';
 import { SideBySideComponent } from './side-by-side/side-by-side.component';
 import { SemiTandemComponent } from './semi-tandem/semi-tandem.component';
 import { TandemComponent } from './tandem/tandem.component';
@@ -64,6 +66,7 @@ function normalizeBuildInfo(raw: unknown): BuildInfo {
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
     LanguageSelectorComponent,
+    ResetConfirmationComponent,
     SideBySideComponent, SemiTandemComponent, TandemComponent
   ]
 })
@@ -86,11 +89,13 @@ export class BalanceTestPage {
   sideBySideScore = signal<number | null>(null);
   semiTandemScore = signal<number | null>(null);
   tandemScore = signal<number | null>(null);
+  resetConfirmationVisible = signal(false);
   sectionScore = computed(() => (this.sideBySideScore() ?? 0) + (this.semiTandemScore() ?? 0) + (this.tandemScore() ?? 0));
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
@@ -121,6 +126,12 @@ export class BalanceTestPage {
   }
 
   goToSpeedTest() {
+    this.sessionResults.setBalance({
+      sideBySide: this.sideBySideScore() ?? 0,
+      semiTandem: this.semiTandemScore() ?? 0,
+      tandem: this.tandemScore() ?? 0
+    });
+
     this.router.navigate(['/speed-test'], {
       queryParams: {
         sideBySideScore: this.sideBySideScore() ?? 0,
@@ -131,11 +142,32 @@ export class BalanceTestPage {
     });
   }
 
+  /**
+   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
+   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
+   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
+   */
+  requestRestart(): void {
+    this.resetConfirmationVisible.set(true);
+  }
+
+  /** Cancelar cierra la confirmación y no toca ningún resultado. */
+  cancelRestart(): void {
+    this.resetConfirmationVisible.set(false);
+  }
+
+  /** Sólo la confirmación explícita borra la sesión. */
+  confirmRestart(): void {
+    this.resetConfirmationVisible.set(false);
+    this.restart();
+  }
+
   restart() {
     this.currentStep.set('');
     this.sideBySideScore.set(null);
     this.semiTandemScore.set(null);
     this.tandemScore.set(null);
+    this.sessionResults.clear();
 
     setTimeout(() => {
       this.currentStep.set('side-by-side');

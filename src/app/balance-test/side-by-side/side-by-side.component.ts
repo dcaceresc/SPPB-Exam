@@ -2,6 +2,29 @@ import { Component, OnDestroy, signal, computed, Output, EventEmitter } from '@a
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonButton, IonProgressBar } from '@ionic/angular/standalone';
 import { LanguageService } from '../../language.service';
 
+/** Qué hacer al detener el cronómetro de pies juntos. */
+export type SideBySideStopOutcome = 'ignore' | 'unable' | 'advance';
+
+/** Un toque por debajo de este tiempo es accidental y no debe tener efecto. */
+export const SIDE_BY_SIDE_ACCIDENTAL_MS = 1000;
+
+/** Tiempo que la prueba mantiene la postura; al alcanzarlo avanza a semi-tándem. */
+export const SIDE_BY_SIDE_FULL_MS = 10000;
+
+/**
+ * Decisión pura al detener la prueba de pies juntos:
+ * - menos de un segundo: toque accidental, no avanza ni salta a ninguna prueba;
+ * - de un segundo a menos de diez: «no puede realizarlo» y salta a velocidad;
+ * - diez segundos o más: avanza a semi-tándem.
+ */
+export function sideBySideStopOutcome(elapsedMs: number): SideBySideStopOutcome {
+  if (elapsedMs < SIDE_BY_SIDE_ACCIDENTAL_MS) {
+    return 'ignore';
+  }
+
+  return elapsedMs < SIDE_BY_SIDE_FULL_MS ? 'unable' : 'advance';
+}
+
 @Component({
   selector: 'app-side-by-side',
   templateUrl: './side-by-side.component.html',
@@ -21,6 +44,7 @@ export class SideBySideComponent implements OnDestroy {
   time = signal(0); // ms
   running = signal(false);
   completed = signal(false);
+  unable = signal(false);
 
   @Output() nextStep = new EventEmitter<number>();
   @Output() skipToSpeedTest = new EventEmitter<void>();
@@ -34,7 +58,7 @@ export class SideBySideComponent implements OnDestroy {
   milliseconds = computed(() => this.time() % 1000);
 
   displayMilliseconds = computed(() => Math.floor(this.milliseconds() / 100));
-  progress = computed(() => this.time() / 10000);
+  progress = computed(() => this.time() / SIDE_BY_SIDE_FULL_MS);
 
   buttonText = computed(() => this.running() ? this.language.strings().common.stop : this.language.strings().common.start);
   buttonColor = computed(() => this.running() ? 'danger' : 'success');
@@ -42,15 +66,38 @@ export class SideBySideComponent implements OnDestroy {
   toggleTimer() {
     if (this.running()) {
       this.stopTimer();
+
+      // ⛔ un toque por debajo de un segundo no avanza ni salta: se descarta
+      if (sideBySideStopOutcome(this.time()) === 'ignore') {
+        this.time.set(0);
+        this.completed.set(false);
+        this.unable.set(false);
+        return;
+      }
+
       this.completed.set(true);
     } else {
       this.startTimer();
     }
   }
 
+  cannotPerform() {
+    this.stopTimer();
+    this.time.set(0);
+    this.unable.set(true);
+    this.completed.set(true);
+  }
+
   goNext() {
-    this.nextStep.emit(this.time() >= 10000 ? 1 : 0);
-    if (this.time() < 10000) {
+    const outcome: SideBySideStopOutcome = this.unable() ? 'unable' : sideBySideStopOutcome(this.time());
+
+    if (outcome === 'ignore') {
+      return;
+    }
+
+    this.nextStep.emit(outcome === 'advance' ? 1 : 0);
+
+    if (outcome === 'unable') {
       this.skipToSpeedTest.emit();
     }
   }
@@ -59,10 +106,12 @@ export class SideBySideComponent implements OnDestroy {
     this.stopTimer();
     this.time.set(0);
     this.completed.set(false);
+    this.unable.set(false);
   }
 
   startTimer() {
     this.completed.set(false);
+    this.unable.set(false);
     this.running.set(true);
 
     const start = Date.now() - this.time();
@@ -71,8 +120,8 @@ export class SideBySideComponent implements OnDestroy {
       const current = Date.now() - start;
 
       // ⛔ cortar en 10 segundos
-      if (current >= 10000) {
-        this.time.set(10000);
+      if (current >= SIDE_BY_SIDE_FULL_MS) {
+        this.time.set(SIDE_BY_SIDE_FULL_MS);
         this.stopTimer();
         this.completed.set(true);
         return;

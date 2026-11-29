@@ -9,6 +9,8 @@ import { addIcons } from 'ionicons';
 import { walk, refresh, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -19,7 +21,8 @@ import { ThemeService } from '../theme.service';
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
     IonCard, IonCardContent, IonCardHeader, IonCardTitle,
     IonList, IonItem, IonLabel,
-    LanguageSelectorComponent
+    LanguageSelectorComponent,
+    ResetConfirmationComponent
   ]
 })
 export class SpeedTestPage implements OnDestroy {
@@ -29,6 +32,7 @@ export class SpeedTestPage implements OnDestroy {
   unableToPerform = signal(false);
   currentTrail = signal<1 | 2>(1);
   secondTrailCompleted = signal(false);
+  resetConfirmationVisible = signal(false);
 
   trail1Score = signal<number | null>(null);
   trail2Score = signal<number | null>(null);
@@ -54,6 +58,7 @@ export class SpeedTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
@@ -168,6 +173,14 @@ export class SpeedTestPage implements OnDestroy {
   }
 
   goToChairStandTest() {
+    this.sessionResults.setSpeed({
+      bestMetersPerSecond: Math.max(this.trail1MetersPerSecond() ?? 0, this.trail2MetersPerSecond() ?? 0),
+      trail1TimeMs: this.trail1TimeMs() ?? 0,
+      trail2TimeMs: this.trail2TimeMs() ?? 0,
+      trail1Score: this.trail1Score() ?? 0,
+      trail2Score: this.trail2Score() ?? 0
+    });
+
     this.router.navigate(['/chair-stand-test'], {
       queryParams: {
         sideBySideScore: this.sideBySideScore(),
@@ -182,6 +195,26 @@ export class SpeedTestPage implements OnDestroy {
         totalScore: this.totalScore()
       }
     });
+  }
+
+  /**
+   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
+   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
+   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
+   */
+  requestReset(): void {
+    this.resetConfirmationVisible.set(true);
+  }
+
+  /** Cancelar cierra la confirmación y no toca ningún resultado. */
+  cancelReset(): void {
+    this.resetConfirmationVisible.set(false);
+  }
+
+  /** Sólo la confirmación explícita borra la sesión. */
+  confirmReset(): void {
+    this.resetConfirmationVisible.set(false);
+    this.reset();
   }
 
   reset() {
@@ -201,6 +234,8 @@ export class SpeedTestPage implements OnDestroy {
     this.semiTandemScore.set(0);
     this.tandemScore.set(0);
     this.balanceScore.set(0);
+
+    this.sessionResults.clear();
 
     this.router.navigate(['/'], {
       queryParams: { restart: 1 }

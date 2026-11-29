@@ -21,6 +21,8 @@ import { addIcons } from 'ionicons';
 import { refresh, body, moon, sunny } from 'ionicons/icons';
 import { LanguageSelectorComponent } from '../language-selector/language-selector.component';
 import { LanguageService } from '../language.service';
+import { ResetConfirmationComponent } from '../reset-confirmation.component';
+import { ResultsService } from '../results.service';
 import { ThemeService } from '../theme.service';
 
 @Component({
@@ -43,7 +45,8 @@ import { ThemeService } from '../theme.service';
     IonList,
     IonItem,
     IonLabel,
-    LanguageSelectorComponent
+    LanguageSelectorComponent,
+    ResetConfirmationComponent
   ]
 })
 export class ChairStandTestPage implements OnDestroy {
@@ -51,6 +54,7 @@ export class ChairStandTestPage implements OnDestroy {
   running = signal(false);
   finished = signal(false);
   unableToPerform = signal(false);
+  resetConfirmationVisible = signal(false);
 
   sideBySideScore = signal(0);
   semiTandemScore = signal(0);
@@ -69,6 +73,7 @@ export class ChairStandTestPage implements OnDestroy {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private sessionResults: ResultsService,
     public theme: ThemeService,
     public language: LanguageService
   ) {
@@ -184,6 +189,12 @@ export class ChairStandTestPage implements OnDestroy {
   }
 
   goToFinalResults(chairStandScore: number) {
+    this.sessionResults.setChairStand({
+      timeMs: this.time(),
+      score: chairStandScore,
+      unableToPerform: this.unableToPerform()
+    });
+
     this.router.navigate(['/final-results'], {
       queryParams: {
         sideBySideScore: this.sideBySideScore(),
@@ -196,6 +207,26 @@ export class ChairStandTestPage implements OnDestroy {
         chairStandScore
       }
     });
+  }
+
+  /**
+   * Pide confirmación antes de borrar la sesión. La confirmación es un modal propio
+   * (ver `ResetConfirmationComponent`) sin la maquinaria de overlays de Ionic: el
+   * cuadro nace visible, así que se ve y se puede usar con las animaciones desactivadas.
+   */
+  requestReset(): void {
+    this.resetConfirmationVisible.set(true);
+  }
+
+  /** Cancelar cierra la confirmación y no toca ningún resultado. */
+  cancelReset(): void {
+    this.resetConfirmationVisible.set(false);
+  }
+
+  /** Sólo la confirmación explícita borra la sesión. */
+  confirmReset(): void {
+    this.resetConfirmationVisible.set(false);
+    this.reset();
   }
 
   reset() {
@@ -211,6 +242,8 @@ export class ChairStandTestPage implements OnDestroy {
     this.balanceScore.set(0);
     this.speedScore.set(0);
     this.previousTotalScore.set(0);
+
+    this.sessionResults.clear();
 
     this.router.navigate(['/'], {
       queryParams: { restart: 1 }
