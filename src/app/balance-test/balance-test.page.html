@@ -53,4 +53,6 @@
     <app-tandem class="test-step" (result)="saveTandemResult($event)" (skipToSpeedTest)="goToSpeedTest()" />
   }
 
+  <p class="build-stamp">{{ version() }} · {{ commit() }} · {{ buildDate() }}</p>
+
 </ion-content>

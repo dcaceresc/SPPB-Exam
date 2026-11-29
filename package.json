@@ -1,15 +1,19 @@
 {
-  "name": "sppbApp",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "name": "sppb-exam",
+  "version": "0.1.0",
+  "description": "SPPB (Short Physical Performance Battery) score calculator",
+  "author": "DCC Studio",
+  "homepage": "https://github.com/dcaceresc/SPPB-Exam",
+  "repository": "https://github.com/dcaceresc/SPPB-Exam",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "lint": "ng lint"
+    "start": "node scripts/build-info.mjs && ng serve",
+    "build": "node scripts/build-info.mjs && ng build",
+    "watch": "node scripts/build-info.mjs && ng build --watch --configuration development",
+    "test": "node scripts/build-info.mjs && ng test",
+    "test:scripts": "node --test scripts/version.test.mjs scripts/build-info.test.mjs scripts/no-hardcoded-version.test.mjs scripts/ci-workflow.test.mjs",
+    "lint": "node scripts/build-info.mjs && ng lint",
+    "build-info": "node scripts/build-info.mjs"
   },
   "packageManager": "pnpm@12.23.0",
   "private": true,
@@ -56,6 +60,5 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.62.1",
     "vitest": "^4.1.9"
-  },
-  "description": "An Ionic project"
+  }
 }

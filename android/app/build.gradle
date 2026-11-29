@@ -1,5 +1,110 @@
 apply plugin: 'com.android.application'
 
+// La versión viene de android/version.properties, generado por scripts/build-info.mjs
+// a partir de package.json. Ese archivo no se versiona, así que en un clon limpio se usa
+// un valor de relleno y la configuración sigue funcionando: assembleDebug y la
+// sincronización con Android Studio no pueden depender de un paso de JavaScript.
+// Un release nunca se publica sin identidad porque la tarea verifyBuildInfoAsset detiene
+// el build cuando falta el sello de build o cuando no identifica la versión.
+def versionPropertiesFile = rootProject.file('version.properties')
+def versionProperties = new Properties()
+if (versionPropertiesFile.exists()) {
+    versionPropertiesFile.withInputStream { versionProperties.load(it) }
+} else {
+    logger.warn(
+        "android/version.properties no existe: se usa la versión de relleno 0.0.0 (1). " +
+        "Ejecuta 'pnpm build' en la raíz del proyecto para generar la versión real."
+    )
+}
+def sppbVersionName = versionProperties.getProperty('sppbVersionName') ?: '0.0.0'
+def sppbVersionCode = versionProperties.getProperty('sppbVersionCode') ?: '1'
+
+// El keystore y sus credenciales viven fuera del repositorio, en android/keystore.properties.
+// Si el archivo no existe (clon limpio), el release se compila sin firma.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+
+    // Un archivo incompleto produciría un error opaco (rootProject.file(null)); se validan
+    // las cuatro claves antes de usarlas.
+    def requiredKeystoreKeys = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+    def missingKeystoreKeys = requiredKeystoreKeys.findAll { key ->
+        !keystoreProperties.getProperty(key)?.trim()
+    }
+    if (!missingKeystoreKeys.isEmpty()) {
+        throw new GradleException(
+            "android/keystore.properties no define " + missingKeystoreKeys.join(', ') + ". " +
+            "Completa esas claves para firmar el release, o elimina android/keystore.properties " +
+            "para compilar sin firma de release."
+        )
+    }
+}
+
+// Un release nunca debe publicarse sin identidad. El sello lo genera scripts/build-info.mjs
+// y lo copia 'cap sync'; sin ese paso el asset falta o dice 'dev', así que el release se detiene.
+def buildInfoAsset = file('src/main/assets/public/assets/build-info.json')
+def verifyBuildInfoAsset = tasks.register('verifyBuildInfoAsset') {
+    group = 'verification'
+    description = 'Verifica que el asset build-info.json identifique la versión antes de un release.'
+    doLast {
+        def guidance = "Ejecuta 'pnpm build' y después 'npx cap sync android' en la raíz del proyecto " +
+            "para generar y copiar el sello, y vuelve a compilar el release."
+        if (!buildInfoAsset.exists()) {
+            throw new GradleException("No se encontró " + buildInfoAsset + ". " + guidance)
+        }
+        def buildInfo = new groovy.json.JsonSlurper().parseText(buildInfoAsset.text)
+        def assetVersion = buildInfo instanceof Map ? buildInfo.get('version')?.toString()?.trim() : null
+        def assetCode = buildInfo instanceof Map ? buildInfo.get('versionCode')?.toString()?.trim() : null
+        def assetCommit = buildInfo instanceof Map ? buildInfo.get('commit')?.toString()?.trim() : null
+        def assetDate = buildInfo instanceof Map ? buildInfo.get('buildDate')?.toString()?.trim() : null
+        if (!assetVersion || assetVersion == 'dev' || !assetCommit || assetCommit == 'dev') {
+            throw new GradleException(
+                buildInfoAsset.path + " no identifica el release (version: " + assetVersion +
+                ", commit: " + assetCommit + "). " + guidance
+            )
+        }
+        if (!assetDate || !(assetDate ==~ /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/)) {
+            throw new GradleException(
+                buildInfoAsset.path + " no expone una fecha de build válida en formato ISO-8601 UTC (buildDate: " +
+                assetDate + "). " + guidance
+            )
+        }
+
+        // El sello tiene que coincidir con la versión declarada del proyecto...
+        def packageJsonFile = rootProject.file('../package.json')
+        def packageVersion = new groovy.json.JsonSlurper()
+            .parseText(packageJsonFile.text).get('version')?.toString()?.trim()
+        if (assetVersion != packageVersion) {
+            throw new GradleException(
+                "El sello dice " + assetVersion + " pero package.json dice " + packageVersion + ". " + guidance
+            )
+        }
+
+        // ...y con la versión nativa que Gradle escribe en el AAB.
+        if (!versionPropertiesFile.exists()) {
+            throw new GradleException(
+                "Falta android/version.properties, que define el versionName y versionCode del release. " + guidance
+            )
+        }
+        def nativeVersion = versionProperties.getProperty('sppbVersionName')?.trim()
+        def nativeCode = versionProperties.getProperty('sppbVersionCode')?.trim()
+        if (nativeVersion != assetVersion || nativeCode != assetCode) {
+            throw new GradleException(
+                "La versión nativa (" + nativeVersion + " / " + nativeCode + ") no coincide con el sello (" +
+                assetVersion + " / " + assetCode + "). " + guidance
+            )
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'preReleaseBuild') {
+        task.dependsOn verifyBuildInfoAsset
+    }
+}
+
 android {
     namespace = "com.dccstudio.sppbexam"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +112,8 @@ android {
         applicationId "com.dccstudio.sppbexam"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode sppbVersionCode.toInteger()
+        versionName sppbVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +121,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                // La ruta relativa de storeFile se resuelve contra android/, no contra android/app/.
+                storeFile rootProject.file(keystoreProperties.getProperty('storeFile'))
+                storePassword keystoreProperties.getProperty('storePassword')
+                keyAlias keystoreProperties.getProperty('keyAlias')
+                keyPassword keystoreProperties.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
