@@ -7,13 +7,7 @@ import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
 import { SppbScoring } from '../sppb-scoring';
-
-/**
- * Diez repintados por segundo. La pantalla muestra una décima de segundo, así que un tic
- * más rápido sólo cuesta repintados. El tiempo medido no depende de esta frecuencia: al
- * detener el cronómetro se lee el reloj, no el último tic.
- */
-const TIMER_REFRESH_MS = 100;
+import { TIMER_REFRESH_MS } from '../timers';
 
 @Component({
   selector: 'app-speed-test',

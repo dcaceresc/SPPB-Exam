@@ -94,6 +94,12 @@ Use one command for both steps:
 pnpm android:sync
 ```
 
+When the change touches native configuration — plugins, permissions, the manifest — Gradle can reuse intermediates from the previous build and package files that no longer exist. Clean first:
+
+```bash
+pnpm android:rebuild   # sync, then gradlew clean
+```
+
 Then, in Android Studio: **Build → Clean Project**, and generate or run the APK. The clean matters: stale Gradle intermediates can package files from the previous build, such as a plugin list that still names plugins already removed.
 
 To confirm what you installed, look at the build stamp on the balance screen: version, commit and date. If the commit is not the one you just built, the bundle is stale.

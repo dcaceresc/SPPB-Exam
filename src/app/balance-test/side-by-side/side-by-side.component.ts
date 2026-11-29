@@ -1,16 +1,10 @@
 import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
 import { BalanceMeasurementComponent } from '../balance-measurement.component';
 import { SIDE_BY_SIDE_FULL_MS, SppbScoring, type SideBySideStopOutcome } from '../../sppb-scoring';
+import { TIMER_REFRESH_MS } from '../../timers';
 
 export { SIDE_BY_SIDE_ACCIDENTAL_MS, SIDE_BY_SIDE_FULL_MS, sideBySideStopOutcome } from '../../sppb-scoring';
 export type { SideBySideStopOutcome } from '../../sppb-scoring';
-
-/**
- * Diez repintados por segundo. La pantalla muestra una décima de segundo y la postura se
- * cierra en un tiempo fijo, así que el tic no decide lo medido: cortar en 10 s fija el
- * valor exacto y una parada manual conserva la última décima completa.
- */
-const TIMER_REFRESH_MS = 100;
 
 @Component({
   selector: 'app-side-by-side',
@@ -32,10 +26,15 @@ export class SideBySideComponent implements OnDestroy {
   @Output() skipToSpeedTest = new EventEmitter<void>();
 
   private intervalId: ReturnType<typeof setInterval> | undefined;
+  private startTime = 0;
 
   toggleTimer() {
     if (this.running()) {
       this.stopTimer();
+
+      // Lo medido es el reloj real, no el último tic: la frecuencia del repintado no puede
+      // recortar el tiempo guardado ni perder un toque legítimo en el umbral de un segundo.
+      this.time.set(this.elapsedTime());
 
       // ⛔ un toque por debajo de un segundo no avanza ni salta: se descarta
       if (SppbScoring.sideBySideStopOutcome(this.time()) === 'ignore') {
@@ -84,10 +83,10 @@ export class SideBySideComponent implements OnDestroy {
     this.unable.set(false);
     this.running.set(true);
 
-    const start = Date.now() - this.time();
+    this.startTime = Date.now() - this.time();
 
     this.intervalId = setInterval(() => {
-      const current = Date.now() - start;
+      const current = this.elapsedTime();
 
       // ⛔ cortar en 10 segundos
       if (current >= SIDE_BY_SIDE_FULL_MS) {
@@ -104,6 +103,10 @@ export class SideBySideComponent implements OnDestroy {
   stopTimer() {
     this.running.set(false);
     clearInterval(this.intervalId);
+  }
+
+  private elapsedTime() {
+    return Date.now() - this.startTime;
   }
 
   ngOnDestroy() {

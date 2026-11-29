@@ -1,6 +1,6 @@
 {
   "name": "sppb-exam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SPPB (Short Physical Performance Battery) score calculator",
   "author": "DCC Studio",
   "license": "MIT",
@@ -11,6 +11,8 @@
     "start": "node scripts/build-info.mjs && ng serve",
     "build": "node scripts/build-info.mjs && ng build",
     "android:sync": "pnpm build && npx cap sync android",
+    "android:clean": "node scripts/android-clean.mjs",
+    "android:rebuild": "pnpm android:sync && pnpm android:clean",
     "watch": "node scripts/build-info.mjs && ng build --watch --configuration development",
     "test": "node scripts/build-info.mjs && ng test",
     "test:scripts": "node --test scripts/version.test.mjs scripts/build-info.test.mjs scripts/no-hardcoded-version.test.mjs scripts/ci-workflow.test.mjs scripts/android-sync.test.mjs",

@@ -8,6 +8,7 @@ import { stubLocalStorage } from '../../testing/local-storage.stub';
 import { BalanceTestPage } from './balance-test.page';
 import { BalanceMeasurementComponent } from './balance-measurement.component';
 import { LanguageService } from '../language.service';
+import { TIMER_REFRESH_MS } from '../timers';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
 import { AppHeaderComponent } from '../app-header.component';
@@ -255,6 +256,10 @@ describe('BalanceTestPage canvas de equilibrio', () => {
 
   function tick(milliseconds: number) {
     vi.advanceTimersByTime(milliseconds);
+
+    // El cronómetro repinta cada TIMER_REFRESH_MS: avanzar el intervalo completo garantiza
+    // un repintado después del instante pedido, sin tocar lo que se mide.
+    vi.advanceTimersByTime(TIMER_REFRESH_MS);
     fixture.detectChanges();
   }
 
@@ -404,7 +409,11 @@ describe('BalanceTestPage canvas de equilibrio', () => {
     }
 
     click('Start');
-    tick(elapsedMs);
+
+    // La parada se mide en el instante exacto: el tope de un repintado que usa `tick` para
+    // las cifras desplazaría el reloj por encima del tiempo que este caso quiere probar.
+    vi.advanceTimersByTime(elapsedMs);
+    fixture.detectChanges();
     click('Stop');
     expect(actions()).toEqual(['Next', 'Reset']);
     expect(results.balance()).toBeNull();
@@ -415,6 +424,24 @@ describe('BalanceTestPage canvas de equilibrio', () => {
     expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/speed-test'], {
       queryParams: { sideBySideScore: sideBySide, semiTandemScore: 0, tandemScore: 0, balanceScore: sideBySide }
     });
+  });
+
+  it('guarda el tiempo del reloj al detener la postura a mano y no el último repintado', () => {
+    click('Start');
+    vi.advanceTimersByTime(990);
+    fixture.detectChanges();
+    expect(text('[role="timer"]')).toBe('0.9 s');
+
+    // La parada cae entre dos repintados: el último tic dice 0,99 s y el reloj, 1,00 s.
+    vi.advanceTimersByTime(10);
+    fixture.detectChanges();
+    expect(text('[role="timer"]')).toBe('0.9 s');
+
+    click('Stop');
+
+    expect(text('[role="timer"]')).toBe('1.0 s');
+    expect(actions()).toEqual(['Next', 'Reset']);
+    expect(results.balance()).toBeNull();
   });
 
   it('conserva el cierre automático a 10 s y guarda el puntaje anterior del tándem al avanzar', () => {

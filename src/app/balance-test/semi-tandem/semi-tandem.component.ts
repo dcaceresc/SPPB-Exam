@@ -1,13 +1,7 @@
 import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angular/core';
 import { BalanceMeasurementComponent } from '../balance-measurement.component';
 import { SppbScoring } from '../../sppb-scoring';
-
-/**
- * Diez repintados por segundo. La pantalla muestra una décima de segundo y la postura se
- * cierra en un tiempo fijo, así que el tic no decide lo medido: cortar en 10 s fija el
- * valor exacto y una parada manual conserva la última décima completa.
- */
-const TIMER_REFRESH_MS = 100;
+import { TIMER_REFRESH_MS } from '../../timers';
 
 @Component({
   selector: 'app-semi-tandem',
@@ -28,10 +22,16 @@ export class SemiTandemComponent implements OnDestroy {
   @Output() skipToSpeedTest = new EventEmitter<void>();
 
   private intervalId: ReturnType<typeof setInterval> | undefined;
+  private startTime = 0;
 
   toggleTimer() {
     if (this.running()) {
       this.stopTimer();
+
+      // Lo medido es el reloj real, no el último tic: la frecuencia del repintado no puede
+      // recortar el tiempo guardado ni el puntaje que se deduce de él.
+      this.time.set(this.elapsedTime());
+
       this.completed.set(true);
     } else {
       this.startTimer();
@@ -63,9 +63,9 @@ export class SemiTandemComponent implements OnDestroy {
     this.unable.set(false);
     this.completed.set(false);
     this.running.set(true);
-    const start = Date.now() - this.time();
+    this.startTime = Date.now() - this.time();
     this.intervalId = setInterval(() => {
-      const current = Date.now() - start;
+      const current = this.elapsedTime();
       if (current >= 10000) {
         this.time.set(10000);
         this.stopTimer();
@@ -79,6 +79,10 @@ export class SemiTandemComponent implements OnDestroy {
   stopTimer() {
     this.running.set(false);
     clearInterval(this.intervalId);
+  }
+
+  private elapsedTime() {
+    return Date.now() - this.startTime;
   }
 
   ngOnDestroy() {
