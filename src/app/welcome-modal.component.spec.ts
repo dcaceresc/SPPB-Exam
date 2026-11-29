@@ -187,14 +187,15 @@ describe('WelcomeModalComponent', () => {
       `P:${STRINGS.privacy}`,
       `P:${STRINGS.supportOptional}`,
       STRINGS.supportKoFi,
+      STRINGS.supportPaypal,
       `input:${STRINGS.dontShowAgain}`,
       STRINGS.close
     ]);
   });
 
   it('usa botones HTML reales y una casilla real, sin componentes de superposición', () => {
-    // Ko-fi y cerrar: PayPal sólo aparece cuando hay una dirección real configurada.
-    expect(buttons()).toHaveLength(2);
+    // Ko-fi, PayPal y cerrar.
+    expect(buttons()).toHaveLength(3);
 
     for (const button of buttons()) {
       expect(button.tagName).toBe('BUTTON');
@@ -260,16 +261,19 @@ describe('WelcomeModalComponent', () => {
     expect(fixture.nativeElement.querySelector('iframe')).toBeNull();
   });
 
-  it('no ofrece PayPal mientras no haya una dirección real configurada', () => {
+  it('ofrece PayPal con su dirección real y la abre fuera de la aplicación', () => {
     const labels = Array.from(
       fixture.nativeElement.querySelectorAll(
         '.welcome-support-actions button'
       ) as HTMLElement[]
     ).map((element) => element.getAttribute('aria-label'));
 
-    expect(SUPPORT_LINKS.paypal).toBe('');
-    expect(labels).toContain(STRINGS.supportKoFi);
-    expect(labels).not.toContain(STRINGS.supportPaypal);
+    expect(SUPPORT_LINKS.paypal).toBe('https://www.paypal.com/paypalme/dcacerescdev');
+    expect(labels).toEqual([STRINGS.supportKoFi, STRINGS.supportPaypal]);
+
+    buttonLabelled(STRINGS.supportPaypal).click();
+
+    expect(window.open).toHaveBeenCalledWith(SUPPORT_LINKS.paypal, '_system');
   });
 
   it('usa «_blank» como respaldo cuando «_system» no abre nada', () => {

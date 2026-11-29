@@ -49,3 +49,5 @@ L6 — El presupuesto de bundle que la fase 5 ajustó se disparó con este cambi
 L7 — Dos cabos sueltos que la fase no puede cerrar sola y quedan declarados: (a) las direcciones reales de Ko-fi y PayPal, hoy con el marcador `TUUSUARIO`; (b) el repositorio no tiene archivo `LICENSE`, así que la frase «de código abierto» del aviso es la intención del autor y no todavía un hecho legal. Hasta que exista una licencia, el código es visible pero sin permiso explícito de reutilización.
 
 L8 — El README está íntegramente en inglés, así que la sección de apoyo se escribió en inglés para no partir el archivo en dos idiomas. La versión en español quedó preparada en el reporte del worker por si se prefiere lo contrario.
+
+L9 — El usuario aportó la dirección real de PayPal (`https://www.paypal.com/paypalme/dcacerescdev`), comprobada con una petición que devolvió 200. El botón vuelve a mostrarse y su prueba exige la dirección exacta. Antes estuvo oculto porque el marcador `TUUSUARIO` podía pertenecer a un desconocido y habría enviado el dinero a esa persona: un enlace de cobro inventado no es un detalle cosmético.

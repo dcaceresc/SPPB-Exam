@@ -27,9 +27,9 @@ SPPB Exam is an open-source, general-purpose tool for anyone who needs to admini
 If the app is useful to you, you can help maintain it through:
 
 - [Ko-fi](https://ko-fi.com/dcacerescdev) — the main option.
-- [PayPal](https://paypal.me/TUUSUARIO) — the alternative.
+- [PayPal](https://www.paypal.com/paypalme/dcacerescdev) — the alternative.
 
-PayPal is still provisional: the address comes from a `paypal.me` profile created in the PayPal account settings, and until it exists the placeholder must stay. Both live in a single constant in `src/app/support-links.ts`, so the change is one line per link.
+Both live in a single constant in `src/app/support-links.ts`, so the change is one line per link.
 
 ## License
 

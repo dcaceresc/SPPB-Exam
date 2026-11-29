@@ -12,16 +12,13 @@ export const SUPPORT_LINKS = {
   koFi: 'https://ko-fi.com/dcacerescdev',
 
   /**
-   * Pendiente: el enlace de PayPal se obtiene creando un perfil en `paypal.me`.
+   * Dirección de cobro tomada del perfil de PayPal de la cuenta.
    *
-   * En paypal.com, con la sesión iniciada, la dirección de cobro se genera en
-   * «PayPal.me» dentro de la configuración de la cuenta; el nombre de usuario que se
-   * elija forma la dirección `https://paypal.me/<usuario>`. No existe un enlace
-   * genérico que funcione sin cuenta: inventarlo llevaría a quien apoya a una página
-   * de error, y un marcador como `paypal.me/TUUSUARIO` podría pertenecer a un
-   * desconocido y enviarle el dinero. Mientras esté vacío, el botón no se muestra.
+   * La forma corta `paypal.me/<usuario>` lleva al mismo sitio, pero se conserva la que
+   * entregó el titular para no cambiar una dirección que ya funciona por una supuesta
+   * equivalencia.
    */
-  paypal: ''
+  paypal: 'https://www.paypal.com/paypalme/dcacerescdev'
 } as const;
 
 /**
