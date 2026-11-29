@@ -10,7 +10,6 @@
 .header-title span {
   display: block;
   font-size: 1.125rem;
-  line-height: 1.2;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -41,7 +40,7 @@
  * que quedar alineada con el título y con el contenido, a 16 px del borde.
  */
 .exam-progress {
-  padding: 0 8px 10px;
+  padding: 0 8px 16px;
 }
 
 .exam-progress-list {
@@ -68,13 +67,25 @@
   color: var(--ion-color-medium);
 }
 
-/* La línea entre pasos separa, no informa: se dibuja fuera del árbol accesible. */
-.exam-progress-step + .exam-progress-step::before {
+/*
+ * La línea entre pasos separa, no informa: se dibuja fuera del árbol accesible. Va detrás
+ * del paso al que sigue y se queda con el hueco sobrante (`flex: 1`), así los pasos se
+ * pegan a su nombre en vez de repartirse el ancho en tercios y dejar la línea como un
+ * muñón de 8 px al principio del paso siguiente.
+ */
+.exam-progress-step:not(:last-child)::after {
   content: '';
-  flex: 0 0 8px;
-  height: 2px;
-  margin-right: 2px;
-  background: var(--ion-color-light);
+  flex: 1;
+  height: 1.5px;
+  background: var(--app-hairline);
+}
+
+/*
+ * El último paso no tiene línea detrás, así que tampoco crece: su parte del hueco se
+ * quedaría vacía al final de la barra.
+ */
+.exam-progress-step:last-child {
+  flex: 0 1 auto;
 }
 
 .exam-progress-dot {
@@ -83,7 +94,7 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  border: 1.5px solid var(--ion-color-medium);
+  border: 1.5px solid var(--app-hairline);
   border-radius: 50%;
   font-size: 0.6875rem;
   line-height: 1;

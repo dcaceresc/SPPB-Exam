@@ -1,9 +1,26 @@
 @use '../speed-test/measurement-layout';
 
-.empty-title {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
+/*
+ * El artboard de resultados no usa tarjetas: página blanca, todo centrado, el puntaje
+ * dominando y el resumen como una lista simple separada por líneas finas. Es lo contrario
+ * de una tarjeta con sombra, así que aquí no hay superficie propia que pintar.
+ */
+
+/* El antetítulo de resultados es el mismo que el de las consolas; no se toca. */
+
+/* El artboard pide centrado, con 8 px de aire entre bloques. */
+.measurement {
+  text-align: center;
+  gap: 8px;
+}
+
+/*
+ * La cifra del total es más grande que el cronómetro de las consolas: el artboard arranca en
+ * 3,5 rem en lugar de 2,25. El color, el peso y las cifras tabulares ya vienen del parcial.
+ */
+.total-score {
+  font-size: clamp(3.5rem, 26vw, 6.5rem);
+  line-height: 1;
 }
 
 .total-score small {
@@ -13,6 +30,21 @@
   letter-spacing: 0;
 }
 
+/* La explicación del total tiene más ancho de línea que la pista de una consola. */
+.timer-hint {
+  max-inline-size: 30ch;
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+/*
+ * El resumen es una lista, no una tarjeta: sin fondo, sin radio y sin sombra. Se limita a
+ * 18 rem para que las cifras no se separen de sus etiquetas en pantallas anchas.
+ */
 .summary {
   inline-size: min(100%, 18rem);
   margin: 12px 0 0;
@@ -25,7 +57,7 @@
   align-items: center;
   gap: 8px;
   min-block-size: 48px;
-  border-block-end: 1px solid var(--ion-color-light-shade);
+  border-block-end: 1px solid var(--app-hairline);
   font-size: 0.9375rem;
 }
 

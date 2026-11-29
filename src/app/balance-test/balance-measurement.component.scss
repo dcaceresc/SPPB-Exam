@@ -85,7 +85,7 @@
   gap: 8px;
 
   ion-button {
-    --border-radius: 12px;
+    --border-radius: var(--app-control-radius);
     margin: 0;
     white-space: normal;
     text-transform: none;
@@ -102,4 +102,16 @@
 .secondary-action {
   min-block-size: 48px;
   font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+/*
+ * Mismo tratamiento que en velocidad y silla: una línea fina en lugar del contorno de Ionic
+ * en gris medio, que competía con la acción principal. Ionic toma el borde y el color de
+ * `--ion-color-base`, que `.ion-color-medium` fija con `!important` en la hoja global, así
+ * que la propiedad personalizada no llega: `::part(native)` es la vía soportada.
+ */
+.secondary-action::part(native) {
+  border: 1px solid var(--app-hairline);
+  color: var(--ion-color-dark);
 }

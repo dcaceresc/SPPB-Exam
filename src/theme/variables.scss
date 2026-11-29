@@ -1,2 +1,28 @@
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
+
+/*
+ * Valores propios que el artboard usa y la paleta de Ionic no tiene. Se declaran una sola
+ * vez aquí para que las hojas de pantalla no repitan literales y para que `design/system.md`
+ * y el código digan lo mismo. No son una paleta nueva: sólo superficies, radios, sombra y
+ * filetes.
+ */
+:root {
+  /* Filete de 1 px para separar filas, pasos y contornos. */
+  --app-hairline: rgba(0, 0, 0, 0.1);
+  /* Radio de los controles —botones—. */
+  --app-control-radius: 12px;
+}
+
+/*
+ * En modo oscuro el filete tiene que invertirse. Negro al 10 % sobre una superficie oscura
+ * no se ve: el separador y el conector de la guía desaparecían justo cuando el contraste
+ * general es más bajo. El blanco al 14 % da una presencia parecida a la del negro al 10 %
+ * sobre blanco, sin llegar a dibujar una línea dura.
+ *
+ * `theme.service.ts` alterna la clase `ion-palette-dark` en el elemento raíz, que es el
+ * mismo gancho que usa la paleta oscura de Ionic.
+ */
+.ion-palette-dark {
+  --app-hairline: rgba(255, 255, 255, 0.14);
+}
