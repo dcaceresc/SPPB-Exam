@@ -5,7 +5,15 @@
 
 <ion-content [fullscreen]="true" class="results-content">
   @if (hasCompleteResults()) {
-    <ion-card>
+    <!--
+      Una sola acción dominante: continuar el examen desde el principio. Los puntajes van
+      debajo como detalle secundario, así que no compiten con ella.
+    -->
+    <ion-button class="primary-action" expand="full" color="primary" (click)="resetFlow.requestReset()">
+      {{ language.strings().finalResults.resetTests }}
+    </ion-button>
+
+    <ion-card class="scores-card">
       <ion-card-header>
         <ion-card-title>{{ language.strings().finalResults.summaryTitle }}</ion-card-title>
       </ion-card-header>
@@ -64,12 +72,6 @@
         </ion-list>
       </ion-card-content>
     </ion-card>
-
-    <ion-card>
-      <ion-card-content>
-        <ion-button expand="full" color="primary" (click)="resetFlow.requestReset()">{{ language.strings().finalResults.resetTests }}</ion-button>
-      </ion-card-content>
-    </ion-card>
   } @else {
     <ion-card class="empty-card">
       <ion-card-header>
@@ -77,7 +79,7 @@
       </ion-card-header>
       <ion-card-content class="empty-content">
         <p class="empty-message">{{ language.strings().finalResults.emptyMessage }}</p>
-        <ion-button expand="full" color="primary" (click)="goToStart()">
+        <ion-button class="primary-action" expand="full" color="primary" (click)="goToStart()">
           {{ language.strings().finalResults.emptyStart }}
         </ion-button>
       </ion-card-content>

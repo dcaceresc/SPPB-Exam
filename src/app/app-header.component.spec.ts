@@ -200,3 +200,128 @@ describe('AppHeaderComponent', () => {
     expect(iconButton(language.strings().common.resetExam)).not.toBeNull();
   });
 });
+
+/**
+ * La parte superior guía el examen: cada pantalla de prueba declara en qué paso está y el
+ * encabezado deriva de ese número cuál está hecha, cuál corre ahora y cuál falta. Nombra
+ * cada prueba con el diccionario y no es interactivo: es una guía, no un menú.
+ *
+ * El estado se fija por el atributo `data-state` de cada paso, por el nombre visible y por
+ * el texto de estado que se anuncia al lector de pantalla. Se comprueban los tres pasos
+ * posibles (1, 2 y 3), que una pantalla sin paso no muestra nada, y que el indicador no
+ * ofrece ningún control.
+ */
+describe('AppHeaderComponent indicador de progreso', () => {
+  let fixture: ComponentFixture<AppHeaderComponent>;
+  let language: LanguageService;
+  let root: HTMLElement;
+
+  interface RenderedStep {
+    name: string | null;
+    state: string | null;
+    current: string | null;
+    stateLabel: string | null;
+    mark: string | null;
+  }
+
+  const steps = (): RenderedStep[] =>
+    Array.from(root.querySelectorAll('.exam-progress-step') as NodeListOf<HTMLElement>).map(step => ({
+      name: step.querySelector('.exam-progress-name')?.textContent?.trim() ?? null,
+      state: step.getAttribute('data-state'),
+      current: step.getAttribute('aria-current'),
+      stateLabel: step.querySelector('.exam-progress-state')?.textContent?.trim() ?? null,
+      mark: step.querySelector('.exam-progress-dot')?.textContent?.trim() ?? null
+    }));
+
+  const showStep = (step: number | null): void => {
+    fixture.componentRef.setInput('step', step);
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn()
+      }))
+    );
+    stubLocalStorage();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection()]
+    });
+    TestBed.overrideComponent(AppHeaderComponent, {
+      set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+    });
+
+    fixture = TestBed.createComponent(AppHeaderComponent);
+    fixture.componentRef.setInput('title', 'Prueba de velocidad');
+    fixture.detectChanges();
+
+    language = TestBed.inject(LanguageService);
+    root = fixture.nativeElement as HTMLElement;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('marca la prueba hecha, la que corre y la que falta en el segundo paso', () => {
+    showStep(2);
+
+    expect(steps()).toEqual([
+      { name: 'Balance', state: 'done', current: null, stateLabel: 'Completed', mark: '✓' },
+      { name: 'Speed', state: 'current', current: 'step', stateLabel: 'In progress', mark: '2' },
+      { name: 'Chair Stand', state: 'pending', current: null, stateLabel: 'Pending', mark: '3' }
+    ]);
+  });
+
+  it('no deja ninguna prueba hecha en el primer paso ni ninguna pendiente en el tercero', () => {
+    showStep(1);
+
+    expect(steps().map(step => step.state)).toEqual(['current', 'pending', 'pending']);
+    expect(steps()[0].current).toBe('step');
+
+    showStep(3);
+
+    expect(steps().map(step => step.state)).toEqual(['done', 'done', 'current']);
+    expect(steps()[0].current).toBeNull();
+    expect(steps()[1].current).toBeNull();
+    expect(steps()[2].current).toBe('step');
+  });
+
+  it('no muestra el indicador cuando la pantalla no declara un paso', () => {
+    expect(root.querySelector('.exam-progress')).toBeNull();
+
+    showStep(2);
+    expect(root.querySelector('.exam-progress')).not.toBeNull();
+
+    showStep(null);
+    expect(root.querySelector('.exam-progress')).toBeNull();
+  });
+
+  it('nombra las pruebas y los estados con el diccionario en los dos idiomas', () => {
+    language.setLanguage('es');
+    showStep(2);
+
+    expect(steps()).toEqual([
+      { name: 'Balance', state: 'done', current: null, stateLabel: 'Completada', mark: '✓' },
+      { name: 'Velocidad', state: 'current', current: 'step', stateLabel: 'En curso', mark: '2' },
+      { name: 'Silla', state: 'pending', current: null, stateLabel: 'Pendiente', mark: '3' }
+    ]);
+    expect(root.querySelector('.exam-progress')?.getAttribute('aria-label')).toBe(
+      language.strings().common.examProgress
+    );
+  });
+
+  it('es una guía y no un menú: no ofrece ningún control', () => {
+    showStep(2);
+
+    const progress = root.querySelector('.exam-progress') as HTMLElement;
+    expect(progress.querySelectorAll('button, a, [tabindex], [role="button"]').length).toBe(0);
+  });
+});
+

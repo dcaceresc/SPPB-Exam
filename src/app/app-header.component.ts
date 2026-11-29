@@ -6,6 +6,32 @@ import { LanguageSelectorComponent } from './language-selector/language-selector
 import { LanguageCode, LanguageService } from './language.service';
 import { ThemeService } from './theme.service';
 
+/** Estado de una prueba en el indicador de progreso del examen. */
+export type ExamStepState = 'done' | 'current' | 'pending';
+
+/** Una prueba con su número, su nombre del diccionario y el estado que le toca. */
+export interface ExamStep {
+  number: number;
+  name: string;
+  state: ExamStepState;
+  stateLabel: string;
+  /** Marca del punto: la prueba hecha se tacha con un visto; si no, va su número. */
+  mark: string;
+}
+
+/**
+ * Estado de cada paso según la prueba en curso: las anteriores están hechas, la actual
+ * corre y las siguientes faltan. Es una función pura para poder fijar la regla sin
+ * montar la pantalla.
+ */
+export function examStepState(number: number, current: number | null): ExamStepState {
+  if (current === null || number > current) {
+    return 'pending';
+  }
+
+  return number === current ? 'current' : 'done';
+}
+
 /**
  * Encabezado único de las cuatro pantallas.
  *
@@ -45,6 +71,26 @@ import { ThemeService } from './theme.service';
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
+
+      @if (steps().length > 0) {
+        <ion-toolbar class="exam-progress-toolbar">
+          <nav class="exam-progress" [attr.aria-label]="language.strings().common.examProgress">
+            <ol class="exam-progress-list">
+              @for (step of steps(); track step.number) {
+                <li
+                  class="exam-progress-step"
+                  [attr.data-state]="step.state"
+                  [attr.aria-current]="step.state === 'current' ? 'step' : null"
+                >
+                  <span class="exam-progress-dot" aria-hidden="true">{{ step.mark }}</span>
+                  <span class="exam-progress-name">{{ step.name }}</span>
+                  <span class="exam-progress-state">{{ step.stateLabel }}</span>
+                </li>
+              }
+            </ol>
+          </nav>
+        </ion-toolbar>
+      }
     </ion-header>
   `,
   styleUrl: './app-header.component.scss',
@@ -53,6 +99,12 @@ import { ThemeService } from './theme.service';
 export class AppHeaderComponent {
   /** Título de la pantalla; cada una pasa el suyo desde el diccionario. */
   readonly title = input.required<string>();
+
+  /**
+   * Prueba en curso: 1 equilibrio, 2 velocidad, 3 silla. Una pantalla que no es una
+   * prueba —resultados finales— no declara paso y entonces no se muestra el indicador.
+   */
+  readonly step = input<number | null>(null);
 
   /**
    * Si el reinicio se puede pedir. Las pantallas lo deshabilitan mientras su prueba
@@ -75,6 +127,40 @@ export class AppHeaderComponent {
       ? this.language.strings().common.switchToLightTheme
       : this.language.strings().common.switchToDarkTheme
   );
+
+  /**
+   * Las tres pruebas con el estado que les toca. Los nombres y los estados salen del
+   * diccionario, así que el indicador cambia con el idioma como el resto de la pantalla;
+   * el estado también se escribe, no sólo se colorea, para que no dependa del color.
+   */
+  readonly steps = computed<ExamStep[]>(() => {
+    const current = this.step();
+
+    if (current === null) {
+      return [];
+    }
+
+    const strings = this.language.strings();
+    const stateLabels: Record<ExamStepState, string> = {
+      done: strings.common.progressDone,
+      current: strings.common.progressCurrent,
+      pending: strings.common.progressPending
+    };
+    const names = [strings.common.balance, strings.common.speed, strings.common.chair];
+
+    return names.map((name, index) => {
+      const number = index + 1;
+      const state = examStepState(number, current);
+
+      return {
+        number,
+        name,
+        state,
+        stateLabel: stateLabels[state],
+        mark: state === 'done' ? '✓' : String(number)
+      };
+    });
+  });
 
   /**
    * Último idioma visto. El encabezado aloja el selector, así que es el único lugar que

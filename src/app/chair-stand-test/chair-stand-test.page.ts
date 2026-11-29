@@ -3,20 +3,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonContent,
   IonButton,
-  IonIcon,
   IonCard,
-  IonCardHeader,
-  IonCardTitle,
   IonCardContent,
-  IonBadge,
-  IonList,
-  IonItem,
-  IonLabel
+  IonBadge
 } from '@ionic/angular/standalone';
-import { addIcons } from 'ionicons';
-import { body } from 'ionicons/icons';
 import { AppHeaderComponent } from '../app-header.component';
-import { LanguageService } from '../language.service';
+import { interpolate, LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
@@ -28,15 +20,9 @@ import { ResultsService } from '../results.service';
   imports: [
     IonContent,
     IonButton,
-    IonIcon,
     IonCard,
-    IonCardHeader,
-    IonCardTitle,
     IonCardContent,
     IonBadge,
-    IonList,
-    IonItem,
-    IonLabel,
     AppHeaderComponent,
     ResetConfirmationComponent
   ]
@@ -70,8 +56,6 @@ export class ChairStandTestPage implements OnDestroy {
     private sessionResults: ResultsService,
     public language: LanguageService
   ) {
-    addIcons({ body });
-
     this.route.queryParamMap.subscribe(params => {
       this.resetInternalState();
 
@@ -125,6 +109,16 @@ export class ChairStandTestPage implements OnDestroy {
   finalTotalScore = computed(() => {
     return this.previousTotalScore() + (this.chairStandScore() ?? 0);
   });
+
+  /**
+   * Lo ya medido, en una sola línea: el puntaje de la prueba de velocidad, que es la que
+   * se acaba de terminar. La guía oculta el resto de los recorridos a propósito.
+   */
+  readonly previousTestLine = computed(() =>
+    interpolate(this.language.strings().chairStandTest.previousTest, {
+      score: this.language.fraction(this.speedScore(), 4)
+    })
+  );
 
   scoreLabel = computed(() => {
     const score = this.chairStandScore();

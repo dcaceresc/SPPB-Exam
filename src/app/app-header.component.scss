@@ -10,3 +10,103 @@
   --padding-start: 12px;
   --padding-end: 12px;
 }
+
+/*
+ * Guía de las tres pruebas. Es una barra más del encabezado —misma superficie y mismo
+ * desenfoque que el título—, así que no hace falta inventar un color de fondo.
+ */
+.exam-progress-toolbar {
+  --min-height: 0;
+}
+
+/*
+ * El relleno horizontal es 8 px porque `ion-toolbar` ya aplica los otros 8: la guía tiene
+ * que quedar alineada con el título y con el contenido, a 16 px del borde.
+ */
+.exam-progress {
+  padding: 0 8px 10px;
+}
+
+.exam-progress-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * El indicador no es interactivo: no hay botones, ni foco, ni nada que pulsar. El estado
+ * no depende sólo del color —cada paso escribe si está hecha, en curso o pendiente— y el
+ * punto repite la información con una marca que se lee sin distinguir tonos.
+ */
+.exam-progress-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+}
+
+/* La línea entre pasos separa, no informa: se dibuja fuera del árbol accesible. */
+.exam-progress-step + .exam-progress-step::before {
+  content: '';
+  flex: 0 0 16px;
+  height: 2px;
+  margin-right: 2px;
+  background: var(--ion-color-light);
+}
+
+.exam-progress-dot {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--ion-color-medium);
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+/* Hecha: el relleno verde lleva el texto de contraste de la propia paleta. */
+.exam-progress-step[data-state='done'] .exam-progress-dot {
+  border-color: var(--ion-color-success);
+  background: var(--ion-color-success);
+  color: var(--ion-color-success-contrast);
+}
+
+.exam-progress-step[data-state='current'] {
+  color: var(--ion-color-dark);
+  font-weight: 500;
+}
+
+.exam-progress-step[data-state='current'] .exam-progress-dot {
+  border-color: var(--ion-color-primary);
+  color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+.exam-progress-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * El estado se anuncia pero no se pinta: en pantalla ya lo dicen el punto y el peso, y
+ * repetirlo bajo el nombre rompería la línea única de la guía.
+ */
+.exam-progress-state {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -203,4 +203,80 @@ describe('LanguageService', () => {
     expect(stringsFor('en').speedTest.trail2).toBe('Trial 2');
     expect(stringsFor('en').speedTest.timerTitlePrefix).toContain('Trial');
   });
+
+  /**
+   * La guía paso a paso añade textos nuevos: el nombre corto de la tercera prueba, el
+   * nombre accesible del indicador, los tres estados que anuncia y el objetivo de cada
+   * prueba. Todos tienen que existir en los dos idiomas y decir algo: una clave vacía
+   * deja un hueco en la pantalla que ninguna otra prueba detecta.
+   */
+  it('nombra las tres pruebas y los tres estados del indicador en los dos idiomas', () => {
+    for (const strings of [stringsFor('en'), stringsFor('es')]) {
+      for (const label of [
+        strings.common.balance,
+        strings.common.speed,
+        strings.common.chair,
+        strings.common.examProgress,
+        strings.common.progressDone,
+        strings.common.progressCurrent,
+        strings.common.progressPending
+      ]) {
+        expect(label.trim().length).toBeGreaterThan(0);
+      }
+
+      // Los tres estados se distinguen entre sí: si dos coinciden, el indicador miente.
+      const states = [
+        strings.common.progressDone,
+        strings.common.progressCurrent,
+        strings.common.progressPending
+      ];
+      expect(new Set(states).size).toBe(3);
+    }
+
+    expect(stringsFor('es').common.chair).not.toBe(stringsFor('en').common.chair);
+  });
+
+  it('lleva el objetivo de cada prueba al diccionario', () => {
+    for (const strings of [stringsFor('en'), stringsFor('es')]) {
+      expect(strings.common.target.trim().length).toBeGreaterThan(0);
+      expect(strings.balanceTest.targetValue.trim().length).toBeGreaterThan(0);
+      expect(strings.speedTest.targetValue.trim().length).toBeGreaterThan(0);
+      expect(strings.chairStandTest.scoreRanges.excellent.trim().length).toBeGreaterThan(0);
+
+      // El objetivo va en texto secundario junto al cronómetro: una sola línea.
+      expect(strings.balanceTest.targetValue).not.toContain('\n');
+      expect(strings.speedTest.targetValue).not.toContain('\n');
+    }
+  });
+
+  it('guarda las líneas de contexto y de postura como plantillas con marcadores', () => {
+    for (const strings of [stringsFor('en'), stringsFor('es')]) {
+      expect(strings.balanceTest.stanceProgress).toContain('{current}');
+      expect(strings.balanceTest.stanceProgress).toContain('{total}');
+      expect(strings.speedTest.previousTrial).toContain('{trail}');
+      expect(strings.speedTest.previousTrial).toContain('{time}');
+      expect(strings.speedTest.previousTrial).toContain('{score}');
+      expect(strings.chairStandTest.previousTest).toContain('{score}');
+      expect(strings.common.secondsValue).toContain('{value}');
+    }
+
+    expect(interpolate(stringsFor('en').common.secondsValue, { value: '4.82' })).toBe('4.82 s');
+    expect(
+      interpolate(stringsFor('en').speedTest.previousTrial, { trail: 1, time: '4.82 s', score: '4 / 4' })
+    ).toBe('Trial 1: 4.82 s · 4 / 4');
+  });
+
+  it('escribe el tiempo en segundos con dos decimales y no inventa una medición que falta', () => {
+    const instance = service();
+
+    expect(instance.seconds(4820)).toBe('4.82 s');
+    expect(instance.seconds(60000)).toBe('60.00 s');
+    expect(instance.seconds(0)).toBe('— s');
+    expect(instance.seconds(null)).toBe('— s');
+
+    instance.setLanguage('es');
+
+    expect(instance.seconds(4820)).toBe('4.82 s');
+    expect(instance.seconds(null)).toBe('— s');
+  });
 });

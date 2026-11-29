@@ -1,29 +1,21 @@
 .balance-content {
-  --padding-start: 12px;
-  --padding-end: 12px;
+  --padding-start: 16px;
+  --padding-end: 16px;
   --padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
-.summary-card {
-  margin: 10px 0 8px;
-}
-
-.summary-card ion-card-header {
-  padding-bottom: 6px;
-}
-
-.summary-card ion-card-title {
-  font-size: 1rem;
-}
-
-.summary-card ion-item {
-  --min-height: 48px;
-  font-size: 0.93rem;
+/* Una sola línea de guía: en qué postura va la prueba. */
+.stance-progress {
+  margin: 8px 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ion-color-medium);
 }
 
 .test-step {
   display: block;
-  margin-top: 6px;
 }
 
 .build-stamp {

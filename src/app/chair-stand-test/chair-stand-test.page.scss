@@ -1,54 +1,66 @@
 .chair-content {
-  --padding-start: 12px;
-  --padding-end: 12px;
+  --padding-start: 16px;
+  --padding-end: 16px;
   --padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.timer-card {
+  margin: 8px 0 0;
 }
 
 .timer-card-content {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 16px 12px !important;
-}
-
-.big-icon {
-  font-size: 52px !important;
-  width: 52px;
-  height: 52px;
-  color: var(--ion-color-primary);
-  flex-shrink: 0;
-}
-
-.timer-display {
-  display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1;
+  padding: 16px !important;
 }
 
+/* Qué se está midiendo, en una línea: las cinco repeticiones. */
+.kicker {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+/*
+ * La cifra más grande de la pantalla, con cifras tabulares: sin ellas la anchura cambia
+ * con cada dígito y el número tiembla mientras corre el cronómetro.
+ */
 .timer-number {
-  font-size: 56px;
+  margin: 0;
+  font-size: 5.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -1px;
-  margin: 0;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ion-color-primary);
 }
 
 .timer-decimal {
-  font-size: 40px;
+  font-size: 3rem;
 }
 
-.timer-label {
-  font-size: 11px;
+/* El objetivo, junto al cronómetro y en texto secundario. */
+.timer-target {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  text-align: center;
   color: var(--ion-color-medium);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin: 4px 0 0;
+}
+
+/* Lo ya medido: un solo renglón, nunca una tabla. */
+.context-line {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--ion-color-medium);
 }
 
 .result-card {
-  margin-top: 6px;
+  margin-top: 12px;
 }
 
 .result-content {
@@ -62,11 +74,40 @@
 .score-badge {
   font-size: 2rem;
   padding: 10px 20px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .score-label {
   font-size: 0.95rem;
   color: var(--ion-color-medium);
   margin: 0;
+}
+
+.total-line {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ion-color-medium);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/*
+ * Una sola acción primaria, grande, y como máximo un escape secundario. Los dos miden al
+ * menos 48 dp de alto: el primario 64 para que sea el objetivo evidente del pulgar.
+ */
+.primary-action {
+  min-height: 64px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  --border-radius: 8px;
+}
+
+.secondary-action {
+  min-height: 48px;
+  --border-radius: 8px;
 }

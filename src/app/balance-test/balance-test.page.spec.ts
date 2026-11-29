@@ -47,7 +47,8 @@ import { BalanceTestPage } from './balance-test.page';
 import { LanguageService } from '../language.service';
 import { ResetConfirmationComponent } from '../reset-confirmation.component';
 import { ResultsService } from '../results.service';
-import { sideBySideStopOutcome } from './side-by-side/side-by-side.component';
+import { AppHeaderComponent } from '../app-header.component';
+import { SideBySideComponent, sideBySideStopOutcome } from './side-by-side/side-by-side.component';
 
 /** Sello de build que la página debe leer desde `assets/build-info.json`. */
 const BUILD_INFO = {
@@ -283,6 +284,114 @@ describe('BalanceTestPage confirmación del reinicio', () => {
     expect(page.semiTandemScore()).toBeNull();
     expect(page.tandemScore()).toBeNull();
     expect(sessionResults.hasData()).toBe(false);
+  });
+});
+
+/**
+ * La pantalla de balance en la dirección «guía paso a paso»: el indicador de progreso
+ * marca esta prueba como la que corre ahora, el objetivo de la postura queda junto al
+ * cronómetro dentro del paso montado y hay una única acción primaria con su escape
+ * secundario. La línea que dice en qué postura va reemplaza la tabla de puntajes que
+ * competía con el cronómetro.
+ *
+ * El paso montado se mide de verdad —el componente de pies juntos se monta con sus
+ * importaciones vaciadas— porque el cronómetro y su objetivo viven ahí, y una prueba que
+ * sólo mirara la página no vería el número que domina la pantalla.
+ */
+describe('BalanceTestPage guía paso a paso', () => {
+  let fixture: ComponentFixture<BalanceTestPage>;
+  let page: BalanceTestPage;
+  let language: LanguageService;
+  let root: HTMLElement;
+
+  const find = <T extends HTMLElement>(selector: string): T | null => root.querySelector(selector);
+  const text = (selector: string): string | null => find(selector)?.textContent?.trim() ?? null;
+
+  const stepStates = (): (string | null)[] =>
+    Array.from(root.querySelectorAll('.exam-progress-step') as NodeListOf<HTMLElement>).map(step =>
+      step.getAttribute('data-state')
+    );
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({
+        matches: false,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn()
+      }))
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(BUILD_INFO) }))
+    );
+    stubLocalStorage();
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideZonelessChangeDetection()]
+    });
+    TestBed.overrideComponent(AppHeaderComponent, {
+      set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+    });
+    TestBed.overrideComponent(SideBySideComponent, {
+      set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] }
+    });
+    TestBed.overrideComponent(BalanceTestPage, {
+      set: {
+        imports: [AppHeaderComponent, SideBySideComponent],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      }
+    });
+
+    fixture = TestBed.createComponent(BalanceTestPage);
+    fixture.detectChanges();
+
+    page = fixture.componentInstance;
+    language = TestBed.inject(LanguageService);
+    root = fixture.nativeElement as HTMLElement;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('marca el balance como la prueba en curso en el indicador de progreso', () => {
+    expect(stepStates()).toEqual(['current', 'pending', 'pending']);
+    expect(text('.exam-progress-step[data-state="current"] .exam-progress-name')).toBe(
+      language.strings().common.balance
+    );
+  });
+
+  it('dice en una sola línea en qué postura va', () => {
+    expect(text('.stance-progress')).toBe('Stance 1 of 3');
+
+    page.goToSemiTandem(1);
+    fixture.detectChanges();
+
+    expect(text('.stance-progress')).toBe('Stance 2 of 3');
+  });
+
+  it('pone el objetivo de la postura junto al cronómetro del paso montado', () => {
+    const strings = language.strings();
+
+    expect(find('.timer-card-content .timer-number')).not.toBeNull();
+    expect(text('.timer-card-content .timer-target')).toBe(
+      `${strings.common.target} ${strings.balanceTest.targetValue}`
+    );
+  });
+
+  it('muestra una sola acción primaria y un solo escape secundario en el paso montado', () => {
+    const buttons = Array.from(
+      root.querySelectorAll('app-side-by-side ion-button') as NodeListOf<HTMLElement>
+    );
+    const secondary = buttons.filter(button => button.getAttribute('fill') === 'outline');
+    const primary = buttons.filter(button => button.getAttribute('fill') !== 'outline');
+
+    expect(primary.length).toBe(1);
+    expect(secondary.length).toBe(1);
+    expect(primary[0].textContent?.trim()).toBe(language.strings().common.start);
+    expect(secondary[0].textContent?.trim()).toBe(language.strings().common.unableToPerform);
   });
 });
 
