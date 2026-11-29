@@ -38,3 +38,22 @@ test('android:sync reconstruye el paquete web y después lo copia al proyecto na
     'el orden importa: primero se construye, después se copia'
   );
 });
+
+/**
+ * `pnpm android:clean` borra los artefactos de Gradle. No se encadena a `android:sync`
+ * porque un clean en cada compilación multiplica el tiempo de build sin necesidad: solo
+ * hace falta cuando cambia la parte nativa. `android:rebuild` existe para ese caso.
+ */
+test('android:clean limpia el proyecto Android y android:rebuild encadena los dos pasos', () => {
+  const clean = pkg.scripts['android:clean'];
+  const rebuild = pkg.scripts['android:rebuild'];
+
+  assert.ok(clean, 'falta el script android:clean');
+  assert.match(clean, /android-clean\.mjs/, 'tiene que llamar al script de limpieza');
+
+  assert.ok(rebuild, 'falta el script android:rebuild');
+  assert.ok(
+    rebuild.indexOf('android:sync') < rebuild.indexOf('android:clean'),
+    'primero se sincroniza y después se limpia'
+  );
+});
