@@ -2,6 +2,13 @@ import { Component, OnDestroy, signal, input, Output, EventEmitter } from '@angu
 import { BalanceMeasurementComponent } from '../balance-measurement.component';
 import { SppbScoring } from '../../sppb-scoring';
 
+/**
+ * Diez repintados por segundo. La pantalla muestra una décima de segundo y la postura se
+ * cierra en un tiempo fijo, así que el tic no decide lo medido: cortar en 10 s fija el
+ * valor exacto y una parada manual conserva la última décima completa.
+ */
+const TIMER_REFRESH_MS = 100;
+
 @Component({
   selector: 'app-semi-tandem',
   templateUrl: './semi-tandem.component.html',
@@ -66,7 +73,7 @@ export class SemiTandemComponent implements OnDestroy {
         return;
       }
       this.time.set(current);
-    }, 10);
+    }, TIMER_REFRESH_MS);
   }
 
   stopTimer() {

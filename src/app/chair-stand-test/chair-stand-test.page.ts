@@ -8,6 +8,12 @@ import { ResetFlow } from '../reset-flow';
 import { ResultsService } from '../results.service';
 import { SppbScoring } from '../sppb-scoring';
 
+/**
+ * Diez repintados por segundo. La cifra conserva sus dos decimales y el tiempo medido no
+ * depende de esta frecuencia: al detener el cronómetro se lee el reloj, no el último tic.
+ */
+const TIMER_REFRESH_MS = 100;
+
 function parseRouteScore(value: string | null): number | null {
   if (!value?.trim()) return null;
   const score = Number(value);
@@ -163,11 +169,18 @@ export class ChairStandTestPage implements OnDestroy {
     this.startTime = Date.now();
     this.intervalId = setInterval(() => {
       this.time.set(Date.now() - this.startTime);
-    }, 30);
+    }, TIMER_REFRESH_MS);
   }
 
   stop() {
     clearInterval(this.intervalId);
+
+    // Lo medido es el reloj real, no el último tic: la frecuencia del repintado no puede
+    // recortar el tiempo guardado ni el puntaje que se deduce de él.
+    if (this.running()) {
+      this.time.set(Date.now() - this.startTime);
+    }
+
     this.running.set(false);
     this.finished.set(true);
     this.unableToPerform.set(false);

@@ -176,6 +176,26 @@ describe('SpeedTestPage guía paso a paso', () => {
     expect(text('.context-line')).toBe('Trial 1: 6.21 s · 2 / 4');
   });
 
+  it('registra el tiempo exacto aunque el último tic del cronómetro llegue antes de detenerlo', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+    vi.advanceTimersByTime(6250);
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    // La pantalla redondea a una décima, pero lo guardado es el reloj real, no el último tic.
+    expect(text('.timer-number')).toBe('6.2');
+    expect(page.trail1TimeMs()).toBe(6250);
+    expect(page.trail1MetersPerSecond()).toBe(0.64);
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.context-line')).toBe('Trial 1: 6.25 s · 2 / 4');
+  });
+
   it('envía el mejor de dos recorridos distintos y suma una sola vez el puntaje de velocidad', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
