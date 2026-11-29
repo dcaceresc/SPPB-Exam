@@ -33,7 +33,7 @@ El programa se renumeró dos veces. La primera alineó los números con el orden
 | 0 — Base de entrega | Versión con fuente única, sello de build, firma de release, CI, metadatos | PR #2 |
 | 1 — Riesgos para el usuario | Reinicio con confirmación, salto accidental de pruebas, resultado fantasma, `minSdk` contra navegador soportado | PR #4 |
 | 2 — Interfaz y acceso | Encabezado compartido, títulos del diccionario, etiquetas accesibles, áreas táctiles, safe area, textos duros en inglés | PR #5 |
-| 3 — Diseño | Direcciones visuales, artboards y su implementación sobre la interfaz ya unificada | En curso |
+| 3 — Diseño | Direcciones visuales, artboards y su implementación sobre la interfaz ya unificada | En curso — artboard elegido: `02-guia-paso-a-paso` |
 | 4 — Código y pruebas | `SppbScoring` puro con pruebas, fórmulas divergentes, harness de pruebas, reglas de lint desactivadas | Pendiente |
 | 5 — Rendimiento | Peso de assets, timers a 100 Hz, precarga muerta, CSS duplicado, plugins sin uso | Pendiente |
 | 6 — Seguridad | Validación de entradas, guardas, manejo de credenciales y de almacenamiento | Propuesta, sin confirmar |
@@ -67,4 +67,5 @@ Cuatro items de la Fase 5 no son optimización sino desperdicio que nunca debió
 - `odd/tasks/phase-0-delivery-foundation.md` — Fase 0.
 - `odd/tasks/phase-1-user-risks.md` — Fase 1.
 - `odd/tasks/phase-2-interface-access.md` — Fase 2.
-- `design/` — direcciones visuales de la Fase 3.
+- `odd/tasks/phase-3-design.md` — Fase 3, con la especificación de implementación.
+- `design/` — sistema de diseño y direcciones visuales de la Fase 3.
