@@ -41,3 +41,21 @@ L2 — Las tres deudas venían marcadas como bloqueadas en las fases anteriores 
 L3 — S3 no repite el trabajo de la fase 5. Allí se midió y se concluyó que no había precarga muerta; aquí solo queda la decisión distinta de quitar la precarga entera, que solo tiene sentido con una medición de arranque en el dispositivo.
 
 L4 — El usuario aportó la dirección real de Ko-fi (`https://ko-fi.com/dcacerescdev`) y pidió licencia **MIT**, ya agregada en `LICENSE`. PayPal sigue pendiente: su enlace no se puede inventar, se genera en la configuración de la cuenta.
+
+L5 — Corregido un dato del plan: no eran **cuatro** plugins sin uso sino **tres**. `@capacitor/status-bar` sí se usa, en `src/app/theme.service.ts`, para sincronizar la barra de estado con el tema. Las coincidencias de «Keyboard» en el código eran `KeyboardEvent` del DOM y no el plugin de teclado. Se retiran `@capacitor/app`, `@capacitor/haptics` y `@capacitor/keyboard`.
+
+L6 — `npx cap sync android` no necesita Gradle: copia los assets web y regenera la lista de plugins y el archivo de dependencias. Eso permitió completar la retirada y verificarla por lectura directa de `capacitor.plugins.json`, que ahora declara un solo plugin. Queda para el usuario compilar en Android Studio y confirmar que la aplicación arranca.
+
+L7 — T3 ejecutado: retirado `<uses-permission android:name="android.permission.INTERNET" />` del manifiesto propio, junto con su comentario. Quedan cero permisos declarados. La comprobación que decide no es el archivo fuente sino el **manifiesto fusionado** que produce Gradle: si una librería de Capacitor declara el permiso por su cuenta, retirarlo de aquí no cambia el resultado. Se lee después de compilar, en los intermedios de `build/`.
+
+L8 — El usuario compiló y el sello del teléfono decía `a4e640b`, el commit de la fase 6: el APK no contenía el cambio que se quería verificar. Causa: `www/` está ignorado por git y solo lo regenera `pnpm build`, mientras que Gradle empaqueta la copia de `android/app/src/main/assets/public/`, que solo actualiza `npx cap sync`. Los dos errores previos tuvieron la misma causa.
+
+L9 — Guarda agregada: script `android:sync` que encadena `pnpm build` y `npx cap sync android`, con una prueba que exige los dos pasos y en ese orden, más una sección en el README con el paso de *Clean Project*. No evita equivocarse, pero convierte el error en imposible de cometer por separado.
+
+L10 — T3 verificado con evidencia, no por lectura del fuente. El manifiesto fusionado que produjo Gradle (`merged_manifests/debug/processDebugManifest/AndroidManifest.xml`) **no contiene `INTERNET`**: ninguna librería de Capacitor lo reintrodujo. Queda un solo permiso, `com.dccstudio.sppbexam.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, que AndroidX inyecta para receptores de broadcast registrados en tiempo de ejecución: es interno de la aplicación, no da acceso a red ni a datos, y no aparece en la ficha de Play.
+
+L11 — La prueba funcional salió del propio sello: el usuario leyó `da1e5e1` en el teléfono con el permiso ya retirado. Ese sello se carga con `fetch('assets/build-info.json')`, el único uso de red del código. Si el permiso hubiera sido necesario, el sello habría desaparecido. Ver el commit correcto en pantalla era, sin buscarlo, la demostración de que el permiso sobraba.
+
+L12 — T1 verificado en el dispositivo: Ko-fi y PayPal abren el navegador del sistema con la dirección correcta. El riesgo anotado en la fase 6 —que `window.open(url, '_system')` quedara bloqueado por no estar activo `setSupportMultipleWindows` en esta versión de Capacitor— **no se materializó**. No hace falta `@capacitor/browser` ni ninguna dependencia nueva.
+
+L13 — T4 se cierra **sin cambios**, con la medición de la fase 5: los cuatro chunks precargados suman 79,12 kB en crudo y 22,11 kB de transferencia, y las cuatro rutas forman un flujo lineal donde todos se usan en la misma sesión. Quitar `PreloadAllModules` cambiaría 22 kB de transferencia al arrancar por una descarga de chunk en cada transición de pantalla. Medirlo con rigor exige depuración remota e instrumentación de arranque en frío, un costo mayor que la decisión que resuelve. Se conserva la precarga. Queda como decisión revisitable, no como pendiente olvidado: si algún día aparece una queja de arranque lento, este es el primer sitio donde mirar y aquí están los números de partida.
