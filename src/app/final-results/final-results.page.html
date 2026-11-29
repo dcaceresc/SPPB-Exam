@@ -15,7 +15,7 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="results-content">
-  @if (hasData()) {
+  @if (hasCompleteResults()) {
     <ion-card>
       <ion-card-header>
         <ion-card-title>{{ language.strings().finalResults.summaryTitle }}</ion-card-title>

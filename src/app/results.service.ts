@@ -61,9 +61,21 @@ export class ResultsService {
   /** El usuario no pudo realizar la prueba de levantarse de la silla. */
   readonly unableToPerform = computed(() => this.chairStandResults()?.unableToPerform ?? false);
 
-  /** Total SPPB de la sesión; `null` mientras ninguna prueba haya escrito. */
+  /** Las tres pruebas escribieron su sección: sólo entonces existe un resultado SPPB. */
+  readonly isComplete = computed(
+    () =>
+      this.balanceResults() !== null && this.speedResults() !== null && this.chairStandResults() !== null
+  );
+
+  /**
+   * Total SPPB de la sesión; `null` mientras falte alguna de las tres pruebas.
+   *
+   * Un total parcial se leería como el resultado del examen, así que una sesión
+   * incompleta, por ejemplo tras morir el proceso a mitad del flujo, nunca produce
+   * un puntaje: la pantalla final muestra el estado sin resultados.
+   */
   readonly totalScore = computed(() => {
-    if (!this.hasData()) {
+    if (!this.isComplete()) {
       return null;
     }
 

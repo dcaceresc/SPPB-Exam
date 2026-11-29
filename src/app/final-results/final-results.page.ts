@@ -53,7 +53,7 @@ export class FinalResultsPage {
    * cierre del proceso dejan la sesión vacía y la pantalla muestra el estado sin datos
    * en lugar de un `0 / 12` inventado.
    */
-  readonly hasData = computed(() => this.sessionResults.hasData());
+  readonly hasCompleteResults = computed(() => this.sessionResults.isComplete());
   readonly balanceScore = computed(() => this.sessionResults.balanceScore());
   readonly sideBySideScore = computed(() => this.sessionResults.balance()?.sideBySide ?? null);
   readonly semiTandemScore = computed(() => this.sessionResults.balance()?.semiTandem ?? null);

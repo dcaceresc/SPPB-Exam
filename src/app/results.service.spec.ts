@@ -93,4 +93,43 @@ describe('ResultsService', () => {
     expect(results.balance()).toBeNull();
     expect(results.totalScore()).toBeNull();
   });
+
+  it('una sesión incompleta no produce un total SPPB', () => {
+    const chairOnly = new ResultsService();
+    chairOnly.setChairStand({ timeMs: 12400, score: 3, unableToPerform: false });
+
+    expect(chairOnly.hasData()).toBe(true);
+    expect(chairOnly.isComplete()).toBe(false);
+    expect(chairOnly.totalScore()).toBeNull();
+
+    const twoOfThree = new ResultsService();
+    twoOfThree.setBalance({ sideBySide: 1, semiTandem: 1, tandem: 2 });
+    twoOfThree.setSpeed({
+      bestMetersPerSecond: 1.25,
+      trail1TimeMs: 3200,
+      trail2TimeMs: 3150,
+      trail1Score: 4,
+      trail2Score: 4
+    });
+
+    expect(twoOfThree.isComplete()).toBe(false);
+    expect(twoOfThree.totalScore()).toBeNull();
+  });
+
+  it('con las tres pruebas el total es la suma de las secciones', () => {
+    const results = new ResultsService();
+
+    results.setBalance({ sideBySide: 1, semiTandem: 1, tandem: 2 });
+    results.setSpeed({
+      bestMetersPerSecond: 1.25,
+      trail1TimeMs: 3200,
+      trail2TimeMs: 3150,
+      trail1Score: 4,
+      trail2Score: 3
+    });
+    results.setChairStand({ timeMs: 12400, score: 3, unableToPerform: false });
+
+    expect(results.isComplete()).toBe(true);
+    expect(results.totalScore()).toBe(11);
+  });
 });
