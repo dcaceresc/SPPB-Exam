@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equilibrio · Tándem · SPPB Exam</title>
+<style>
+:root{--primary:#0054e9;--success:#2dd55b;--light:#f4f5f8;--medium:#636469;--dark:#222428;--paper:#fff;--line:rgba(0,0,0,.1);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,sans-serif;color:var(--dark);background:var(--paper)}
+*{box-sizing:border-box}body,p,h1,h2,ol,dl,dd{margin:0}body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:32rem;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px 4px 16px;min-height:56px}h1{font-size:1.125rem;font-weight:500;overflow-wrap:anywhere}.actions{display:flex;flex:none;gap:2px}.icon{width:48px;height:48px;display:grid;place-items:center}.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.steps{display:flex;align-items:center;gap:8px;padding:0 16px 16px;list-style:none}.step{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--medium);min-width:0}.dot{width:20px;height:20px;flex:0 0 20px;border:1px solid var(--medium);border-radius:50%;display:grid;place-items:center;font-size:.6875rem}.done .dot{background:var(--success);border-color:var(--success);color:var(--dark)}.now{color:var(--dark);font-weight:500}.now .dot{border-color:var(--primary);color:var(--primary);font-weight:600}.link{flex:1;height:1px;background:var(--line)}
+main{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 16px 24px;text-align:center;gap:8px}.kicker{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--medium)}h2{font-size:1.25rem;font-weight:500}.metric{font-size:clamp(3.5rem,26vw,6.5rem);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1;color:var(--primary);white-space:nowrap}.metric small{font-size:1.5rem;font-weight:400;color:var(--medium);letter-spacing:0}.hint{font-size:.9375rem;color:var(--medium);max-width:30ch;line-height:1.5}.target,.context{font-size:.8125rem;color:var(--medium);line-height:1.45}.stance{width:6rem;height:5.5rem;color:var(--dark)}.summary{width:min(100%,18rem);text-align:start;margin-top:12px}.summary div{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line);font-size:.9375rem}.summary dd{font-variant-numeric:tabular-nums;white-space:nowrap}.summary .detail{min-height:32px;color:var(--medium);font-size:.8125rem;padding-inline-start:12px}
+footer{padding:0 16px max(24px,env(safe-area-inset-bottom));display:grid;gap:8px}button,.action{width:100%;border-radius:12px;padding:8px 16px;font:inherit;text-align:center;cursor:pointer}.action{display:grid;place-items:center;text-decoration:none}.primary{min-height:64px;border:1px solid var(--primary);background:var(--primary);color:var(--paper);font-size:1.125rem;font-weight:600}.secondary{min-height:48px;border:1px solid var(--medium);background:transparent;color:var(--medium);font-size:.9375rem}.secondary[aria-disabled=true]{border-color:var(--line);cursor:default}button:focus-visible,.action:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.steps .sr-only{letter-spacing:0}
+@media(max-width:360px){.steps{gap:4px}.step{gap:4px}.actions{gap:0}}@media(max-width:310px){.step{flex-direction:column;align-items:start}.actions{flex-wrap:wrap;justify-content:end;max-width:144px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-initial="ready" data-next="04-velocidad-recorrido-1.html" data-skip="04-velocidad-recorrido-1.html" data-ready="Coloca un pie delante del otro, con el talón tocando la punta." data-running="Detén el cronómetro si el paciente pierde la postura." data-complete="Postura registrada." data-running-time="6.4" data-finish-time="10.0">
+<header><h1>Prueba de equilibrio</h1><div class="actions" aria-hidden="true"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg></span><span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></span><span class="icon"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></span></div></header>
+<ol class="steps" aria-label="Progreso del examen"><li class="step now" aria-current="step"><span class="dot" aria-hidden="true">1</span><span>Equilibrio<span class="sr-only">: actual</span></span></li><li class="link" role="presentation" aria-hidden="true"></li><li class="step pending"><span class="dot" aria-hidden="true">2</span><span>Velocidad<span class="sr-only">: pendiente</span></span></li><li class="link" role="presentation" aria-hidden="true"></li><li class="step pending"><span class="dot" aria-hidden="true">3</span><span>Silla<span class="sr-only">: pendiente</span></span></li></ol>
+<main><p class="kicker">Postura 3 de 3</p><h2>Tándem</h2><svg class="stance" aria-hidden="true" viewBox="0 0 387.000000 334.000000">
+
+<g transform="translate(0.000000,334.000000) scale(0.100000,-0.100000)"
+fill="currentColor" stroke="none">
+<path d="M1632 3323 c-21 -8 -42 -60 -42 -103 0 -33 6 -48 29 -71 32 -32 47
+-35 84 -18 46 21 62 101 32 158 -19 38 -60 51 -103 34z"/>
+<path d="M1821 3254 c-25 -32 -27 -61 -5 -92 31 -45 94 -13 94 48 0 26 -36 70
+-57 70 -7 0 -21 -12 -32 -26z"/>
+<path d="M1950 3181 c-15 -29 -12 -56 8 -73 38 -34 88 23 62 71 -14 27 -56 28
+-70 2z"/>
+<path d="M2059 3099 c-13 -25 2 -69 24 -69 18 0 47 32 47 51 0 39 -52 52 -71
+18z"/>
+<path d="M1665 3072 c-80 -38 -115 -110 -95 -197 22 -99 73 -167 186 -251 80
+-59 107 -103 108 -174 1 -76 -40 -147 -156 -268 -122 -127 -142 -161 -136
+-243 16 -226 309 -287 431 -89 19 30 23 56 29 180 7 169 32 277 110 490 65
+176 73 254 35 332 -41 83 -141 165 -255 209 -81 31 -203 36 -257 11z"/>
+<path d="M2150 3016 c-12 -32 -3 -56 20 -56 43 0 55 72 13 78 -17 3 -26 -3
+-33 -22z"/>
+<path d="M1816 1630 c-63 -76 -2 -206 81 -171 87 36 72 191 -19 199 -29 3 -40
+-2 -62 -28z"/>
+<path d="M1652 1588 c-7 -7 -12 -30 -12 -53 0 -46 13 -65 45 -65 48 0 75 79
+39 114 -18 19 -55 21 -72 4z"/>
+<path d="M1532 1518 c-34 -34 6 -111 46 -89 25 13 33 43 18 73 -13 26 -45 35
+-64 16z"/>
+<path d="M1430 1429 c-9 -16 -8 -26 5 -45 30 -45 80 -10 57 40 -14 32 -47 34
+-62 5z"/>
+<path d="M1686 1409 c-85 -21 -170 -71 -242 -143 -61 -61 -73 -79 -84 -125
+-17 -71 -8 -139 36 -258 93 -256 122 -379 133 -570 6 -108 10 -125 34 -162 41
+-62 97 -94 172 -99 76 -5 125 10 171 51 69 60 94 139 69 222 -13 48 -31 71
+-126 171 -60 64 -120 137 -133 163 -56 110 -40 193 54 272 108 90 136 119 169
+174 28 46 35 68 38 128 4 63 2 76 -19 106 -35 53 -79 74 -162 77 -39 2 -88 -1
+-110 -7z"/>
+<path d="M1343 1354 c-9 -24 14 -64 37 -64 26 0 36 24 22 56 -13 27 -49 33
+-59 8z"/>
+</g>
+</svg>
+<p class="metric" role="timer" aria-live="off"><span id="time">0.0</span><small> s</small></p>
+<p class="target">Objetivo: 10 s</p><p class="hint" id="hint" role="status">Coloca un pie delante del otro, con el talón tocando la punta.</p></main>
+<footer><button class="primary" id="primary" type="button">Iniciar</button><button class="secondary" id="secondary" type="button">No puede realizarlo</button></footer>
+
+<script>
+const primary = document.querySelector('#primary');
+const secondary = document.querySelector('#secondary');
+const time = document.querySelector('#time');
+const hint = document.querySelector('#hint');
+const initial = document.body.dataset.initial;
+const next = document.body.dataset.next;
+const skip = document.body.dataset.skip || next;
+const frames = {
+  ready: ['0.0', document.body.dataset.ready, 'Iniciar', 'No puede realizarlo'],
+  running: [document.body.dataset.runningTime, document.body.dataset.running, 'Detener', 'No puede realizarlo'],
+  complete: [document.body.dataset.finishTime, document.body.dataset.complete, 'Siguiente', 'Reiniciar'],
+  unable: ['—', 'Registrado como no puede realizarlo · 0 puntos', 'Siguiente', 'Reiniciar']
+};
+let state = initial;
+function render() {
+  const [value, message, action, escape] = frames[state];
+  time.textContent = value;
+  time.nextElementSibling.hidden = state === 'unable';
+  hint.textContent = message;
+  primary.textContent = action;
+  secondary.textContent = escape;
+  if (state === 'running') secondary.setAttribute('aria-disabled', 'true');
+  else secondary.removeAttribute('aria-disabled');
+}
+primary.addEventListener('click', () => {
+  if (state === 'complete' || state === 'unable') { location.href = state === 'unable' ? skip : next; return; }
+  state = state === 'ready' ? 'running' : 'complete';
+  render();
+});
+secondary.addEventListener('click', () => {
+  if (state === 'running') return;
+  state = state === 'ready' ? 'unable' : 'ready';
+  render();
+});
+render();
+</script>
+</body>
+</html>
