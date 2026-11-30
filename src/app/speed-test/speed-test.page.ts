@@ -177,9 +177,8 @@ export class SpeedTestPage implements OnDestroy {
   }
 
   goToNextStage() {
-    if (this.currentTrail() === 1) {
+    if (this.currentTrail() === 1 && !this.unableToPerform()) {
       this.time.set(0);
-      this.unableToPerform.set(false);
       this.currentTrail.set(2);
       return;
     }

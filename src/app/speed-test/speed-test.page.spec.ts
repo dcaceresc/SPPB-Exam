@@ -241,18 +241,31 @@ describe('SpeedTestPage guía paso a paso', () => {
     expect(page.trail1Score()).toBe(4);
   });
 
-  it('conserva el camino de «no puede realizarlo» con su texto y su acción siguiente', () => {
+  it('pasa a la silla sin ofrecer el segundo recorrido si el paciente no puede realizar el primero', () => {
     const strings = language.strings();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    page.markUnableToPerform();
+    find('.secondary-action')?.click();
     fixture.detectChanges();
 
-    expect(page.trail1TimeMs()).toBe(0);
-    expect(page.trail1Score()).toBe(0);
     expect(text('[role="status"]')).toBe(strings.speedTest.unableState);
     expect(text('.timer-number')).toBe('—');
     expect(find('.timer-unit')).toBeNull();
     expect(text('.primary-action')).toBe(strings.common.next);
+    expect(navigate).not.toHaveBeenCalled();
+
+    find('.primary-action')?.click();
+    fixture.detectChanges();
+
+    expect(text('.kicker')).toBe('Trial 1 of 2');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/chair-stand-test'], {
+      queryParams: {
+        sideBySideScore: 0, semiTandemScore: 0, tandemScore: 0,
+        trail1Score: 0, trail2Score: 0, trail1MetersPerSecond: 0, trail2MetersPerSecond: 0,
+        balanceScore: 3, speedScore: 0, totalScore: 3
+      }
+    });
+    expect(TestBed.inject(ResultsService).speedScore()).toBe(0);
   });
 
   it('marca la velocidad como la prueba en curso en el indicador de progreso', () => {
