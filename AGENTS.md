@@ -1,3 +1,9 @@
+## Idioma del código y de las pull requests
+
+- Escribir el título y la descripción de las pull requests (PR) en español.
+- Escribir en español los comentarios del código de la aplicación, incluidos los comentarios de documentación.
+- Escribir el código de la aplicación en inglés: usar nombres en inglés para variables, funciones, clases y demás identificadores. Esta regla no cambia el idioma de los textos traducidos de la interfaz.
+
 ## Convenciones de commits
 
 Todos los commits deben seguir la especificación [Conventional Commits](https://www.conventionalcommits.org/).
